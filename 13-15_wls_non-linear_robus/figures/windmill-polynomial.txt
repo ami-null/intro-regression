@@ -1,0 +1,29 @@
+Frames 10-11 | Windmill measurements: 25 
+Measured speeds (mph): 2.45 10.2 
+Straight-line coefficients:
+(Intercept)           x 
+  0.1308751   0.2411489 
+
+Frame 12 | Fitted change over equal 1 mph increments
+ x end        y      top       gain
+ 4   5 1.125911 1.505759 0.37984794
+ 8   9 2.187852 2.262733 0.07488087
+
+Frames 13-15 | Quadratic coefficients for z = speed minus 6.132 mph
+(Intercept)           z      I(z^2) 
+ 1.84374518  0.25542138 -0.03812088 
+     x   end        y      top      gain
+ 6.132 7.132 1.843745 2.061046 0.2173005
+
+Frame 16 | Residual sums of squares
+ straight quadratic 
+1.2815732 0.3310767 
+
+Frame 17 | Fitted peak: 9.48215 mph. Fitted output: 2.271595 
+Measured speeds beyond fitted peak (mph): 9.55 9.7 10 10.2 
+Count beyond peak: 4 of 25 
+
+Frame 18 | Fitted output at upper data boundary and extrapolated to 15 mph
+  mph   output
+ 10.2 2.251951
+ 15.0 1.110941
