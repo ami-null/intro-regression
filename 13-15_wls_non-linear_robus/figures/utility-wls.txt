@@ -1,0 +1,27 @@
+1. Utility sample: 53 customers. Usage range (kWh): 292 3560 
+2-3. Illustrative 2 kW miss in two groups. Squared contributions use inverse-variance weights.
+            group sd miss miss_in_sd squared_contribution
+ Error SD of 1 kW  1    2          2                    4
+ Error SD of 2 kW  2    2          1                    1
+Doubling the SD gives one-quarter of the weight. Transformed-fit and weight-rescaling checks passed.
+4. Log absolute residual on log usage:
+              Estimate Std. Error   t value   Pr(>|t|)
+(Intercept) -4.1533069  1.9123781 -2.171802 0.03454532
+log(x)       0.5540242  0.2765969  2.003002 0.05050569
+Weight exponent: -1.108048   Weight range: 1 15.97405 
+5. Slopes and model-based SEs in kW per 100 kWh:
+    intercept_kW slope_per_100 slope_SE_per_100
+OLS   -0.8313037     0.3682843       0.03338970
+WLS   -0.6646232     0.3537606       0.03471065
+6-7. Residual SD by usage quartile. Compare across quartiles within each row:
+             [292,679] (679,1.03e+03] (1.03e+03,1.54e+03] (1.54e+03,3.56e+03]
+raw_OLS      0.5695454       1.741505            1.876535            1.859440
+weighted_WLS 1.6033418       3.821855            3.231859            2.471774
+             highest_over_lowest
+raw_OLS                 3.264779
+weighted_WLS            1.541639
+8. At 1000 kWh: relative weight = 4.083507   residual scale = 2.869947 
+           target      fit          lwr      upr        SE
+ One new customer 2.872983 -0.002974545 5.748940 1.4325467
+      Mean demand 2.872983  2.496593841 3.249372 0.1874836
+Limits are model-based 95% intervals and treat estimated weights as fixed.
