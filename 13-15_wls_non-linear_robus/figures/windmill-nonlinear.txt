@@ -1,0 +1,31 @@
+Frames 19-20 | Fitted parameters and illustrative shape comparison
+        a         b         k 
+2.4271503 5.2330586 0.3607314 
+Illustrative curves: ceiling 2.5, starting gap 2, rates 0.20 and 0.50 per mph.
+
+Frames 21-23 | Sum of squared output errors across all 25 observations
+       curve_A        curve_B starting_curve 
+     0.5643262      0.2288568      2.6442393 
+Starting parameters:
+  a   b   k 
+2.1 3.8 0.3 
+Largest difference between predictions from two converged starts: 1.707256e-06 
+
+Frame 24 | Speed increment that halves the remaining gap (mph): 1.921505 
+        x        y       gap
+ 5.000000 1.565289 0.8618610
+ 6.921505 1.996220 0.4309305
+
+Frame 25 | Fixed-ceiling fits using 13 measurements at or below 6 mph
+ ceiling  slow_RSS faster_RMSE
+    2.35 0.1406713  0.09210322
+    2.85 0.1828794  0.17346461
+
+Frame 26 | Full-data residual sums of squares
+ quadratic saturating 
+ 0.3310767  0.2288568 
+
+Frame 27 | Model predictions. Measured speeds range from 2.45 10.2 mph.
+  x quadratic saturating
+ 10  2.261372   2.285206
+ 15  1.110941   2.403773
