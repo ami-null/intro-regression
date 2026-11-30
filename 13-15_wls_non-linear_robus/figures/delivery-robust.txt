@@ -1,0 +1,31 @@
+Delivery time (min) regressed on cases and distance (ft). Routes: 25 
+Frames 28-30 | Expected time for route 9
+ obs cases distance  time      ols deleted
+   9    30     1460 79.24 71.82029 64.4511
+Squared costs for illustrative 2- and 10-minute misses: 4 100 
+Largest distance after omitting route 9 (ft): 810 
+Frames 31-32 | Loss plot uses half squared standardized errors near zero.
+Huber cutoff: 1.345   Initial residual scale: 1.714759   Final residual scale (min): 1.536374 
+    route           stage    weight
+  Route 9       OLS start 0.3108412
+ Route 22       OLS start 0.6256160
+  Route 9 After one refit 0.2278619
+ Route 22 After one refit 0.7797611
+  Route 9       Converged 0.1970595
+ Route 22       Converged 1.0000000
+Frames 33-35 | Full-fit comparison and route diagnostics
+               model     time
+ OLS without route 9 64.45110
+               Huber 68.75371
+            Full OLS 71.82029
+ obs cases distance  time    huber  residual          u    weight  leverage
+   9    30     1460 79.24 68.75371 10.486288  6.8253506 0.1970595 0.4982922
+  22    26      810 52.32 53.39732 -1.077325 -0.7012127 1.0000000 0.3915752
+Fit coefficients: intercept in min, case slope in min/case, distance slope in min/ft.
+              (Intercept)    cases   distance
+OLS              2.341231 1.615907 0.01438483
+Huber            3.469641 1.465177 0.01460874
+OLS_without_9    4.447238 1.497691 0.01032406
+Frame 36 | Illustrative pair at identical predictors: Huber weights for residuals
+of 1 and 4 residual-scale units: 1 0.33625 
+The utility WLS rule gives equal weights at the same electricity usage.
