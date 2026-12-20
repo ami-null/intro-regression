@@ -1,0 +1,697 @@
+% Shared teaching frames for the slides and article.
+\newcommand{\classfigure}[1]{%
+  \par\smallskip
+  {\centering\includegraphics[width=.90\linewidth,height=.49\textheight,keepaspectratio]{figures/#1.pdf}\par}%
+  \smallskip
+}
+
+\begin{frame}{Learning Objectives}
+By the end of this lecture you should be able to:
+\begin{itemize}
+	\item read a residual plot and decide whether it shows unequal spread, a curved mean, or a few unusually large residuals;
+	\item derive precision weights from a model for the error spread and state the weighted least-squares estimator;
+	\item fit and interpret a polynomial regression, and explain why centering helps;
+	\item fit a nonlinear model by least squares from starting values and interpret its parameters;
+	\item explain how Huber regression limits the pull of large residuals through iteratively reweighted least squares;
+	\item fit each of these models in R.
+\end{itemize}
+\end{frame}
+
+\section{Weighted least squares}
+
+\begin{frame}{From a meter reading to a fitted line}
+A utility measures two different things. Monthly \textbf{usage}, in kilowatt-hours (kWh), is the energy a customer consumes. \textbf{Peak demand}, in kilowatts (kW), is the highest power the customer draws.
+
+\medskip
+Imagine the fitted line predicts 4 kW and the meter records 6 kW. The \textbf{residual} is observed minus fitted demand: $6-4=+2$ kW. A positive residual means the line predicted too little. A negative one means it predicted too much.
+
+\medskip
+\textbf{Ordinary least squares (OLS)} chooses the line with the smallest sum of squared residuals. Squaring makes errors on either side count toward the total.
+\end{frame}
+
+\begin{frame}{Where is demand harder to predict?}
+Each dot represents one of 53 customers. Read across to find usage and up or down to see how far peak demand fell from the fitted line.
+
+\classfigure{utility-ols-residuals}
+
+Low-usage customers cluster close to zero. At higher usage the misses cover a wider range. A single error spread would hide this difference.
+\end{frame}
+
+\begin{frame}{The same 2 kW error in two groups}
+Both orange dots are 2 kW above prediction. Each bar shows one \textbf{standard deviation (SD)}, the typical spread in that group.
+
+\classfigure{utility-same-miss}
+
+The dot lies two bars from zero in the 1 kW group and one bar in the 2 kW group. The first reading is more surprising.
+\end{frame}
+
+\begin{frame}{How should the line respond?}
+The same 2 kW miss is two SDs in the first group and one SD in the second. Squaring those distances gives contributions of 4 and 1.
+
+\[
+  \text{Weighted sum of squares}=\sum_i w_i(y_i-\hat y_i)^2,\qquad w_i\propto 1/\sigma_i^2 .
+\]
+\textbf{Weighted least squares (WLS)} chooses the line that minimizes this sum. Here $y_i-\hat y_i$ is customer $i$'s residual and $\sigma_i^2$ is the error variance (squared SD) at that usage. Its reciprocal is called \textbf{precision}. Doubling the SD gives one-quarter of the weight.
+\end{frame}
+
+\begin{frame}{What does a weight actually do?}
+Imagine a local line predicts 4 kW for each of two readings taken under different measurement conditions. Both readings are 6 kW. For this illustration, the error SDs are 1 and 2 kW.
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Error SD & Residual & Weight $1/\mathrm{SD}^2$ & Weighted squared error\\
+\midrule
+1 kW & 2 kW & 1 & $1(2^2)=4$\\
+2 kW & 2 kW & $1/4$ & $(1/4)(2^2)=1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both readings still enter the fit. When candidate lines are compared, a given error in the more precise group counts more heavily. In the utility data, usage tells us which observations tend to be more precise.
+\end{frame}
+
+\begin{frame}{The WLS estimator in matrix form}
+Suppose $\by=\bX\bbeta+\bvarepsilon$ with $\E[\bvarepsilon]=\bzero$ and $\Var(\varepsilon_i)=\sigma^2/w_i$, errors uncorrelated. Collect the weights in $\bW=\operatorname{diag}(w_1,\dots,w_n)$. Minimizing $\sum_i w_i(y_i-\bx_i'\bbeta)^2$ gives the weighted normal equations and their solution:
+\[
+	\bX'\bW\bX\,\hat{\bbeta}_W=\bX'\bW\by,\qquad \hat{\bbeta}_W=(\bX'\bW\bX)^{-1}\bX'\bW\by,
+\]
+\[
+	\Var(\hat{\bbeta}_W)=\sigma^2(\bX'\bW\bX)^{-1}.
+\]
+Multiplying row $i$ by $\sqrt{w_i}$ gives $\sqrt{w_i}\,y_i=\sqrt{w_i}\,\bx_i'\bbeta+\sqrt{w_i}\,\varepsilon_i$. The new errors all have variance $\sigma^2$, so WLS is OLS on the transformed data, and the earlier $t$ and $F$ results apply to it. Multiplying every weight by the same constant leaves $\hat{\bbeta}_W$ unchanged and is absorbed into $\sigma^2$.
+\end{frame}
+
+\begin{frame}{Where do the weights come from?}
+First fit the OLS line. Use the absolute residuals to estimate how typical miss size changes with usage.
+
+\classfigure{utility-spread}
+
+The blue curve summarizes typical error size at each usage. We take the reciprocal of its square as a relative weight. Two customers at the same usage therefore receive the same weight.
+\end{frame}
+
+\begin{frame}{Will the fitted line move much?}
+Where would you expect the two lines to agree most closely?
+
+\classfigure{utility-fits}
+
+The lines nearly overlap around 1000 kWh and separate toward high usage. Per additional 100 kWh, fitted demand rises by 0.37 kW under OLS and 0.35 kW under WLS.
+\end{frame}
+
+\begin{frame}[fragile]{Feasible WLS in R}
+\footnotesize
+\begin{verbatim}
+ols <- lm(y ~ x, data = customers)
+spread <- lm(log(abs(resid(ols))) ~ log(x), data = customers)
+coef(spread)[2]          # SD grows like x^0.554
+customers$w <- customers$x^(-2 * coef(spread)[2])
+wls <- lm(y ~ x, data = customers, weights = w)
+summary(wls)             # coefficient table only
+##              Estimate Std. Error t value Pr(>|t|)
+## (Intercept) -0.664623   0.327616  -2.029   0.0477
+## x            0.003538   0.000347  10.192 6.72e-14
+\end{verbatim}
+If the SD grows like $x^{0.554}$, the variance grows like $x^{1.108}$, so $w_i\propto x_i^{-1.108}$. The weights are estimated from the data, which is why this is called \textbf{feasible} WLS. The reported standard errors treat them as known.
+\end{frame}
+
+\begin{frame}{Did weighting help?}
+A \textbf{weighted residual} is the WLS residual multiplied by $\sqrt{w_i}$. It expresses a miss relative to the expected spread, up to a common scale.
+
+\classfigure{utility-residuals}
+
+Read each panel from left to right because the vertical scales differ. The right panel has a less pronounced fan. Actual demand still varies widely among high-usage customers.
+\end{frame}
+
+\begin{frame}{How much of the fan remains?}
+Divide customers into four roughly equal-sized groups ordered by usage. Compare the residual SDs of the highest and lowest groups.
+
+\classfigure{utility-residuals}
+
+The high-to-low SD ratio falls from 3.26 to 1.54. Some unevenness remains: the second usage group has the largest weighted residual SD.
+\end{frame}
+
+\begin{frame}{Which interval would the utility use?}
+At 1000 kWh the fitted demand is 2.87 kW. A \textbf{confidence interval} describes uncertainty about mean demand. A \textbf{prediction interval} also allows for variation in one new customer's demand.
+
+\classfigure{utility-intervals}
+
+For mean demand, the 95\% interval is 2.50 to 3.25 kW. For one new customer, individual variation widens it to about 0 to 5.75 kW.
+\end{frame}
+
+\begin{frame}{Can weights straighten a bend?}
+\textbf{Plot A.} The residuals stay centered near zero, but the cloud widens as usage increases.
+\medskip
+
+\textbf{Plot B.} The residuals are mostly negative, then positive, then negative again. Their spread around this pattern stays fairly steady.
+
+\medskip
+Sketch each plot. Which one supports precision weighting? In the other, trace the average residual across the page. What feature of the fitted line would you change?
+\end{frame}
+
+\begin{frame}{Read the center first, then the spread}
+\classfigure{residual-fan-and-bend}
+\textbf{A.} The center stays at zero while the vertical spread grows. A precision weight can account for that changing spread.
+
+\textbf{B.} The center rises and falls. Weighting a straight line cannot give it a bend. Change the shape of the mean, then check the residuals again.
+\end{frame}
+
+\section{Polynomial regression}
+
+\begin{frame}{What does the windmill line miss?}
+We have 25 measurements of direct current (DC) output at wind speeds measured in miles per hour (mph).
+
+\classfigure{windmill-straight-line}
+
+Where does the straight line repeatedly predict too much output? Where does it predict too little?
+\end{frame}
+
+\begin{frame}{Can you recover the residual pattern?}
+A point below the line has a negative residual. Predict the sequence of signs from low to high wind speeds.
+
+\classfigure{windmill-linear-residuals}
+
+At low speeds many residuals are negative, in the middle they tend to be positive, and near the high end they turn negative again. The straight line misses the center systematically.
+\end{frame}
+
+\begin{frame}{Is one extra mph always worth the same amount?}
+Compare two increases of exactly 1 mph on the fitted curve.
+
+\classfigure{windmill-one-mph}
+
+From 4 to 5 mph the gain is 0.380 output units. From 8 to 9 mph it is only 0.075. The vertical gain depends on the starting speed.
+\end{frame}
+
+\begin{frame}{How can a regression line bend?}
+\textbf{Polynomial regression} uses powers of a predictor. The mean output at speed $x$, written $m(x)$, can be a quadratic: $m(x)=\beta_0+\beta_1x+\beta_2x^2$, includes speed and speed squared.
+
+\classfigure{windmill-two-fits}
+
+The squared term changes the slope across speeds. OLS still works because each unknown coefficient multiplies a known predictor column.
+\end{frame}
+
+\begin{frame}{What happens at a typical speed?}
+Start at the mean observed speed of 6.13 mph. Follow the fitted curve one mph to the right.
+
+\classfigure{windmill-centered-speed}
+
+Fitted output rises from 1.84 to 2.06 units. The increase over this step is about 0.22 units.
+\end{frame}
+
+\begin{frame}{What if we changed the zero on the speed axis?}
+\textbf{Centering} means subtracting a reference value. Here centered speed is $z=x-6.132$, so $z=0$ corresponds to the sample mean speed.
+
+\classfigure{windmill-centered-speed}
+
+Read the same point on both axes. In the centered quadratic the intercept is 1.84, the fitted output at mean speed.
+\end{frame}
+
+\begin{frame}{Read a fitted equation without taking a derivative}
+For centered speed $z=x-6.132$, the fitted quadratic is
+\[
+\widehat m(x)=1.844+0.255z-0.0381z^2.
+\]
+Here $\widehat m(x)$ means fitted average output at speed $x$.
+
+\medskip
+At the mean speed, $z=0$, so the fitted output is 1.844. One mph faster, $z=1$, giving $1.844+0.255-0.0381=2.061$. One more mph gives $z=2$ and a fitted output of about 2.202.
+
+\medskip
+The first step adds 0.217 units and the next adds about 0.141. Equal horizontal steps give smaller vertical gains because the squared term grows as speed increases.
+\end{frame}
+
+\begin{frame}{Polynomial models are still linear models}
+A $k$th-order polynomial in one predictor is $y=\beta_0+\beta_1x+\beta_2x^2+\dots+\beta_kx^k+\varepsilon$. The columns $x,x^2,\dots,x^k$ are known before fitting, so the model is linear in the $\beta$'s, $\hat{\bbeta}=(\bX'\bX)^{-1}\bX'\by$, and all the earlier inference applies.
+\begin{itemize}
+	\item \textbf{Keep the order low.} Add a power only when the residuals or a $t$ test call for it. High-order polynomials chase noise.
+	\item \textbf{Center the predictor.} Raw $x$ and $x^2$ are nearly collinear: for the windmill, $\Corr(x,x^2)=0.987$, but $\Corr(z,z^2)=0.178$ for $z=x-6.132$. The fitted curve is unchanged.
+	\item \textbf{Keep lower-order terms.} If $x^2$ is in the model, keep $x$, so the fit does not depend on where zero sits on the speed axis.
+	\item \textbf{Beware extrapolation.} A polynomial is a local approximation, not a physical law.
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Fitting the quadratic in R}
+\footnotesize
+\begin{verbatim}
+wind$z <- wind$x - mean(wind$x)   # mean is 6.132 mph
+quad <- lm(y ~ z + I(z^2), data = wind)
+summary(quad)                     # coefficient table only
+##             Estimate Std. Error t value Pr(>|t|)
+## (Intercept)  1.84375    0.03834   48.09  < 2e-16
+## z            0.25542    0.01006   25.39  < 2e-16
+## I(z^2)      -0.03812    0.00480   -7.95 6.59e-08
+\end{verbatim}
+\texttt{I(z\^{}2)} tells R to square $z$ inside the formula. The $t$ test for the squared term, $t=-7.95$ on 22 degrees of freedom, gives strong evidence that the mean output curves. \texttt{poly(x, 2)} fits the same curve with orthogonal columns.
+\end{frame}
+
+\begin{frame}{Did the bend fix the original problem?}
+These panels use the same speeds and the same vertical scale. Look for sustained runs of positive or negative residuals.
+
+\classfigure{windmill-residuals}
+
+The sum of squared residuals falls from 1.28 to 0.33. The broad arch is much weaker after the quadratic lets the slope change.
+\end{frame}
+
+\begin{frame}{Does the windmill really peak at 9.5 mph?}
+The fitted \textbf{turning point} is the speed where the curve changes from rising to falling. The marks along the bottom show measured speeds.
+
+\classfigure{windmill-peak}
+
+Only four measurements lie above the fitted peak of 9.48 mph. Those four points give little information about whether the decline continues at still higher speeds.
+\end{frame}
+
+\begin{frame}{Sketch what happens next}
+\textbf{Extrapolation} means predicting beyond the range of the observed predictors. Sketch output at 15 mph before following the dashed curve.
+
+\classfigure{windmill-continuation}
+
+The last measurement is at 10.2 mph. The quadratic predicts 1.11 units at 15 mph. A curve that levels off also seems plausible near the right edge. The measured speeds end before the two stories clearly separate.
+\end{frame}
+
+\section{Nonlinear regression}
+
+\begin{frame}{What if the windmill has an output ceiling?}
+A \textbf{plateau} is a level the mean output approaches as speed increases. A \textbf{saturating curve} rises while its remaining gap to that level shrinks.
+
+\classfigure{windmill-nl-ceiling}
+
+At higher speeds the curve lies closer to the dashed ceiling. Each further mph adds less output, even though fitted output continues to rise.
+\end{frame}
+
+\begin{frame}{What sets the shape?}
+In $m(x)=a-b\exp(-kx)$, $a$ is the ceiling, $b$ the gap at zero speed, and $k$ the rate of approach. Here $b,k>0$.
+
+\classfigure{windmill-nl-rates}
+
+\textbf{Nonlinear regression} fits a mean function that is nonlinear in at least one unknown parameter. Here the unknown rate $k$ appears inside the exponential.
+\end{frame}
+
+\begin{frame}{Why does a curved quadratic use ordinary least squares?}
+For a quadratic we can make columns for $x$ and $x^2$ before seeing any fitted coefficients. The unknown coefficients simply multiply those fixed columns.
+
+\medskip
+For the saturating curve, the predictor column would be $\exp(-kx)$. Its values depend on the unknown rate $k$. Trying a different rate changes the entire column and the resulting curve.
+
+\medskip
+The fitting goal stays familiar: make the vertical residuals small. Finding the rate requires trying and improving parameter values.
+\end{frame}
+
+\begin{frame}{Which candidate curve fits better?}
+The marked vertical gaps are residuals for the same three observations. Which curve would you choose by eye?
+
+\classfigure{windmill-nl-candidate-errors}
+
+\textbf{Nonlinear least squares} chooses the parameters with the smallest sum of squared residuals. Across all 25 observations, the sums are 0.564 for A and 0.229 for B.
+\end{frame}
+
+\begin{frame}{How would you improve a first guess?}
+A \textbf{starting value} is a proposed parameter value from which the numerical fitting procedure begins. Here the starting ceiling is 2.10.
+
+\classfigure{windmill-nl-first-guess}
+
+Several high-speed measurements already exceed 2.10. Raising the proposed ceiling lets the fitted mean approach those points. The rate then controls how quickly the curve gets there.
+\end{frame}
+
+\begin{frame}{How does software find the curve?}
+An \textbf{iteration} is one update of the parameter estimates. Updates continue until further changes are small. This is called \textbf{convergence}.
+
+\classfigure{windmill-nl-refit}
+
+The sum of squared misses falls from 2.64 to 0.229. A second plausible starting curve converged to essentially the same fitted predictions.
+\end{frame}
+
+\begin{frame}{Gauss--Newton: linearize, fit, repeat}
+Write the model as $y_i=f(x_i,\btheta)+\varepsilon_i$ and minimize $S(\btheta)=\sum_i\{y_i-f(x_i,\btheta)\}^2$. Near the current guess $\btheta_0$, a first-order Taylor expansion gives
+\[
+	f(x_i,\btheta)\approx f(x_i,\btheta_0)+\sum_j D_{ij}(\theta_j-\theta_{j0}),\qquad D_{ij}=\left.\frac{\partial f(x_i,\btheta)}{\partial\theta_j}\right|_{\btheta_0}.
+\]
+This is a linear model for the residuals $\mathbf{r}_0=\by-\mathbf{f}_0$ with design matrix $\mathbf{D}_0$. Its OLS solution is the update:
+\[
+	\btheta_1=\btheta_0+(\mathbf{D}_0'\mathbf{D}_0)^{-1}\mathbf{D}_0'\mathbf{r}_0 .
+\]
+Repeat until $S$ and $\btheta$ stop changing. For $f=a-b\exp(-kx)$ the columns of $\mathbf{D}$ are $1$, $-\exp(-kx)$ and $bx\exp(-kx)$. Software adds safeguards, such as shortening a step that increases $S$.
+\end{frame}
+
+\begin{frame}[fragile]{Fitting the saturating curve in R}
+\footnotesize
+\begin{verbatim}
+fit <- nls(y ~ a - b * exp(-k * x), data = wind, trace = TRUE,
+           start = list(a = 2.1, b = 3.8, k = 0.3))
+## 2.644239    (3.23e+00): par = (2.1 3.8 0.3)
+## 0.2667327   (4.07e-01): par = (2.415742 5.084025 0.3660383)
+## 0.2288717   (8.05e-03): par = (2.426178 5.237546 0.3609964)
+## ... two more iterations, S stays at 0.2288568
+summary(fit)                   # parameter table only
+##   Estimate Std. Error t value Pr(>|t|)
+## a  2.42715    0.07841  30.956  < 2e-16
+## b  5.23306    0.45817  11.422 1.02e-10
+## k  0.36073    0.03886   9.283 4.59e-09
+\end{verbatim}
+Each trace line shows $S$ and then $(a,b,k)$. The standard errors come from $\hat\sigma^2(\hat{\mathbf{D}}'\hat{\mathbf{D}})^{-1}$ and are approximate. An approximate 95\% interval for the ceiling is $2.427\pm2.074(0.078)$, or 2.26 to 2.59 output units.
+\end{frame}
+
+\begin{frame}{What does the fitted rate mean?}
+The estimated ceiling is 2.43 output units. Measure the vertical gap from the fitted curve to the ceiling.
+
+\classfigure{windmill-nl-half-gap}
+
+At 5 mph the gap is 0.86 units. At 6.92 mph it is 0.43. An increase of 1.92 mph halves the remaining gap anywhere on this curve.
+\end{frame}
+
+\begin{frame}{How well do we know the ceiling?}
+Both curves use the same 13 observations at speeds up to 6 mph. One assumes a ceiling of 2.35 and the other 2.85.
+
+\classfigure{windmill-nl-ceiling-evidence}
+
+The faster observations favor 2.35 among these two candidates. The curve approaching 2.85 rises too far above several of the newly revealed points.
+\end{frame}
+
+\begin{frame}{Where does the plateau curve still miss?}
+Both models are fitted to all 25 measurements. Choose one speed range and inspect the residual signs on the same vertical scale.
+
+\classfigure{windmill-nl-residuals}
+
+At 7 mph, observed output is 1.80 and the saturating curve predicts about 2.01. That dot sits below zero. Its negative residual is one local miss in a fit with a smaller overall squared residual sum.
+\end{frame}
+
+\begin{frame}{Where would another measurement help?}
+Solid curves cover the measured range. At 10 mph both fitted outputs are close to 2.3 units.
+
+\classfigure{windmill-nl-extrapolation}
+
+At 15 mph the predictions are 1.11 and 2.40. A measurement near 15 mph, if feasible, would help distinguish the shapes because their predictions there are far apart.
+\end{frame}
+
+\section{Robust regression}
+
+\begin{frame}{Was 79 minutes unusually long?}
+Route 9 took 79.24 minutes to deliver 30 cases over 1460 feet (ft). The OLS model uses both case count and distance to predict time.
+
+\classfigure{delivery-observed}
+
+For these route characteristics OLS predicts 71.82 minutes. The residual is $79.24-71.82=7.42$ minutes.
+\end{frame}
+
+\begin{frame}{Why can one delivery pull the OLS fit?}
+A \textbf{loss} is the cost assigned to a prediction error when fitting a model. Under squared loss, a 2-minute miss costs $2^2=4$, while a 10-minute miss costs $10^2=100$.
+
+\medskip
+The larger miss is five times as large and costs 25 times as much. A fitted line can lower its total cost by moving toward one very late delivery, even if several other predictions get slightly worse.
+
+\medskip
+\textbf{Robust regression} aims to limit how strongly unusually large response errors affect the fit.
+\end{frame}
+
+\begin{frame}{What if we left route 9 out?}
+\textbf{Influence} describes how much a fitted result changes when an observation is removed. Predict the same route using two fits.
+
+\classfigure{delivery-omission}
+
+Omitting route 9 lowers its prediction from 71.82 to 64.45 minutes. The longest remaining distance is only 810 ft, so the second prediction requires extrapolation.
+\end{frame}
+
+\begin{frame}{How late is the delivery compared with routine variation?}
+A 5-minute delay is striking if most routes finish within a minute of prediction. The same delay is less surprising if typical misses are 10 minutes.
+
+\medskip
+To make this comparison, divide each residual by a \textbf{residual scale}, an estimate of typical error size in minutes. This fit uses the median absolute residual, rescaled to estimate an error SD under a normal error model. A median is less sensitive than a mean to one very long delay.
+
+\medskip
+A residual of 6 scale units means that the miss is six times the estimated typical error size. The next plot uses this scale on its horizontal axis.
+\end{frame}
+
+\begin{frame}{What does Huber regression change?}
+\textbf{Huber loss} is quadratic for small errors and grows linearly past a cutoff. Measure each residual in units of typical error by dividing by a robust estimate of residual spread.
+
+\classfigure{delivery-loss}
+
+Both losses agree near zero. Beyond 1.345 units in either direction, each extra unit adds a constant amount to Huber loss.
+\end{frame}
+
+\begin{frame}{Why update the weights?}
+\textbf{Iteratively reweighted least squares} repeats three steps: measure residuals, assign weights, and refit by weighted least squares. Large residuals relative to typical spread receive smaller weights.
+
+\classfigure{delivery-reweighting}
+
+After one refit, route 9's weight falls from 0.31 to 0.23. Moving the fitted line changes the residuals used in the next update.
+\end{frame}
+
+\begin{frame}{How much weight did route 9 receive?}
+The final Huber weight for route 9 is 0.20, compared with a full weight of 1. It remains in the fit with a reduced contribution to the weighted update.
+
+\classfigure{delivery-three-fits}
+
+Huber predicts 68.75 minutes. The observed trip was still 10.49 minutes longer than predicted.
+\end{frame}
+
+\begin{frame}{Where did the weight of 0.20 come from?}
+In the final fit, the residual scale is 1.54 minutes. Route 9 ran 10.49 minutes late relative to its prediction, or about $10.49/1.54=6.8$ scale units.
+
+\medskip
+Huber's rule gives full weight to a miss within 1.345 scale units. For a larger miss, divide 1.345 by its absolute size in scale units. Route 9 therefore receives $1.345/6.8\approx0.20$.
+
+\medskip
+The 0.20 is a multiplier in the weighted refit. It says how strongly the route contributes at this step. It gives no probability that the delivery record is wrong.
+\end{frame}
+
+\begin{frame}{M-estimation: the general recipe}
+\small
+An \textbf{M-estimator} chooses $\bbeta$ to minimize $\sum_i\rho(e_i/s)$, where $e_i=y_i-\bx_i'\bbeta$ and $s$ is a robust residual scale. OLS is the case $\rho(u)=u^2/2$. Setting derivatives to zero, with $\psi=\rho'$, $u_i=e_i/s$ and $w_i=\psi(u_i)/u_i$,
+\[
+	\sum_i x_{ij}\,\psi(u_i)=0\quad\Longleftrightarrow\quad\sum_i x_{ij}\,w_i\,e_i=0\qquad(j=0,\dots,k).
+\]
+These are WLS normal equations, so IRLS alternates $\hat{\bbeta}=(\bX'\bW\bX)^{-1}\bX'\bW\by$ with new weights.
+\begin{itemize}
+	\item \textbf{Huber:} $\rho(u)=u^2/2$ for $|u|\le t$, else $t|u|-t^2/2$, so $w(u)=\min(1,t/|u|)$. With $t=1.345$ it keeps about 95\% of OLS efficiency under normal errors.
+	\item \textbf{Scale:} $s=\operatorname{median}|e_i|/0.6745$ estimates $\sigma$ and resists large residuals.
+	\item \textbf{Tukey's bisquare} weight falls to zero for very large $|u|$.
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Huber regression in R}
+\footnotesize
+\begin{verbatim}
+library(MASS)
+huber <- rlm(time ~ cases + distance, data = delivery,
+             psi = psi.huber, k = 1.345)
+summary(huber)                # coefficient table only
+##              Value Std. Error t value
+## (Intercept) 3.4695  0.8412     4.1243
+## cases       1.4652  0.1310    11.1878
+## distance    0.0146  0.0028     5.2713
+huber$s                       # final residual scale
+## [1] 1.536374
+round(huber$w[c(9, 22)], 2)   # routes 9 and 22
+## [1] 0.20 1.00
+\end{verbatim}
+OLS gives 1.62 minutes per case. Huber gives 1.47, because route 9 no longer pulls the case slope up. The distance slope hardly changes.
+\end{frame}
+
+\begin{frame}{Can an unusual route still get full weight?}
+\textbf{Leverage} describes how unusual an observation's predictor values are relative to the other observations. 
+
+\classfigure{delivery-route-location}
+
+Route 22 took 52.32 minutes. Huber predicts 53.40, so this high-leverage route receives full weight.
+\end{frame}
+
+\begin{frame}{What would you tell the dispatcher?}
+Use the fitted time for a typical delivery with route 9's characteristics as a reference.
+
+\classfigure{delivery-three-fits}
+
+A dispatcher could check for a recorded unloading delay or a timing error. The 10.49-minute residual flags a route worth investigating. The fitted model cannot establish the cause.
+\end{frame}
+
+\begin{frame}{Exit discussion: which observations get equal weights?}
+\textbf{Electricity.} Two customers use exactly 1000 kWh. One customer's demand is close to the fitted line and the other's is far above it. What determines their WLS weights?
+
+\medskip
+\textbf{Deliveries.} Two routes have identical case counts and distances. One takes about as long as predicted and the other takes much longer. What determines their Huber weights?
+
+\medskip
+Try writing one sentence for each example before turning the page.
+\end{frame}
+
+\begin{frame}{Check your answers: what supplied each weight?}
+\textbf{Utility customers.} The WLS rule estimates typical spread from usage. Both customers use 1000 kWh, so their predicted spreads and their weights are identical, even when one demand measurement is far from the line.
+
+\medskip
+\textbf{Delivery routes.} The Huber rule uses each route's own residual relative to typical error. A one-scale-unit miss receives weight 1. A four-scale-unit miss receives $1.345/4\approx0.34$, even if both routes have the same case count and distance.
+
+\medskip
+Return to the windmill plots for the other decision: a systematic bend calls for changing the mean function. The quadratic permits a turning point, while the saturating curve has a ceiling.
+\end{frame}
+
+\section{Summary}
+
+\begin{frame}{Choosing a remedy from the residuals}
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}p{.29\linewidth}lp{.48\linewidth}@{}}
+\toprule
+Residuals show & Method & What the fit changes\tabularnewline
+\midrule
+\raggedright Center at zero, spread grows with $x$ & WLS & \raggedright Weights $w_i\propto1/\sigma_i^2$ from a spread model; same mean function\tabularnewline
+\raggedright Curved center, no known shape & Polynomial & \raggedright Add a centered $x^2$; still OLS, linear in the $\beta$'s\tabularnewline
+\raggedright Curved center of a known form, such as a ceiling & Nonlinear LS & \raggedright Fit $f(x,\btheta)$ iteratively from starting values; interpretable parameters\tabularnewline
+\raggedright A few very large residuals & Huber & \raggedright Weights $\min(1,t/|u_i|)$ from each residual, updated by IRLS\tabularnewline
+\bottomrule
+\end{tabular}
+\end{center}
+Read the center of the residual plot before the spread. Weights cannot fix a wrong mean function.
+\end{frame}
+
+\begin{frame}{Key Takeaways}
+\small
+\begin{itemize}
+	\item WLS uses $w_i\propto1/\sigma_i^2$ and $\hat{\bbeta}_W=(\bX'\bW\bX)^{-1}\bX'\bW\by$.
+	\item Feasible WLS takes weights from a spread model, so equal predictor values share a weight.
+	\item A polynomial bends the mean but stays linear in its coefficients. Center $x$, keep the order low, and distrust turning points near the edge of the data.
+	\item Nonlinear least squares fits a curve such as $a-b\exp(-kx)$ by Gauss--Newton iterations. Check that different starting values agree.
+	\item Huber regression downweights residuals that are large relative to a robust scale, updating the weights by IRLS.
+	\item A small robust weight flags a case to investigate, not a record known to be wrong.
+\end{itemize}
+\end{frame}
+
+\section{More Examples}
+
+\begin{frame}{Example 1: Combining Three Instruments}
+Three instruments measure the same quantity $\mu$. Their readings are 10.0, 10.6 and 12.0, and their error SDs are known to be 1, 2 and 4. Find the WLS estimate of $\mu$ and its standard error.
+\pause
+\svspace{0.5em}
+
+Fitting a constant mean by WLS gives the weighted average $\hat\mu=\sum_iw_iy_i/\sum_iw_i$ with $w_i=1/\sigma_i^2=1,\ 1/4,\ 1/16$:
+\[
+	\hat\mu=\frac{10.0+0.25(10.6)+0.0625(12.0)}{1.3125}=10.21,\qquad \se(\hat\mu)=\frac{1}{\sqrt{\sum_iw_i}}=0.87.
+\]
+The ordinary average is 10.87. It is pulled up by the least precise reading. The WLS estimate stays close to the precise instrument, and its standard error is smaller than the best single instrument's SD of 1.
+\end{frame}
+
+\begin{frame}{Example 2: WLS Through the Origin by Hand}
+Fit $y_i=\beta x_i+\varepsilon_i$ with $\Var(\varepsilon_i)=\sigma^2x_i$ to the data $(x,y)=(1,3),(2,5),(4,9)$. Compare with OLS.
+\pause
+\svspace{0.5em}
+
+With $w_i=1/x_i$, minimizing $\sum_iw_i(y_i-\beta x_i)^2$ gives
+\[
+	\hat\beta_W=\frac{\sum_iw_ix_iy_i}{\sum_iw_ix_i^2}=\frac{\sum_iy_i}{\sum_ix_i}=\frac{17}{7}=2.43,\qquad \hat\beta_{\OLS}=\frac{\sum_ix_iy_i}{\sum_ix_i^2}=\frac{49}{21}=2.33.
+\]
+\pause
+Under this variance model both estimators are unbiased, but
+\[
+	\Var(\hat\beta_W)=\frac{\sigma^2}{\sum_ix_i}=0.143\sigma^2,\qquad \Var(\hat\beta_{\OLS})=\frac{\sigma^2\sum_ix_i^3}{(\sum_ix_i^2)^2}=0.166\sigma^2 .
+\]
+\end{frame}
+
+\begin{frame}{Example 3: Reading a Quadratic}
+For $0\le x\le8$, a fitted model is $\hat y=2+3x-0.25x^2$.
+\begin{enumerate}
+	\item Find the fitted change from $x=2$ to $x=3$, and from $x=6$ to $x=7$.
+	\item Where does the fitted curve reach its maximum, and what is the maximum?
+\end{enumerate}
+\pause
+\begin{enumerate}
+	\item $\hat y(2)=7$, $\hat y(3)=8.75$, a gain of 1.75. $\hat y(6)=11$, $\hat y(7)=10.75$, a change of $-0.25$. In general a one-unit step from $x$ changes $\hat y$ by $\hat\beta_1+\hat\beta_2(2x+1)$.
+	\pause
+	\item Complete the square: $\hat y=2-0.25(x^2-12x)=2-0.25\{(x-6)^2-36\}=11-0.25(x-6)^2$. The maximum is 11 at $x=6$, inside the data range, so the turning point is supported by observations on both sides.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Example 4: From Centered to Raw Coefficients}
+Speeds range from 2 to 8, and with $z=x-5$ the fitted model is $\hat y=10+2z-0.5z^2$. Write it in terms of $x$. Which intercept has a useful interpretation?
+\pause
+\svspace{0.5em}
+
+Substitute $z=x-5$:
+\[
+	\hat y=10+2(x-5)-0.5(x^2-10x+25)=-12.5+7x-0.5x^2 .
+\]
+Check at $x=5$: $-12.5+35-12.5=10$. The two equations describe the same curve. The centered intercept, 10, is the fitted mean at the middle of the data. The raw intercept, $-12.5$, is a prediction at $x=0$, far outside the observed range.
+\end{frame}
+
+\begin{frame}{Example 5: Linear in the Parameters?}
+Which models can be fitted by OLS, possibly after a transformation?
+\begin{enumerate}
+	\item $y=\beta_0+\beta_1x+\beta_2x^2+\varepsilon$
+	\item $y=\beta_0+\beta_1\ln x+\varepsilon$
+	\item $y=\theta_1e^{\theta_2x}\varepsilon$, with a multiplicative error
+	\item $y=\theta_1e^{\theta_2x}+\varepsilon$
+	\item $y=\theta_1x/(\theta_2+x)+\varepsilon$
+\end{enumerate}
+\pause
+(a) and (b) are linear: each unknown multiplies a known column. (c) is \textbf{intrinsically linear}: $\ln y=\ln\theta_1+\theta_2x+\ln\varepsilon$. In (d) taking logs does not give an additive error, so it needs nonlinear least squares, as does (e), where $\theta_2$ sits in the denominator.
+\end{frame}
+
+\begin{frame}{Example 6: One Gauss--Newton Step}
+Fit $f(x,\theta)=e^{\theta x}$ to $(x,y)=(1,2),(2,4)$, starting from $\theta_0=0.5$. Take one Gauss--Newton step.
+\pause
+\svspace{0.5em}
+
+At $\theta_0$: $f_0=(e^{0.5},e^{1})=(1.649,2.718)$, residuals $r_0=(0.351,1.282)$, and the derivative $\partial f/\partial\theta=xe^{\theta x}$ gives $D_0=(1.649,5.437)$. With one parameter the update is a slope through the origin:
+\[
+	\delta=\frac{\sum_iD_ir_i}{\sum_iD_i^2}=\frac{7.547}{32.275}=0.234,\qquad\theta_1=0.5+0.234=0.734 .
+\]
+\pause
+$S$ falls from 1.766 to 0.122. The least-squares answer is $\ln2=0.693$, which fits both points exactly. A second step moves $\theta$ back toward it.
+\end{frame}
+
+\begin{frame}{Example 7: Reading the Fitted Windmill Curve}
+The fitted curve is $\hat m(x)=2.427-5.233e^{-0.3607x}$, and measured speeds run from 2.45 to 10.2 mph.
+\begin{enumerate}
+	\item How many mph halve the remaining gap to the ceiling?
+	\item At what speed is the fitted gap only 0.1 output units?
+\end{enumerate}
+\pause
+\begin{enumerate}
+	\item The gap is $5.233e^{-0.3607x}$. It halves when $e^{-0.3607h}=1/2$, so $h=\ln2/0.3607=1.92$ mph, wherever we start.
+	\pause
+	\item Solve $5.233e^{-0.3607x}=0.1$: $x=\ln(52.33)/0.3607=10.97$ mph. This lies beyond the fastest measurement, so the answer relies on the assumed ceiling shape rather than on data.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Example 8: Huber Weights by Hand}
+A preliminary fit leaves residuals $-3,-1,0,1,2,5,15$ minutes. Find the robust scale $s=\operatorname{median}|e_i|/0.6745$ and the Huber weights with $t=1.345$.
+\pause
+\svspace{0.5em}
+
+The absolute residuals sorted are $0,1,1,2,3,5,15$, so the median is 2 and $s=2/0.6745=2.97$ minutes. The scaled residuals are
+\[
+	u=(-1.01,\,-0.34,\,0,\,0.34,\,0.67,\,1.69,\,5.06).
+\]
+\pause
+The first five satisfy $|u|\le1.345$ and get weight 1. The others get $1.345/1.69=0.80$ and $1.345/5.06=0.27$. For comparison, the ordinary SD of these residuals is 5.96, inflated by the single 15-minute miss. Using it as the scale would give every observation full weight.
+\end{frame}
+
+\section{Exercises}
+
+\begin{frame}{Exercises: Weighted Least Squares}
+\small
+Reading: Montgomery, Peck \& Vining, Section 5.5 (WLS), Chapter 7 (polynomials), Chapter 12 (nonlinear regression) and Section 15.1 (robust regression). The data files are in the course repository: \texttt{electric-utility.csv}, \texttt{windmill.csv} and \texttt{delivery.csv}.
+\begin{enumerate}
+	\item Show that if $\Var(\bvarepsilon)=\sigma^2\bW^{-1}$, then $\Var(\hat{\bbeta}_W)=\sigma^2(\bX'\bW\bX)^{-1}$. Show also that multiplying all weights by $c>0$ leaves $\hat{\bbeta}_W$ unchanged.
+	\item For $y_i=\beta x_i+\varepsilon_i$ with $\Var(\varepsilon_i)=\sigma^2x_i^2$, show that $\hat\beta_W$ is the average of the ratios $y_i/x_i$ and find its variance.
+	\item Refit the utility data with $w_i=1/x_i$ (variance proportional to usage). Compare the slope and the highest-to-lowest quartile SD ratio of the weighted residuals with the fit that uses the estimated exponent $-1.108$.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Exercises: Polynomial and Nonlinear Regression}
+\small
+\begin{enumerate}
+	\setcounter{enumi}{3}
+	\item For $x=1,2,\dots,10$, compute $\Corr(x,x^2)$ and $\Corr(z,z^2)$ with $z=x-5.5$. Explain why the second is exactly zero.
+	\item Add a cubic term in centered speed to the windmill quadratic. Test it with a $t$ test and compare the residual plots. Is the cubic worth keeping?
+	\item Refit the saturating windmill curve from the starting values $(a,b,k)=(2.8,5,0.25)$ and then from a poor start of your own. Do the fits agree? Report the iterations and the final $S$.
+	\item Use the delta method to find an approximate standard error for the half-gap distance $\ln2/\hat k$, given $\hat k=0.3607$ and $\se(\hat k)=0.0389$.
+	\item For the Michaelis--Menten model $f(x,\btheta)=\theta_1x/(\theta_2+x)$, write the two columns of the Gauss--Newton derivative matrix. Show how the linearization $1/y\approx1/\theta_1+(\theta_2/\theta_1)(1/x)$ can supply starting values.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Exercises: Robust Regression}
+\small
+\begin{enumerate}
+	\setcounter{enumi}{8}
+	\item Show that the Huber estimating equations $\sum_ix_{ij}\psi(e_i/s)=0$ are the weighted normal equations with $w_i=\min(1,t/|u_i|)$.
+	\item Refit the delivery data with Tukey's bisquare, \texttt{rlm(..., psi = psi.bisquare)}. Compare the weights of routes 9 and 22 and the case slope with the Huber fit.
+	\item Change route 9's time to 120 minutes, as if it had been mistyped. How much do the OLS and Huber coefficients move? Explain the difference using the shape of each loss function.
+	\item A bad observation at a high-leverage point can pull the fitted line so close to itself that its residual looks small. Explain why Huber weights then give little protection, and which diagnostic from the influence lecture would still flag it.
+\end{enumerate}
+\end{frame}
