@@ -28,6 +28,22 @@ residual_plot <- ggplot(customers, aes(x, error)) +
     geom_point(colour = teal) + labs(x = "Usage (kWh)", y = "OLS residual (kW)")
 save_plot("utility-ols-residuals.pdf", residual_plot)
 
+# Symmetric stacks give each schematic an exact, visible local mean.
+stacks <- expand.grid(x = 1:9, offset = c(-1, -.45, 0, .45, 1))
+fan <- transform(stacks, residual = offset * (.15 + .19 * x),
+                 panel = "A. Increasing spread")
+bend <- transform(stacks, residual = (mean((1:9 - 5)^2) - (x - 5)^2) / 7 + .4 * offset,
+                  panel = "B. Curved center")
+patterns <- rbind(fan, bend)
+centers <- aggregate(residual ~ x + panel, patterns, mean)
+pattern_plot <- ggplot(patterns, aes(x, residual)) +
+    geom_hline(yintercept = 0, linetype = "dashed", colour = "grey55") +
+    geom_line(data = centers, colour = blue, linewidth = .9) +
+    geom_point(colour = teal) + facet_wrap(~panel) +
+    labs(x = "Predictor value", y = "Observed minus fitted",
+         caption = "Illustrative data. The blue line joins the mean residual at each predictor value.")
+save_plot("residual-fan-and-bend.pdf", pattern_plot, 8, 3.5)
+
 example <- data.frame(group = c("Error SD of 1 kW", "Error SD of 2 kW"), sd = c(1, 2), miss = 2)
 example$miss_in_sd <- example$miss / example$sd
 example$squared_contribution <- example$miss_in_sd^2
