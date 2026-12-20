@@ -17,7 +17,7 @@
 	Regression is a statistical technique for modeling the relationship between a \textbf{response} (dependent) variable and one or more \textbf{predictor} (independent) variables.
 	\svspace{0.5em}
 
-	Instead of treating events in a system as isolated, regression lets us ask: \emph{if this variable changes, how does that one respond, on average?}
+	For example, how do average sales differ between months with low advertising spending and months with high advertising spending?
 	\svspace{0.5em}
 
 	\begin{itemize}
@@ -30,11 +30,11 @@
 
 \begin{frame}{Why Regression?}
 	\begin{itemize}
-		\item \textbf{Business:} does advertising spend increase sales, and by how much?
-		\item \textbf{Medicine:} how does drug dosage affect blood pressure reduction?
-		\item \textbf{Engineering:} how does curing temperature affect concrete strength?
-		\item \textbf{Economics:} how does income relate to household spending?
-		\item \textbf{Environment:} how does fertilizer amount relate to crop yield?
+		\item \textbf{Business:} How do average sales vary with advertising spending?
+		\item \textbf{Medicine:} How does the average drop in blood pressure vary with drug dose?
+		\item \textbf{Engineering:} How does average concrete strength vary with curing temperature?
+		\item \textbf{Economics:} How does income relate to household spending?
+		\item \textbf{Environment:} How does fertilizer amount relate to crop yield?
 	\end{itemize}
 \end{frame}
 
@@ -102,8 +102,8 @@
 
 \begin{frame}{Assumptions of the SLR Model}
 	\begin{itemize}
-		\item \textbf{Linearity:} the mean of $y$ is a linear function of $x$, i.e.\ $\E[\varepsilon_i] = 0$
-		\item \textbf{Independence:} $\Cov(\varepsilon_i, \varepsilon_j) = 0$ for $i \neq j$
+		\item \textbf{Linearity:} At each $x_i$, the mean response is $\E[y_i]=\beta_0+\beta_1x_i$. Equivalently, $\E[\varepsilon_i]=0$.
+		\item \textbf{Independence:} The errors are independent. This implies $\Cov(\varepsilon_i,\varepsilon_j)=0$ for $i\ne j$.
 		\item \textbf{Normality}: $\varepsilon_i \sim N(0, \sigma^2)$
 		\item \textbf{Constant variance (homoscedasticity):} $\Var(\varepsilon_i) = \sigma^2$ for all $i$
 		\item $x_i$ values are fixed, known constants, measured without error
@@ -113,10 +113,10 @@
 
 \begin{frame}{Which Results Need Which Assumptions?}
 	\begin{itemize}
-		\item \textbf{Computing $\hat\beta_0, \hat\beta_1$:} no distributional assumptions, only $S_{xx} > 0$.
-		\item \textbf{Unbiasedness:} $\E[\varepsilon_i] = 0$ and fixed $x_i$.
-		\item \textbf{Variances and Gauss--Markov (BLUE):} additionally, uncorrelated errors with constant variance $\sigma^2$.
-		\item \textbf{Tests and confidence intervals (next lecture):} additionally, normality of the errors.
+		\item \textbf{Fitting the line:} We need at least two distinct $x$ values to estimate a slope. We need no assumptions about the error distribution.
+		\item \textbf{Unbiasedness:} We need $\E[\varepsilon_i] = 0$ and fixed $x_i$.
+		\item \textbf{Variances and Gauss--Markov (BLUE):} We also need uncorrelated errors with constant variance $\sigma^2$.
+		\item \textbf{Exact tests and confidence intervals (next lecture):} We assume independent, normally distributed errors as well.
 	\end{itemize}
 	\svspace{0.5em}
 	Least squares itself does not require normally distributed errors.
@@ -131,9 +131,9 @@
 		\begin{column}{0.42\textwidth}
 			We want a line $\hat y = \hat\beta_0 + \hat\beta_1 x$ that fits the scatter of (spend, sales) points as closely as possible.
 		\end{column}
-		\begin{column}{0.5\textwidth}
+		\begin{column}{0.58\textwidth}
 			\begin{center}
-				\begin{tikzpicture}[scale=0.75]
+				\begin{tikzpicture}[scale=0.71]
 					\draw[->] (-0.5,0) -- (7.5,0) node[below] {$x$ (Ad spend)};
 					\draw[->] (0,-0.5) -- (0,6.2) node[above] {$y$ (Sales)};
 					\fill (1,0.8) circle (2pt);
@@ -165,9 +165,9 @@
 			\]
 			Ordinary Least Squares (OLS) chooses $\hat\beta_0, \hat\beta_1$ to make these residuals collectively as small as possible.
 		\end{column}
-		\begin{column}{0.5\textwidth}
+		\begin{column}{0.58\textwidth}
 			\begin{center}
-				\begin{tikzpicture}[scale=0.75]
+				\begin{tikzpicture}[scale=0.71]
 					\draw[->] (-0.5,0) -- (7.5,0) node[below] {$x$ (Ad spend)};
 					\draw[->] (0,-0.5) -- (0,6.2) node[above] {$y$ (Sales)};
 					\fill (1,0.8) circle (2pt);
@@ -251,10 +251,10 @@
 
 \begin{frame}{Solving for $\hat\beta_1$ (cont.)}
 	Define
-	\[
-		S_{xy} = \sum_i (x_i - \bar x)(y_i - \bar y) = \sum_i x_i y_i - n\bar x\bar y, \qquad
-		S_{xx} = \sum_i (x_i - \bar x)^2 = \sum_i x_i^2 - n\bar x^2
-	\]
+	\begin{align*}
+		S_{xy} &= \sum_i (x_i - \bar x)(y_i - \bar y) = \sum_i x_i y_i - n\bar x\bar y, \\
+		S_{xx} &= \sum_i (x_i - \bar x)^2 = \sum_i x_i^2 - n\bar x^2
+	\end{align*}
 	\pause
 	\[
 		\boxed{\hat\beta_1 = \frac{S_{xy}}{S_{xx}}}
@@ -315,11 +315,11 @@
 
 
 \begin{frame}{Example: The Rocket Propellant Data}
-	A rocket motor bonds an igniter propellant to a sustainer propellant inside a metal housing. The shear strength of that bond is a key quality characteristic, and it is suspected to depend on the age of the sustainer propellant batch.
+	Two types of rocket propellant are bonded together. Engineers measure how much force per unit area it takes to slide them apart. Does this \textbf{shear strength} tend to be lower for older batches?
 	\svspace{0.5em}
 	\begin{itemize}
 		\item $n = 20$ observations
-		\item $y_i$: shear strength (psi)
+		\item $y_i$: shear strength in pounds per square inch (psi)
 		\item $x_i$: age of propellant batch (weeks)
 		\item Tentative model: $y = \beta_0 + \beta_1 x + \varepsilon$
 	\end{itemize}
@@ -376,11 +376,11 @@
 
 \begin{frame}{Scatter Diagram}
 	\begin{center}
-		\mode<presentation>{\includegraphics[height=0.85\textheight, keepaspectratio]{figures/propellant_scatter.pdf}}
+		\mode<presentation>{\includegraphics[height=0.65\textheight, keepaspectratio]{figures/propellant_scatter.pdf}}
 		\mode<article>{\includegraphics[height=0.4\textheight, keepaspectratio]{figures/propellant_scatter.pdf}}
 	\end{center}
 	\svspace{0.5em}
-	Strength decreases as the propellant batch ages.
+	Older batches tend to have lower shear strength.
 \end{frame}
 
 
@@ -397,8 +397,8 @@
 	\end{align*}
 	\pause
 	\begin{align*}
-		\hat\beta_1 &= \frac{S_{xy}}{S_{xx}} = \frac{-41{,}112.65}{1106.56} = -37.15 \\
-		\hat\beta_0 &= \bar y - \hat\beta_1\bar x = 2131.3575 - (-37.15)(13.3625) = 2627.82.
+		\hat\beta_1 &= \frac{S_{xy}}{S_{xx}} = \frac{-41{,}112.65}{1106.56} \approx -37.15359 \\
+		\hat\beta_0 &= \bar y - \hat\beta_1\bar x \approx 2131.3575 - (-37.15359)(13.3625) \approx 2627.82.
 	\end{align*}
 \end{frame}
 
@@ -515,16 +515,16 @@ sigma(fit)^2
 		\hat\beta_1 = \frac{\sum_i (x_i - \bar x)(y_i - \bar y)}{S_{xx}} = \frac{\sum_i (x_i - \bar x) y_i}{S_{xx}} = \sum_{i=1}^n c_i y_i, \qquad c_i = \frac{x_i - \bar x}{S_{xx}}
 	\]
 	\pause
-	The weights $c_i$ satisfy three useful properties, each provable directly from the definition of $S_{xx}$ (proofs on the next slide):
+	We will use three facts about the weights $c_i$ to find the mean and variance of $\hat\beta_1$.
 	\[
 		\sum_i c_i = 0, \qquad \sum_i c_i x_i = 1, \qquad \sum_i c_i^2 = \frac{1}{S_{xx}}
 	\]
-	These properties are needed to establish the unbiasedness of the estimators and find their variances.
+	The weights depend only on the $x_i$. When we keep the $x_i$ fixed and collect new responses, the weights stay the same.
 \end{frame}
 
 
 \begin{frame}{Properties of the Weights $c_i$}
-	Recall $c_i = \dfrac{x_i - \bar x}{S_{xx}}$. Each property follows directly.
+	Recall $c_i = \dfrac{x_i - \bar x}{S_{xx}}$. We use $\sum_i(x_i-\bar x)=0$ below.
 	\pause
 	\[
 		\sum_i c_i = \frac{1}{S_{xx}}\sum_i(x_i - \bar x) = \frac{1}{S_{xx}}\left(\sum_i x_i - n\bar x\right) = 0
@@ -625,15 +625,16 @@ sigma(fit)^2
 
 
 \begin{frame}{The Gauss--Markov Theorem: OLS Is BLUE}
-	Among all estimators of $\beta_0$ and $\beta_1$ that are:
-	\begin{itemize}
-		\item \textbf{L}inear in the $y_i$, and
-		\item \textbf{U}nbiased,
-	\end{itemize}
-	the OLS estimators $\hat\beta_0, \hat\beta_1$ have the smallest possible variance.
+	Assume the $x_i$ are fixed and the errors have mean zero, equal variance and zero covariance with one another.
 	\svspace{0.5em}
+
+	Consider estimators of the slope that satisfy two conditions.
+	\begin{itemize}
+	\item \textbf{Linear} means we can write the estimate as a weighted sum of the $y_i$, with weights that depend only on the $x_i$.
+	\item \textbf{Unbiased} means the estimates average to $\beta_1$ over repeated samples.
+	\end{itemize}
 	\pause
-	This is why OLS is called \textbf{BLUE}: the \textbf{B}est \textbf{L}inear \textbf{U}nbiased \textbf{E}stimator. ``Best'' here means minimum variance, not that OLS makes no errors --- it means no other linear, unbiased method can do better, as long as the errors have mean zero, are uncorrelated and have constant variance. Normality is \emph{not} required.
+	Among these estimators, $\hat\beta_1$ has the smallest variance across samples. This makes it a \textbf{Best Linear Unbiased Estimator (BLUE)}. The same result holds for the intercept. Neither result requires normal errors.
 \end{frame}
 
 
@@ -662,7 +663,7 @@ sigma(fit)^2
 		\frac{\partial S}{\partial \beta_1}\bigg|_{\hat\beta_0, \hat\beta_1} = -2\sum_{i=1}^n x_i(y_i - \hat\beta_0 - \hat\beta_1 x_i) = 0
 	\]
 	\pause
-	The key observation is that the expression inside both sums is exactly the $i$-th residual:
+	In both equations, the expression in parentheses is the residual for observation $i$.
 	\[
 		y_i - \hat\beta_0 - \hat\beta_1 x_i = y_i - \hat y_i = \hat\varepsilon_i
 	\]
@@ -670,10 +671,11 @@ sigma(fit)^2
 
 
 \begin{frame}{Where the Properties Come From (cont.)}
-	So, after dividing by $-2$, the two conditions can be rewritten in terms of residuals:
+	Replace each difference $y_i-\hat y_i$ by $\hat\varepsilon_i$ and divide both equations by $-2$.
 	\[
 		\text{(I)}\quad \sum_{i=1}^n \hat\varepsilon_i = 0, \qquad\qquad \text{(II)}\quad \sum_{i=1}^n x_i\hat\varepsilon_i = 0
 	\]
+	The first equation comes from estimating the intercept. The second comes from estimating the slope. We will use both to explain what we see in residual plots.
 \end{frame}
 
 
@@ -683,14 +685,30 @@ sigma(fit)^2
 
 	\textbf{Proof:} This is condition (I) itself. Setting $\partial S/\partial\beta_0 = 0$ at $(\hat\beta_0, \hat\beta_1)$ gives
 	\[
-		-2\sum_i (y_i - \hat\beta_0 - \hat\beta_1 x_i) = 0 \;\Longrightarrow\; \sum_i (y_i - \hat y_i) = 0 \;\Longrightarrow\; \sum_i \hat\varepsilon_i = 0 \qquad \blacksquare
+		-2\sum_i (y_i - \hat\beta_0 - \hat\beta_1 x_i) = 0 \;\Longrightarrow\; \sum_i (y_i - \hat y_i) = 0 \;\Longrightarrow\; \sum_i \hat\varepsilon_i = 0
 	\]
-	\pause
-	\textbf{Why it makes sense:} suppose the residuals summed to a positive number. Then the line would lie below the data on balance, and shifting it up slightly (increasing $\hat\beta_0$) would reduce the sum of squared residuals. That contradicts $\hat\beta_0$ being the minimizer, so at the optimum the positive and negative residuals must cancel exactly.
 	\pause
 	\svspace{0.5em}
 
-	\textbf{Note:} the proof uses the condition $\partial S/\partial\beta_0 = 0$, which exists only because the model has an intercept. In a model without $\beta_0$ the residuals need not sum to zero.
+	\textbf{Note:} the proof uses the condition $\partial S/\partial\beta_0 = 0$, which exists only because the model has an intercept. Without an intercept we cannot shift the line freely, so the residuals need not sum to zero.
+\end{frame}
+
+
+\begin{frame}{Property 1: The Residuals Sum to Zero (cont.)}
+	Suppose a line gives residuals $2,-1,2$. Their mean is $1$, so the line underestimates $y$ by one unit on average.
+	\pause
+	\svspace{0.5em}
+
+	Raise the line by one unit. Every prediction increases by one, so every residual decreases by one.
+	\[
+		\begin{array}{lcc}
+			& \text{Residuals} & \text{Sum of squares}\\
+			\text{Original line} & 2,\;-1,\;2 & 4+1+4=9\\
+			\text{After raising the line} & 1,\;-2,\;1 & 1+4+1=6
+		\end{array}
+	\]
+	\pause
+	For any line, shifting it by the mean residual reduces the sum of squares whenever that mean is nonzero. The least-squares line therefore has mean residual zero, so $\sum_i\hat\varepsilon_i=0$.
 \end{frame}
 
 
@@ -704,16 +722,16 @@ sigma(fit)^2
 	\]
 	Moving $\sum_i \hat y_i$ to the other side gives
 	\[
-		\boxed{\sum_i y_i = \sum_i \hat y_i} \qquad \blacksquare
+		\boxed{\sum_i y_i = \sum_i \hat y_i}
 	\]
 \end{frame}
 
 
 \begin{frame}{Property 2: Observed and Fitted Values Have the Same Sum (cont.)}
-	Dividing by $n$: the average fitted value equals the average observed value, $\overline{\hat y} = \bar y$.
+	Divide both totals by $n$. The mean prediction equals the mean observed response, $\overline{\hat y}=\bar y$.
 	\svspace{0.5em}
 
-	In the rocket propellant example, both columns of the table summed to $42{,}627.15$ and the residuals summed to $0.00$, exactly as these two properties require.
+	For the 20 propellant batches, both means are $42{,}627.15/20=2131.3575$ psi. Individual predictions can still be far from the observed strengths.
 \end{frame}
 
 
@@ -728,10 +746,10 @@ sigma(fit)^2
 	\pause
 	By Property 2, the left-hand side equals $\sum_i y_i = n\bar y$. Hence
 	\[
-		n\bar y = n\hat\beta_0 + n\hat\beta_1\bar x \quad\Longrightarrow\quad \boxed{\bar y = \hat\beta_0 + \hat\beta_1\bar x} \qquad \blacksquare
+		n\bar y = n\hat\beta_0 + n\hat\beta_1\bar x \quad\Longrightarrow\quad \boxed{\bar y = \hat\beta_0 + \hat\beta_1\bar x}
 	\]
 	\pause
-	So the point $(\bar x, \bar y)$, the \textbf{centroid} of the data, satisfies the fitted equation. This is the same statement as $\hat\beta_0 = \bar y - \hat\beta_1\bar x$ from earlier, read the other way round: OLS first anchors the line at the centroid, and then $\hat\beta_1$ decides how steeply it tilts around that point.
+	We call $(\bar x,\bar y)$ the \textbf{centroid}. For the propellant data, the line predicts a strength of about 2131.36 psi at the mean age of 13.3625 weeks.
 \end{frame}
 
 
@@ -741,14 +759,22 @@ sigma(fit)^2
 
 	\textbf{Proof:} This is condition (II). Setting $\partial S/\partial\beta_1 = 0$ at $(\hat\beta_0, \hat\beta_1)$ gives
 	\[
-		-2\sum_i x_i(y_i - \hat\beta_0 - \hat\beta_1 x_i) = 0 \;\Longrightarrow\; \sum_i x_i(y_i - \hat y_i) = 0 \;\Longrightarrow\; \sum_i x_i\hat\varepsilon_i = 0 \qquad \blacksquare
+		-2\sum_i x_i(y_i - \hat\beta_0 - \hat\beta_1 x_i) = 0 \;\Longrightarrow\; \sum_i x_i(y_i - \hat y_i) = 0 \;\Longrightarrow\; \sum_i x_i\hat\varepsilon_i = 0
 	\]
 	\pause
+	Take the residuals $1,-2,1$ from the Property 1 example and suppose the corresponding $x$ values are $1,2,3$. Then
+	\[
+		1(1)+2(-2)+3(1)=0.
+	\]
+\end{frame}
+
+
+\begin{frame}{Property 4: Residuals Weighted by $x_i$ Sum to Zero (cont.)}
 	\textbf{Interpretation:} combining with Property 1, the sample covariance between the predictor and the residuals is zero:
 	\[
-		\sum_i (x_i - \bar x)\hat\varepsilon_i = \sum_i x_i\hat\varepsilon_i - \bar x\sum_i \hat\varepsilon_i = 0 - \bar x \cdot 0 = 0.
+		\frac{\sum_i(x_i-\bar x)\hat\varepsilon_i}{n-1} = \frac{\sum_i x_i\hat\varepsilon_i-\bar x\sum_i\hat\varepsilon_i}{n-1} = \frac{0-\bar x(0)}{n-1}=0.
 	\]
-	The residuals have no linear trend in $x$. If they did, tilting the line (changing $\hat\beta_1$) would reduce the sum of squared residuals, so OLS has already removed every bit of linear association between $x$ and $y$.
+	A straight line fitted to the residuals against $x$ therefore has slope zero.
 \end{frame}
 
 
@@ -759,16 +785,29 @@ sigma(fit)^2
 	\textbf{Proof:} Substitute $\hat y_i = \hat\beta_0 + \hat\beta_1 x_i$ and split the sum into two pieces. The coefficients $\hat\beta_0$ and $\hat\beta_1$ do not depend on $i$, so they come out of the sums:
 	\begin{align*}
 		\sum_i \hat y_i\hat\varepsilon_i &= \sum_i (\hat\beta_0 + \hat\beta_1 x_i)\hat\varepsilon_i \\
-		&= \hat\beta_0\underbrace{\sum_i \hat\varepsilon_i}_{=0 \text{ (Property 1)}} + \hat\beta_1\underbrace{\sum_i x_i\hat\varepsilon_i}_{=0 \text{ (Property 4)}} = 0 \qquad \blacksquare
+		&= \hat\beta_0\underbrace{\sum_i \hat\varepsilon_i}_{=0 \text{ (Property 1)}} + \hat\beta_1\underbrace{\sum_i x_i\hat\varepsilon_i}_{=0 \text{ (Property 4)}} = 0
 	\end{align*}
+
+	\textbf{Interpretation:} the fitted values and the residuals are uncorrelated. The fit splits each observation into two parts, $y_i = \hat y_i + \hat\varepsilon_i$, and the part explained by the line carries no linear information about the leftover part.
 \end{frame}
 
 
-\begin{frame}{Property 5: Residuals Weighted by $\hat y_i$ Sum to Zero (cont.)}
-	\textbf{Interpretation:} the fitted values and the residuals are uncorrelated. The fit splits each observation into two parts, $y_i = \hat y_i + \hat\varepsilon_i$, and the part explained by the line carries no linear information about the leftover part.
-	\svspace{0.5em}
+\begin{frame}{What Can a Residual Plot Still Show?}
+	By Properties 1 and 5, the sample covariance between fitted values and residuals is zero. Could the line still miss a pattern?
+	\pause
 
-	This is why the plot of residuals against fitted values is a standard diagnostic (residual analysis lecture): any \emph{pattern} in that plot signals a problem with the model, because OLS itself guarantees zero linear association.
+	Suppose the fitted values increase from $10$ to $20$ to $30$.
+	\[
+	\begin{array}{lrrr}
+	\text{Fitted value} & 10 & 20 & 30\\
+	\text{Observed value} & 11 & 18 & 31\\
+	\text{Residual} & +1 & -2 & +1
+	\end{array}
+	\]
+	The line predicts too low at both ends and too high in the middle.
+	\pause
+
+	If we see this U-shaped pattern across many observations, a curve may fit the data better. Zero covariance rules out a linear trend in the residuals, but a curve can still be present.
 \end{frame}
 
 
@@ -776,7 +815,7 @@ sigma(fit)^2
 
 
 \begin{frame}{Residuals and the Error Sum of Squares}
-	The parameter $\sigma^2$ measures how much sales vary around the regression line for a given level of advertising spend --- it is unknown and must be estimated from the residuals.
+	At a given batch age, shear strength varies from batch to batch. We use the residuals to estimate the variance $\sigma^2$ of strengths at that age.
 	\svspace{0.5em}
 	Define the \textbf{error sum of squares}:
 	\[
@@ -792,7 +831,7 @@ sigma(fit)^2
 	\[
 		\boxed{\hat\sigma^2 = \MSRes = \frac{\SSRes}{n-2}}
 	\]
-	The divisor $n-2$ reflects that two degrees of freedom were used up in estimating $\beta_0$ and $\beta_1$ before we could compute residuals.
+	The $n$ residuals must satisfy two equations, $\sum_i\hat\varepsilon_i=0$ and $\sum_i x_i\hat\varepsilon_i=0$. These leave $n-2$ degrees of freedom.
 	
 	\svspace{0.5em}
 
@@ -853,7 +892,7 @@ sigma(fit)^2
 	\begin{enumerate}
 		\item Each additional square foot is associated with an increase of $0.11 \times \$1000 = \$110$ in average selling price, i.e.\ about \$11,000 per extra 100 square feet.
 		\pause
-		\item Literally, $\hat\beta_0 = 45.2$ is the average price (\$45,200) of a house with zero floor area. This is not meaningful: no house has zero area, and $x = 0$ is far below the smallest house in the data (800 sq ft). Here $\hat\beta_0$ only fixes the height of the line.
+		\item At $x=0$ the line predicts \$45,200. A house with zero floor area makes no practical sense, and the smallest house in the sample has 800 square feet, so $\hat\beta_0$ has no practical meaning here.
 		\pause
 		\item $\hat y = 45.2 + 0.11(2000) = 265.2$, i.e.\ about \$265,200.
 	\end{enumerate}
@@ -940,6 +979,8 @@ sigma(fit)^2
 		\item What is $\sum_i \hat\varepsilon_i$?
 	\end{enumerate}
 	\pause
+    
+    \textbf{Solutions:}
 	\begin{enumerate}
 		\item The line passes through $(\bar x, \bar y)$, so $\bar y = 12 + 3(4) = 24$.
 		\item $\hat y = 12 + 3(5) = 27$, so $\hat\varepsilon = 30 - 27 = 3 > 0$: the point lies above the line.
@@ -1019,7 +1060,7 @@ sigma(fit)^2
 	\[
 		\hat y_i = (\bar y - \hat\beta_1\bar x) + \hat\beta_1 x_i = \bar y + \hat\beta_1(x_i - \bar x)
 	\]
-	So each residual splits into a piece explained by $x$ and a leftover piece:
+	Subtract the fitted value from $y_i$. The residual is the observed departure from $\bar y$ minus the departure predicted by the line.
 	\[
 		y_i - \hat y_i = (y_i - \bar y) - \hat\beta_1(x_i - \bar x)
 	\]
@@ -1099,5 +1140,5 @@ sigma(fit)^2
 	\[
 		\boxed{\E[\SSRes] = (n-2)\sigma^2}
 	\]
-	The $\beta_1^2 S_{xx}$ terms cancel exactly --- that cancellation is why $\SSRes$ isolates leftover error variance rather than variance explained by the true slope.
+	The two $\beta_1^2 S_{xx}$ terms cancel. This leaves $(n-1)\sigma^2-\sigma^2$, so dividing $\SSRes$ by $n-2$ gives an unbiased estimate of $\sigma^2$.
 \end{frame}
