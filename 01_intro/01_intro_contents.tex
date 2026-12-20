@@ -1,3 +1,16 @@
+\begin{frame}{Learning Objectives}
+	By the end of this lecture you should be able to:
+	\begin{itemize}
+		\item write down the simple linear regression model and state its assumptions;
+		\item derive the least-squares estimators $\hat\beta_0$ and $\hat\beta_1$ from the normal equations;
+		\item fit the model by hand and interpret $\hat\beta_0$ and $\hat\beta_1$ in context;
+		\item show that the OLS estimators are unbiased and find their variances;
+		\item state and prove the algebraic properties of the least-squares fit;
+		\item estimate the error variance $\sigma^2$.
+	\end{itemize}
+\end{frame}
+
+
 \section{Introduction to Regression}
 
 \begin{frame}{What Is Regression?}
@@ -37,8 +50,8 @@
 
 	\begin{itemize}
 		\item $\beta_0$: the intercept --- expected or average value of \(Y\) when the value of \(X\) is zero
-		\item $\beta_1$: the slope --- the expected or average change in \(Y\) for a one-unit increase \(X\)
-		\item $\varepsilon_i$: random error --- everything affecting \(Y\) that \(X\) does not capture
+		\item $\beta_1$: the slope --- the expected or average change in \(Y\) for a one-unit increase in \(X\)
+		\item $\varepsilon$: random error --- everything affecting \(Y\) that \(X\) does not capture
 		\item $\beta_0, \beta_1$ are unknown \textbf{population parameters}; we estimate them from data as $\hat\beta_0, \hat\beta_1$
 	\end{itemize}
 \end{frame}
@@ -73,7 +86,7 @@
 		\begin{tikzpicture}[scale=1]
 			\draw[->] (0,0) -- (4.2,0) node[right] {$x$};
 			\draw[->] (0,0) -- (0,3.5) node[above] {$y$};
-			\draw[thick, blue] (0,0.6) -- (4,3.4)
+			\draw[thick, mDarkTeal] (0,0.6) -- (4,3.4)
 				node[right] {$\hat{y}=\hat{\beta}_0+\hat{\beta}_1 x$};
 			\draw[dashed] (0,0.6) -- (-0.1,0.6)
 				node[left] {$\hat{\beta}_0$};
@@ -95,6 +108,18 @@
 		\item \textbf{Constant variance (homoscedasticity):} $\Var(\varepsilon_i) = \sigma^2$ for all $i$
 		\item $x_i$ values are fixed, known constants, measured without error
 	\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Which Results Need Which Assumptions?}
+	\begin{itemize}
+		\item \textbf{Computing $\hat\beta_0, \hat\beta_1$:} no distributional assumptions, only $S_{xx} > 0$.
+		\item \textbf{Unbiasedness:} $\E[\varepsilon_i] = 0$ and fixed $x_i$.
+		\item \textbf{Variances and Gauss--Markov (BLUE):} additionally, uncorrelated errors with constant variance $\sigma^2$.
+		\item \textbf{Tests and confidence intervals (next lecture):} additionally, normality of the errors.
+	\end{itemize}
+	\svspace{0.5em}
+	Least squares itself does not require normally distributed errors.
 \end{frame}
 
 
@@ -166,18 +191,15 @@
 
 
 \begin{frame}{Setting Up the Least Squares Problem}
-	OLS minimizes the sum of squared residuals:
+	OLS chooses $\beta_0, \beta_1$ to minimize the sum of squared vertical deviations of the data from the line:
 	\[
-		S(\beta_0, \beta_1) = \sum_{i=1}^n \varepsilon_i^2 = \sum_{i=1}^n (y_i - \beta_0 - \beta_1 x_i)^2
+		S(\beta_0, \beta_1) = \sum_{i=1}^n (y_i - \beta_0 - \beta_1 x_i)^2
 	\]
-
-	\pause
 	\svspace{0.5em}
 	To minimize $S(\beta_0,\beta_1)$, we take partial derivatives with respect to $\beta_0$ and $\beta_1$, set them equal to zero, and solve.
-	
-	\pause
 	\svspace{0.5em}
-	Since $S$ is a quadratic (convex) function, this stationary point is the global minimum.
+
+	Since $S$ is a convex quadratic function of $(\beta_0, \beta_1)$, this stationary point is the global minimum. It is unique provided $S_{xx} = \sum_i (x_i - \bar x)^2 > 0$, i.e.\ not all $x_i$ are equal; this is why $S_{xx}$ appears in every denominator below.
 \end{frame}
 
 
@@ -191,7 +213,6 @@
 	\[
 		\frac{\partial S}{\partial \beta_1} = -2\sum_{i=1}^n x_i(y_i - \beta_0 - \beta_1 x_i)
 	\]
-	\pause
 	Setting both equal to zero and evaluating at the minimizing values $\hat\beta_0, \hat\beta_1$ gives the \textbf{normal equations}.
 \end{frame}
 
@@ -204,7 +225,6 @@
 		\sum_{i=1}^n x_i y_i = \hat\beta_0 \sum_{i=1}^n x_i + \hat\beta_1 \sum_{i=1}^n x_i^2
 	\]
 	\svspace{0.5em}
-	\pause
 	This is a system of two linear equations in two unknowns, $\hat\beta_0$ and $\hat\beta_1$. We solve it directly using algebra.
 \end{frame}
 
@@ -224,7 +244,7 @@
 
 	\begin{align*}
 		\sum_i x_i y_i - n\bar x \bar y &= \hat\beta_1\left(\sum_i x_i^2 - n\bar x^2\right) \\
-		\hat\beta_1 &= \frac{\sum_i x_i y_i - n\bar x \bar y}{\left(\sum_i x_i^2 - n\bar x^2\right)}
+		\hat\beta_1 &= \frac{\sum_i x_i y_i - n\bar x \bar y}{\sum_i x_i^2 - n\bar x^2}
 	\end{align*}
 \end{frame}
 
@@ -249,7 +269,12 @@
 	\]
 	\svspace{0.5em}
 	\pause
-	Interpretation for our example: $\hat\beta_1$ is the estimated extra sales revenue per extra unit of advertising spend, and the fitted line passes through the point of averages $(\bar x, \bar y)$.
+	Interpretation for our example:
+	\begin{itemize}
+		\item $\hat\beta_1$ is the estimated change in average sales per extra unit of advertising spend.
+		\item $\hat\beta_0$ is the estimated average sales when advertising spend is zero. This is meaningful only if zero spend is within (or close to) the range of spend values in the data; otherwise $\hat\beta_0$ simply fixes the height of the line.
+		\item The fitted line passes through the point of averages $(\bar x, \bar y)$.
+	\end{itemize}
 \end{frame}
 
 
@@ -261,30 +286,28 @@
 
 
 \begin{frame}{Estimator of \texorpdfstring{\(\beta_1\)}{beta1} in terms of Covariance}
-	Recall that
+	Recall the sample covariance of $x$ and $y$ and the sample variance of $x$:
 	\[
-		\Cov(X, Y) = \frac{\sum_i (x_i - \bar x)(y_i - \bar y)}{n-1} = \frac{S_{xy}}{n-1} 
+		s_{xy} = \frac{\sum_i (x_i - \bar x)(y_i - \bar y)}{n-1} = \frac{S_{xy}}{n-1}, \qquad s_x^2 = \frac{\sum_i (x_i - \bar x)^2}{n-1} = \frac{S_{xx}}{n-1},
 	\]
-	and
+	hence
 	\[
-		\Var(X) = \frac{\sum_i (x_i - \bar x)^2}{n-1} = \frac{S_{xx}}{n-1},
+		\hat{\beta}_1 = \frac{s_{xy}}{s_x^2}.
 	\]
-	hence,
-	\[
-		\hat{\beta}_1 = \frac{\Cov(X, Y)}{\Var(X)}.
-	\]
+	These are sample quantities computed from the data, not the population moments $\Cov(X, Y)$ and $\Var(X)$.
 \end{frame}
 
 
 \begin{frame}{Relationship between \texorpdfstring{\(\hat{\beta}_1\)}{beta1hat} and the Correlation Coefficient}
-	Recall that the population correlation coefficient \(\rho\) is estimated by
+	Recall that the population correlation coefficient $\rho$ is estimated by the sample correlation
 	\[
-		r = \frac{\Cov(X, Y)}{\sqrt{\Var(X) \cdot \Var(Y)}},
+		r = \frac{s_{xy}}{s_x s_y},
 	\]
 	therefore
 	\[
-		r = \frac{\sqrt{\Var(X)}}{\sqrt{\Var(Y)}} \hat{\beta}_1.
+		r = \frac{s_x}{s_y}\,\hat{\beta}_1 \qquad \text{or equivalently} \qquad \hat\beta_1 = r\,\frac{s_y}{s_x}.
 	\]
+	In particular, $\hat\beta_1$ and $r$ always have the same sign.
 \end{frame}
 
 
@@ -301,7 +324,7 @@
 		\item Tentative model: $y = \beta_0 + \beta_1 x + \varepsilon$
 	\end{itemize}
 	\svspace{0.5em}
-	We will fit this model with OLS and check the algebraic properties from the previous frames against real numbers.
+	We will fit this model with OLS, and later check the algebraic properties of the least-squares fit against these numbers.
 \end{frame}
 
 
@@ -384,26 +407,20 @@
 	\[
 		\boxed{\hat y = 2627.82 - 37.15x}
 	\]
-	Each extra week of propellant age is associated with about 37 fewer psi of bond shear strength, on average.
+	\textbf{Interpretation of $\hat\beta_1 = -37.15$:} each extra week of propellant age is associated with about 37 fewer psi of bond shear strength, on average.
 
-	\svspace{1em}
+	\svspace{0.5em}
+	\textbf{Interpretation of $\hat\beta_0 = 2627.82$:} a freshly made batch (age $x = 0$ weeks) is estimated to have an average shear strength of about 2628 psi. The youngest batch in the data is 2 weeks old, so $x = 0$ is a slight extrapolation, but close enough to the data for this to be a sensible reading.
 
-	What is the predicted value of the bond shear strength (\(Y\)) when the age of the propelland is \(10\) weeks?
+	\svspace{0.5em}
+	What is the predicted value of the bond shear strength (\(Y\)) when the age of the propellant is \(10\) weeks?
 \end{frame}
 
 
-\begin{frame}{Fitted Line}
+\begin{frame}{Fitted Line and Residuals}
 	\begin{center}
-		\mode<presentation>{\includegraphics[height=0.85\textheight, keepaspectratio]{figures/propellant_fitted_line.pdf}}
-		\mode<article>{\includegraphics[height=0.4\textheight, keepaspectratio]{figures/propellant_fitted_line.pdf}}
-	\end{center}
-\end{frame}
-
-
-\begin{frame}{Fitted Line with Residuals}
-	\begin{center}
-		\mode<presentation>{\includegraphics[height=0.85\textheight, keepaspectratio]{figures/propellant_residuals.pdf}}
-		\mode<article>{\includegraphics[height=0.4\textheight, keepaspectratio]{figures/propellant_residuals.pdf}}
+		\mode<presentation>{\includegraphics<1>[height=0.78\textheight, keepaspectratio]{figures/propellant_fitted_line.pdf}\includegraphics<2>[height=0.78\textheight, keepaspectratio]{figures/propellant_residuals.pdf}}
+		\mode<article>{\includegraphics[height=0.4\textheight, keepaspectratio]{figures/propellant_fitted_line.pdf}\\ \includegraphics[height=0.4\textheight, keepaspectratio]{figures/propellant_residuals.pdf}}
 	\end{center}
 \end{frame}
 
@@ -458,6 +475,37 @@
 \end{frame}
 
 
+\begin{frame}[fragile]{Checking the Fit in R}
+	Enter the 20 observations from the data table:
+	\begin{verbatim}
+age <- c(15.50, 23.75,  8.00, 17.00,  5.50,
+         19.00, 24.00,  2.50,  7.50, 11.00,
+         13.00,  3.75, 25.00,  9.75, 22.00,
+         18.00,  6.00, 12.50,  2.00, 21.50)
+strength <- c(2158.70, 1678.15, 2316.00, 2061.30,
+              2207.50, 1708.30, 1784.70, 2575.00,
+              2357.90, 2256.70, 2165.20, 2399.55,
+              1779.80, 2336.75, 1765.30, 2053.50,
+              2414.40, 2200.50, 2654.20, 1753.70)
+\end{verbatim}
+\end{frame}
+
+
+\begin{frame}[fragile]{Checking the Fit in R (cont.)}
+	\begin{verbatim}
+fit <- lm(strength ~ age)
+coef(fit)
+## (Intercept)         age
+##  2627.82236   -37.15359
+sum(resid(fit))
+## [1] -4.263256e-14
+sigma(fit)^2
+## [1] 9236.381
+\end{verbatim}
+	The coefficients match the hand calculation ($\hat\beta_0 = 2627.82$, $\hat\beta_1 = -37.15$), the residuals sum to zero up to rounding error, and \texttt{sigma(fit)\^{}2} is $\MSRes = 9236.38$, which we compute by hand later in this lecture.
+\end{frame}
+
+
 \section{Properties of the OLS Estimators}
 
 
@@ -467,11 +515,29 @@
 		\hat\beta_1 = \frac{\sum_i (x_i - \bar x)(y_i - \bar y)}{S_{xx}} = \frac{\sum_i (x_i - \bar x) y_i}{S_{xx}} = \sum_{i=1}^n c_i y_i, \qquad c_i = \frac{x_i - \bar x}{S_{xx}}
 	\]
 	\pause
-	The weights $c_i$ satisfy two useful properties, both provable directly from the definition of $S_{xx}$:
+	The weights $c_i$ satisfy three useful properties, each provable directly from the definition of $S_{xx}$ (proofs on the next slide):
 	\[
 		\sum_i c_i = 0, \qquad \sum_i c_i x_i = 1, \qquad \sum_i c_i^2 = \frac{1}{S_{xx}}
 	\]
 	These properties are needed to establish the unbiasedness of the estimators and find their variances.
+\end{frame}
+
+
+\begin{frame}{Properties of the Weights $c_i$}
+	Recall $c_i = \dfrac{x_i - \bar x}{S_{xx}}$. Each property follows directly.
+	\pause
+	\[
+		\sum_i c_i = \frac{1}{S_{xx}}\sum_i(x_i - \bar x) = \frac{1}{S_{xx}}\left(\sum_i x_i - n\bar x\right) = 0
+	\]
+	since $\sum_i x_i = n\bar x$ by definition of $\bar x$.
+	\pause
+	\[
+		\sum_i c_i x_i = \sum_i c_i(x_i - \bar x) + \bar x\sum_i c_i = \frac{1}{S_{xx}}\sum_i(x_i-\bar x)^2 + \bar x\cdot 0 = \frac{S_{xx}}{S_{xx}} = 1
+	\]
+	\pause
+	\[
+		\sum_i c_i^2 = \sum_i\frac{(x_i-\bar x)^2}{S_{xx}^2} = \frac{1}{S_{xx}^2}\sum_i(x_i-\bar x)^2 = \frac{S_{xx}}{S_{xx}^2} = \frac{1}{S_{xx}}
+	\]
 \end{frame}
 
 
@@ -544,7 +610,7 @@
 \end{frame}
 
 
-\begin{frame}
+\begin{frame}{Variance of $\hat\beta_0$ (cont.)}
 	\begin{align*}
 		&= \sigma^2\left(\frac{1}{n} + \frac{\bar x^2}{S_{xx}}\right) - 2\bar x\sum_{i=1}^n c_i\Cov\left(\frac{1}{n}\sum_{j=1}^n y_j,\ y_i\right) \\
 		&= \sigma^2\left(\frac{1}{n} + \frac{\bar x^2}{S_{xx}}\right) - 2\bar x\sum_{i=1}^n c_i\cdot\frac{\sigma^2}{n} \\
@@ -567,7 +633,7 @@
 	the OLS estimators $\hat\beta_0, \hat\beta_1$ have the smallest possible variance.
 	\svspace{0.5em}
 	\pause
-	This is why OLS is called \textbf{BLUE}: the \textbf{B}est \textbf{L}inear \textbf{U}nbiased \textbf{E}stimator. ``Best'' here means minimum variance, not that OLS makes no errors --- it means no other linear, unbiased method can do better, under the SLR assumptions.
+	This is why OLS is called \textbf{BLUE}: the \textbf{B}est \textbf{L}inear \textbf{U}nbiased \textbf{E}stimator. ``Best'' here means minimum variance, not that OLS makes no errors --- it means no other linear, unbiased method can do better, as long as the errors have mean zero, are uncorrelated and have constant variance. Normality is \emph{not} required.
 \end{frame}
 
 
@@ -587,58 +653,122 @@
 \end{frame}
 
 
-\begin{frame}{Property 1 \& 2: Residuals Sum to Zero}
-	Recall the first normal equation from earlier:
+\begin{frame}{Where the Properties Come From}
+	All five properties are consequences of the two first-order conditions that OLS solves. Recall that at the minimizing values $\hat\beta_0, \hat\beta_1$ both partial derivatives of $S(\beta_0, \beta_1)$ are zero:
 	\[
-		\sum_i y_i = n\hat\beta_0 + \hat\beta_1\sum_i x_i
+		\frac{\partial S}{\partial \beta_0}\bigg|_{\hat\beta_0, \hat\beta_1} = -2\sum_{i=1}^n (y_i - \hat\beta_0 - \hat\beta_1 x_i) = 0
+	\]
+	\[
+		\frac{\partial S}{\partial \beta_1}\bigg|_{\hat\beta_0, \hat\beta_1} = -2\sum_{i=1}^n x_i(y_i - \hat\beta_0 - \hat\beta_1 x_i) = 0
 	\]
 	\pause
-	Since $\hat y_i = \hat\beta_0 + \hat\beta_1 x_i$, summing over $i$ gives
+	The key observation is that the expression inside both sums is exactly the $i$-th residual:
 	\[
-		\sum_i \hat y_i = n\hat\beta_0 + \hat\beta_1\sum_i x_i
+		y_i - \hat\beta_0 - \hat\beta_1 x_i = y_i - \hat y_i = \hat\varepsilon_i
+	\]
+\end{frame}
+
+
+\begin{frame}{Where the Properties Come From (cont.)}
+	So, after dividing by $-2$, the two conditions can be rewritten in terms of residuals:
+	\[
+		\text{(I)}\quad \sum_{i=1}^n \hat\varepsilon_i = 0, \qquad\qquad \text{(II)}\quad \sum_{i=1}^n x_i\hat\varepsilon_i = 0
+	\]
+\end{frame}
+
+
+\begin{frame}{Property 1: The Residuals Sum to Zero}
+	\textbf{Claim:} $\sum_i \hat\varepsilon_i = 0$.
+	\svspace{0.5em}
+
+	\textbf{Proof:} This is condition (I) itself. Setting $\partial S/\partial\beta_0 = 0$ at $(\hat\beta_0, \hat\beta_1)$ gives
+	\[
+		-2\sum_i (y_i - \hat\beta_0 - \hat\beta_1 x_i) = 0 \;\Longrightarrow\; \sum_i (y_i - \hat y_i) = 0 \;\Longrightarrow\; \sum_i \hat\varepsilon_i = 0 \qquad \blacksquare
 	\]
 	\pause
-	The right-hand sides are identical, so
+	\textbf{Why it makes sense:} suppose the residuals summed to a positive number. Then the line would lie below the data on balance, and shifting it up slightly (increasing $\hat\beta_0$) would reduce the sum of squared residuals. That contradicts $\hat\beta_0$ being the minimizer, so at the optimum the positive and negative residuals must cancel exactly.
+	\pause
+	\svspace{0.5em}
+
+	\textbf{Note:} the proof uses the condition $\partial S/\partial\beta_0 = 0$, which exists only because the model has an intercept. In a model without $\beta_0$ the residuals need not sum to zero.
+\end{frame}
+
+
+\begin{frame}{Property 2: Observed and Fitted Values Have the Same Sum}
+	\textbf{Claim:} $\sum_i y_i = \sum_i \hat y_i$.
+	\svspace{0.5em}
+
+	\textbf{Proof:} Write the residual sum from Property 1 using the definition $\hat\varepsilon_i = y_i - \hat y_i$, and split the sum:
 	\[
-		\boxed{\sum_i y_i = \sum_i \hat y_i} \quad\Longrightarrow\quad \sum_i(y_i - \hat y_i) = \sum_i \hat\varepsilon_i = 0
+		0 = \sum_i \hat\varepsilon_i = \sum_i (y_i - \hat y_i) = \sum_i y_i - \sum_i \hat y_i.
 	\]
-	This is not a coincidence --- it is forced by the very equation OLS solves to find $\hat\beta_0$.
+	Moving $\sum_i \hat y_i$ to the other side gives
+	\[
+		\boxed{\sum_i y_i = \sum_i \hat y_i} \qquad \blacksquare
+	\]
+\end{frame}
+
+
+\begin{frame}{Property 2: Observed and Fitted Values Have the Same Sum (cont.)}
+	Dividing by $n$: the average fitted value equals the average observed value, $\overline{\hat y} = \bar y$.
+	\svspace{0.5em}
+
+	In the rocket propellant example, both columns of the table summed to $42{,}627.15$ and the residuals summed to $0.00$, exactly as these two properties require.
 \end{frame}
 
 
 \begin{frame}{Property 3: The Fitted Line Passes Through $(\bar x, \bar y)$}
-	Divide the previous result $\sum_i y_i = \sum_i \hat y_i$ by $n$:
-	\[
-		\bar y = \overline{\hat y} = \frac{1}{n}\sum_i(\hat\beta_0 + \hat\beta_1 x_i) = \hat\beta_0 + \hat\beta_1 \bar x
-	\]
-	\pause
-	So the point $(\bar x, \bar y)$ satisfies the fitted equation exactly --- the \textbf{centroid} of the data always lies on the regression line.
+	\textbf{Claim:} if we plug $x = \bar x$ into the fitted line, we get $\bar y$.
 	\svspace{0.5em}
-	This matches how we solved for $\hat\beta_0$ earlier: we built the line to pass through $(\bar x,\bar y)$ by construction.
-\end{frame}
 
-
-\begin{frame}{Property 4 \& 5: Weighted Residuals Sum to Zero}
-	Recall the second normal equation:
+	\textbf{Proof:} Sum the fitted values, using $\hat y_i = \hat\beta_0 + \hat\beta_1 x_i$. The intercept is added $n$ times, and $\sum_i x_i = n\bar x$:
 	\[
-		\sum_i x_i y_i = \hat\beta_0\sum_i x_i + \hat\beta_1\sum_i x_i^2
+		\sum_i \hat y_i = \sum_i (\hat\beta_0 + \hat\beta_1 x_i) = n\hat\beta_0 + \hat\beta_1\sum_i x_i = n\hat\beta_0 + n\hat\beta_1\bar x.
 	\]
 	\pause
-	Since $x_i\hat y_i = \hat\beta_0 x_i + \hat\beta_1 x_i^2$, summing gives $\sum_i x_i\hat y_i$ equal to the same right-hand side, so
+	By Property 2, the left-hand side equals $\sum_i y_i = n\bar y$. Hence
 	\[
-		\sum_i x_i y_i = \sum_i x_i \hat y_i \quad\Longrightarrow\quad \boxed{\sum_i x_i\hat\varepsilon_i = 0}
+		n\bar y = n\hat\beta_0 + n\hat\beta_1\bar x \quad\Longrightarrow\quad \boxed{\bar y = \hat\beta_0 + \hat\beta_1\bar x} \qquad \blacksquare
 	\]
+	\pause
+	So the point $(\bar x, \bar y)$, the \textbf{centroid} of the data, satisfies the fitted equation. This is the same statement as $\hat\beta_0 = \bar y - \hat\beta_1\bar x$ from earlier, read the other way round: OLS first anchors the line at the centroid, and then $\hat\beta_1$ decides how steeply it tilts around that point.
 \end{frame}
 
 
-\begin{frame}{Property 4 \& 5: Weighted Residuals Sum to Zero (cont.)}
-	For the last property, write $\hat y_i = \hat\beta_0 + \hat\beta_1 x_i$ and use both results just derived:
+\begin{frame}{Property 4: Residuals Weighted by $x_i$ Sum to Zero}
+	\textbf{Claim:} $\sum_i x_i\hat\varepsilon_i = 0$.
+	\svspace{0.5em}
+
+	\textbf{Proof:} This is condition (II). Setting $\partial S/\partial\beta_1 = 0$ at $(\hat\beta_0, \hat\beta_1)$ gives
 	\[
-		\sum_i \hat y_i\hat\varepsilon_i = \hat\beta_0\underbrace{\sum_i \hat\varepsilon_i}_{=0} + \hat\beta_1\underbrace{\sum_i x_i\hat\varepsilon_i}_{=0} = 0
+		-2\sum_i x_i(y_i - \hat\beta_0 - \hat\beta_1 x_i) = 0 \;\Longrightarrow\; \sum_i x_i(y_i - \hat y_i) = 0 \;\Longrightarrow\; \sum_i x_i\hat\varepsilon_i = 0 \qquad \blacksquare
 	\]
+	\pause
+	\textbf{Interpretation:} combining with Property 1, the sample covariance between the predictor and the residuals is zero:
 	\[
-		\boxed{\sum_i \hat y_i \hat\varepsilon_i = 0}
+		\sum_i (x_i - \bar x)\hat\varepsilon_i = \sum_i x_i\hat\varepsilon_i - \bar x\sum_i \hat\varepsilon_i = 0 - \bar x \cdot 0 = 0.
 	\]
+	The residuals have no linear trend in $x$. If they did, tilting the line (changing $\hat\beta_1$) would reduce the sum of squared residuals, so OLS has already removed every bit of linear association between $x$ and $y$.
+\end{frame}
+
+
+\begin{frame}{Property 5: Residuals Weighted by $\hat y_i$ Sum to Zero}
+	\textbf{Claim:} $\sum_i \hat y_i\hat\varepsilon_i = 0$.
+	\svspace{0.5em}
+
+	\textbf{Proof:} Substitute $\hat y_i = \hat\beta_0 + \hat\beta_1 x_i$ and split the sum into two pieces. The coefficients $\hat\beta_0$ and $\hat\beta_1$ do not depend on $i$, so they come out of the sums:
+	\begin{align*}
+		\sum_i \hat y_i\hat\varepsilon_i &= \sum_i (\hat\beta_0 + \hat\beta_1 x_i)\hat\varepsilon_i \\
+		&= \hat\beta_0\underbrace{\sum_i \hat\varepsilon_i}_{=0 \text{ (Property 1)}} + \hat\beta_1\underbrace{\sum_i x_i\hat\varepsilon_i}_{=0 \text{ (Property 4)}} = 0 \qquad \blacksquare
+	\end{align*}
+\end{frame}
+
+
+\begin{frame}{Property 5: Residuals Weighted by $\hat y_i$ Sum to Zero (cont.)}
+	\textbf{Interpretation:} the fitted values and the residuals are uncorrelated. The fit splits each observation into two parts, $y_i = \hat y_i + \hat\varepsilon_i$, and the part explained by the line carries no linear information about the leftover part.
+	\svspace{0.5em}
+
+	This is why the plot of residuals against fitted values is a standard diagnostic (residual analysis lecture): any \emph{pattern} in that plot signals a problem with the model, because OLS itself guarantees zero linear association.
 \end{frame}
 
 
@@ -653,7 +783,7 @@
 		\SSRes = \sum_{i=1}^n \hat\varepsilon_i^2 = \sum_{i=1}^n (y_i - \hat y_i)^2
 	\]
 	\pause
-	It can be shown that $\E[\SSRes] = (n-2)\sigma^2$.
+	It can be shown that $\E[\SSRes] = (n-2)\sigma^2$ (proof in the appendix).
 \end{frame}
 
 
@@ -676,27 +806,209 @@
 \end{frame}
 
 
+\begin{frame}{Example: Estimating $\sigma^2$ for the Rocket Propellant Data}
+	Squaring and summing the 20 residuals from the table of fitted values and residuals gives
+	\[
+		\SSRes = \sum_{i=1}^{20} \hat\varepsilon_i^2 = 166{,}254.86
+	\]
+	\pause
+	With $n - 2 = 18$ degrees of freedom,
+	\[
+		\hat\sigma^2 = \MSRes = \frac{166{,}254.86}{18} = 9236.38, \qquad \hat\sigma = \sqrt{9236.38} \approx 96.1 \text{ psi}.
+	\]
+	So, for batches of a given age, observed shear strengths typically scatter by about 96 psi around the fitted line.
+\end{frame}
+
+
+\begin{frame}{Key Takeaways}
+	\begin{itemize}
+		\item The SLR model is $y = \beta_0 + \beta_1 x + \varepsilon$; OLS chooses the line minimizing $\sum_i (y_i - \hat y_i)^2$.
+		\item $\hat\beta_1 = S_{xy}/S_{xx}$ and $\hat\beta_0 = \bar y - \hat\beta_1 \bar x$.
+		\item $\hat\beta_1$ is the estimated change in mean response per unit increase in $x$; $\hat\beta_0$ is the estimated mean response at $x = 0$, meaningful only if $x = 0$ is near the data.
+		\item Both estimators are unbiased, with $\Var(\hat\beta_1) = \sigma^2/S_{xx}$, and by Gauss--Markov they are BLUE.
+		\item The residuals sum to zero and are uncorrelated with $x$ and $\hat y$; the line passes through $(\bar x, \bar y)$.
+		\item $\hat\sigma^2 = \MSRes = \SSRes/(n-2)$ is an unbiased estimator of $\sigma^2$.
+	\end{itemize}
+\end{frame}
+
+
+\section{More Examples}
+
+
+\begin{frame}{Example 1: House Prices}
+	A real-estate analyst fits an SLR model to houses between 800 and 3500 square feet and obtains
+	\[
+		\hat y = 45.2 + 0.11x,
+	\]
+	where $y$ is selling price (in \$1000) and $x$ is floor area (in square feet).
+	\begin{enumerate}
+		\item Interpret $\hat\beta_1$.
+		\item Interpret $\hat\beta_0$. Is the interpretation meaningful here?
+		\item Predict the selling price of a 2000 square foot house.
+	\end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Example 1: Solution}
+	\begin{enumerate}
+		\item Each additional square foot is associated with an increase of $0.11 \times \$1000 = \$110$ in average selling price, i.e.\ about \$11,000 per extra 100 square feet.
+		\pause
+		\item Literally, $\hat\beta_0 = 45.2$ is the average price (\$45,200) of a house with zero floor area. This is not meaningful: no house has zero area, and $x = 0$ is far below the smallest house in the data (800 sq ft). Here $\hat\beta_0$ only fixes the height of the line.
+		\pause
+		\item $\hat y = 45.2 + 0.11(2000) = 265.2$, i.e.\ about \$265,200.
+	\end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Example 2: Used Car Prices}
+	For cars aged 0 to 12 years, the fitted model for resale value $y$ (in \$1000) against age $x$ (in years) is
+	\[
+		\hat y = 18.5 - 1.6x.
+	\]
+	Interpret both coefficients, and predict the value of a 5-year-old car.
+	\pause
+	\begin{itemize}
+		\item $\hat\beta_1 = -1.6$: each additional year of age is associated with a \$1600 lower resale value, on average.
+		\item $\hat\beta_0 = 18.5$: the estimated average value of a new car ($x = 0$) is \$18,500. Unlike Example 1, this \emph{is} meaningful, because age 0 is inside the range of the data.
+		\item $\hat y = 18.5 - 1.6(5) = 10.5$, i.e.\ about \$10,500.
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Example 3: Fitting from Summary Statistics}
+	For $n = 10$ students, $x$ = hours studied and $y$ = exam score. The raw data are not given, only
+	\[
+		\sum_i x_i = 50, \quad \sum_i y_i = 700, \quad \sum_i x_i^2 = 310, \quad \sum_i x_i y_i = 3660.
+	\]
+	Find the least-squares line and predict the score of a student who studies 8 hours.
+	\pause
+	\[
+		\bar x = 5, \quad \bar y = 70, \quad S_{xx} = 310 - \frac{50^2}{10} = 60, \quad S_{xy} = 3660 - \frac{(50)(700)}{10} = 160
+	\]
+\end{frame}
+
+
+\begin{frame}{Example 3: Solution (cont.)}
+	\[
+		\hat\beta_1 = \frac{160}{60} = \frac{8}{3} \approx 2.67, \qquad \hat\beta_0 = 70 - \frac{8}{3}(5) \approx 56.67
+	\]
+	\[
+		\hat y = 56.67 + \frac{8}{3}(8) = 78.0
+	\]
+	Each extra hour of study is associated with about 2.7 more points on average; a student who does not study at all is predicted to score about 57 (meaningful only if some students in the sample studied close to 0 hours).
+\end{frame}
+
+
+\begin{frame}{Example 4: Slope from the Correlation}
+	A study reports $\bar x = 20$, $\bar y = 50$, sample standard deviations $s_x = 4$ and $s_y = 10$, and correlation $r = 0.6$. Find the fitted line.
+	\pause
+	\svspace{0.5em}
+
+	From $r = \dfrac{s_x}{s_y}\hat\beta_1$,
+	\[
+		\hat\beta_1 = r\,\frac{s_y}{s_x} = 0.6 \times \frac{10}{4} = 1.5, \qquad \hat\beta_0 = \bar y - \hat\beta_1 \bar x = 50 - 1.5(20) = 20.
+	\]
+	\[
+		\hat y = 20 + 1.5x
+	\]
+	Note that $\hat\beta_1$ and $r$ always have the same sign.
+\end{frame}
+
+
+\begin{frame}{Example 5: Changing the Units}
+	For the rocket propellant data, $\hat y = 2627.82 - 37.15x$ with $x$ in weeks and $y$ in psi. What is the fitted line if age is recorded in \emph{days} instead?
+	\pause
+	\svspace{0.5em}
+
+	Age in days is $x^* = 7x$, so $x = x^*/7$ and
+	\[
+		\hat y = 2627.82 - 37.15\,\frac{x^*}{7} = 2627.82 - 5.31x^*.
+	\]
+	The slope is divided by 7 (strength drops about 5.3 psi per day), but the intercept does not change, since $x = 0$ weeks and $x^* = 0$ days describe the same batch.
+	\pause
+	\svspace{0.5em}
+
+	If instead $y$ were recorded in kPa (1 psi $\approx$ 6.895 kPa), \emph{both} coefficients would be multiplied by 6.895. The fit itself is unchanged; only the units of the coefficients change.
+\end{frame}
+
+
+\begin{frame}{Example 6: Using the Properties of the Fit}
+	A least-squares fit gives $\hat y = 12 + 3x$, and the mean of the predictor is $\bar x = 4$.
+	\begin{enumerate}
+		\item What is $\bar y$?
+		\item One observation is $(x, y) = (5, 30)$. Find its residual. Is the point above or below the line?
+		\item What is $\sum_i \hat\varepsilon_i$?
+	\end{enumerate}
+	\pause
+	\begin{enumerate}
+		\item The line passes through $(\bar x, \bar y)$, so $\bar y = 12 + 3(4) = 24$.
+		\item $\hat y = 12 + 3(5) = 27$, so $\hat\varepsilon = 30 - 27 = 3 > 0$: the point lies above the line.
+		\item Always 0 for a least-squares fit with an intercept.
+	\end{enumerate}
+\end{frame}
+
+
+\section{Exercises}
+
+
+\begin{frame}{Exercises: Fitting and Interpreting (MPV Chapter 2)}
+	\small
+	Problems from Montgomery, Peck \& Vining, Chapter 2. Do only the parts listed; the remaining parts (tests, intervals, $R^2$) belong to the next lecture. The Appendix B tables are also available in R as \texttt{table.b1}, \texttt{table.b2}, \dots\ in the \texttt{MPV} package. In every fit, interpret $\hat\beta_0$ and $\hat\beta_1$ and say whether $\hat\beta_0$ is meaningful.
+	\svspace{0.5em}
+	\begin{itemize}
+		\item \textbf{2.1(a), 2.2:} NFL data (Table B.1): games won $y$ against opponents' rushing yards $x_8$. Give a point estimate of games won when $x_8 = 1800$.
+		\item \textbf{2.3(a):} Solar energy data (Table B.2): total heat flux $y$ against radial deflection $x_4$.
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Exercises: Fitting and Interpreting (cont.)}
+	\small
+	\begin{itemize}
+		\item \textbf{2.4(a), 2.4(e) point estimate only, 2.5(a):} Gasoline mileage (Table B.3): mileage $y$ against engine displacement $x_1$; predict mileage for a 275 in.$^3$ engine. Then fit $y$ against vehicle weight $x_{10}$.
+		\item \textbf{2.6(a):} Property valuation (Table B.4): selling price against current taxes $x_1$.
+		\item \textbf{2.7(a):} Oxygen purity against percentage of hydrocarbons (data in the problem).
+		\item \textbf{2.10(a):} Systolic blood pressure against weight (data in the problem).
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Exercises: Fitting and Interpreting (cont.)}
+	\small
+	The data for these problems are printed in the problem statements.
+	\begin{itemize}
+		\item \textbf{2.12(a):} Monthly steam usage against average ambient temperature. Plant management believes a 1 degree increase raises average monthly usage by 10,000 lb; how does $\hat\beta_1$ compare with this claim? (A formal test comes later.)
+		\item \textbf{2.13(a, b):} Days with ozone above 0.20 ppm against the seasonal meteorological index: scatterplot and prediction equation.
+		\item \textbf{2.14(a, b):} Intrinsic viscosity of copolyesters against molar ratio of sebacic acid: scatterplot and prediction equation.
+		\item \textbf{2.15(a):} Viscosity of toluene--tetralin blends against temperature.
+		\item \textbf{2.18(a):} Retained impressions against advertising spend.
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Exercises: Theory (MPV Chapter 2)}
+	\small
+	\begin{itemize}
+		\item \textbf{2.25:} Show that $\Cov(\hat\beta_0, \hat\beta_1) = -\bar x\sigma^2/S_{xx}$ and that $\Cov(\bar y, \hat\beta_1) = 0$.
+		\item \textbf{2.26(b):} Show that $\E[\MSRes] = \sigma^2$ (compare with the derivation in the appendix).
+		\item \textbf{2.27:} We fit $\hat y = \hat\beta_0 + \hat\beta_1 x_1$, but the true mean is $\E[y] = \beta_0 + \beta_1 x_1 + \beta_2 x_2$. Is $\hat\beta_1$ unbiased? Find its bias.
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Exercises: Theory and Simulation (cont.)}
+	\small
+	\begin{itemize}
+		\item \textbf{2.29:} To make the standard error of the slope as small as possible with region of interest $-1 \le x \le 1$, where should $x_1, \dots, x_n$ be taken? Discuss the practical aspects of this plan.
+		\item \textbf{2.32(a, b):} If the intercept $\beta_0$ is known, find the least-squares estimator of $\beta_1$ and its variance. Does the answer seem reasonable?
+		\item \textbf{2.23(a, b):} Simulate 500 samples from $y = 50 + 10x + \varepsilon$, $\varepsilon \sim N(0, 16)$, with one observation at each $x = 1, 1.5, \dots, 10$. Plot histograms of $\hat\beta_0$, $\hat\beta_1$ and the estimate of $\E[y \mid x = 5]$. Where are they centred, and why?
+	\end{itemize}
+\end{frame}
+
+
 \appendix
 
 \section*{Appendix}
-
-
-\begin{frame}{Properties of the Weights $c_i$}
-	Recall $c_i = \dfrac{x_i - \bar x}{S_{xx}}$. Each property follows directly.
-	\pause
-	\[
-		\sum_i c_i = \frac{1}{S_{xx}}\sum_i(x_i - \bar x) = \frac{1}{S_{xx}}\left(\sum_i x_i - n\bar x\right) = 0
-	\]
-	since $\sum_i x_i = n\bar x$ by definition of $\bar x$.
-	\pause
-	\[
-		\sum_i c_i x_i = \sum_i c_i(x_i - \bar x) + \bar x\sum_i c_i = \frac{1}{S_{xx}}\sum_i(x_i-\bar x)^2 + \bar x\cdot 0 = \frac{S_{xx}}{S_{xx}} = 1
-	\]
-	\pause
-	\[
-		\sum_i c_i^2 = \sum_i\frac{(x_i-\bar x)^2}{S_{xx}^2} = \frac{1}{S_{xx}^2}\sum_i(x_i-\bar x)^2 = \frac{S_{xx}}{S_{xx}^2} = \frac{1}{S_{xx}}
-	\]
-\end{frame}
 
 
 \section*{Finding the Expected Value of \texorpdfstring{\(\SSRes\)}{SSE}}
@@ -707,7 +1019,6 @@
 	\[
 		\hat y_i = (\bar y - \hat\beta_1\bar x) + \hat\beta_1 x_i = \bar y + \hat\beta_1(x_i - \bar x)
 	\]
-	\pause
 	So each residual splits into a piece explained by $x$ and a leftover piece:
 	\[
 		y_i - \hat y_i = (y_i - \bar y) - \hat\beta_1(x_i - \bar x)
@@ -720,7 +1031,7 @@
 	\begin{align*}
 		\SSRes &= \sum_i\big[(y_i-\bar y) - \hat\beta_1(x_i-\bar x)\big]^2 \\
 		 &= \underbrace{\sum_i(y_i-\bar y)^2}_{S_{yy}} - 2\hat\beta_1\underbrace{\sum_i(x_i-\bar x)(y_i-\bar y)}_{S_{xy}} + \hat\beta_1^2\underbrace{\sum_i(x_i-\bar x)^2}_{S_{xx}} \\
-		 &= \SSRes = S_{yy} - 2\hat\beta_1 S_{xy} + \hat\beta_1^2 S_{xx}
+		 &= S_{yy} - 2\hat\beta_1 S_{xy} + \hat\beta_1^2 S_{xx}
 	\end{align*}
 \end{frame}
 
@@ -730,17 +1041,14 @@
 	\[
 		\SSRes = S_{yy} - 2\hat\beta_1 S_{xy} + \hat\beta_1^2 S_{xx}
 	\]
-	\pause
 	Since $\hat\beta_1 = S_{xy}/S_{xx}$, we have $S_{xy} = \hat\beta_1 S_{xx}$, so
 	\[
 		\hat\beta_1^2 S_{xx} = \hat\beta_1(\hat\beta_1 S_{xx}) = \hat\beta_1 S_{xy}
 	\]
-	\pause
 	The last two terms combine into one:
 	\[
 		-2\hat\beta_1 S_{xy} + \hat\beta_1 S_{xy} = -\hat\beta_1 S_{xy}
 	\]
-	\pause
 	\[
 		\boxed{\SSRes = S_{yy} - \hat\beta_1 S_{xy}}
 	\]
@@ -752,19 +1060,16 @@
 	\[
 		y_i - \bar y = \beta_1(x_i-\bar x) + (\varepsilon_i - \bar\varepsilon)
 	\]
-	\pause
 	Squaring and summing:
 	\[
 		S_{yy} = \beta_1^2 S_{xx} + 2\beta_1\sum_i(x_i-\bar x)(\varepsilon_i-\bar\varepsilon) + \sum_i(\varepsilon_i-\bar\varepsilon)^2
 	\]
-	\pause
 	The $x_i$ are fixed constants and $\E[\varepsilon_i-\bar\varepsilon]=0$, so the middle term vanishes in expectation. For the last term, using $\E[\varepsilon_i^2]=\sigma^2$ and $\Var(\bar\varepsilon)=\sigma^2/n$:
 	\[
 		\sum_i(\varepsilon_i-\bar\varepsilon)^2 = \sum_i\varepsilon_i^2 - n\bar\varepsilon^2
 		\;\Rightarrow\;
 		\E\Big[\sum_i(\varepsilon_i-\bar\varepsilon)^2\Big] = n\sigma^2 - n\cdot\frac{\sigma^2}{n} = (n-1)\sigma^2
 	\]
-	\pause
 	\[
 		\boxed{\E[S_{yy}] = \beta_1^2 S_{xx} + (n-1)\sigma^2}
 	\]
@@ -776,12 +1081,10 @@
 	\[
 		\hat\beta_1 S_{xy} = \hat\beta_1^2 S_{xx}
 	\]
-	\pause
 	Since $\E[\hat\beta_1] = \beta_1$ and $\Var(\hat\beta_1) = \sigma^2/S_{xx}$:
 	\[
 		\E[\hat\beta_1^2] = \Var(\hat\beta_1) + \big(\E[\hat\beta_1]\big)^2 = \frac{\sigma^2}{S_{xx}} + \beta_1^2
 	\]
-	\pause
 	\[
 		\E[\hat\beta_1 S_{xy}] = S_{xx}\left(\frac{\sigma^2}{S_{xx}} + \beta_1^2\right) = \sigma^2 + \beta_1^2 S_{xx}
 	\]
