@@ -1,7 +1,8 @@
 % Shared teaching frames for the slides and article.
 \newcommand{\classfigure}[1]{%
   \par\smallskip
-  {\centering\includegraphics[width=.90\linewidth,height=.49\textheight,keepaspectratio]{figures/#1.pdf}\par}%
+  \mode<presentation>{{\centering\includegraphics[width=.90\linewidth,height=.49\textheight,keepaspectratio]{figures/#1.pdf}\par}}%
+  \mode<article>{{\centering\includegraphics[width=.76\linewidth,height=.26\textheight,keepaspectratio]{figures/#1.pdf}\par}}%
   \smallskip
 }
 
