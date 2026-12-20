@@ -3,6 +3,7 @@
 Regenerates the lecture download-links table inside README.md.
 
 Crawls the repo root for folders named `xx_<slug>` (xx = lecture number),
+or `xx-yy_<slug>` for a folder that covers a range of lectures (e.g. 13-15),
 reads the lecture title out of `xx_<slug>_meta.tex` (\title{...}) inside
 each folder, and writes a Markdown table with raw-GitHub download links for
 the slide deck and article PDF. The table is written between the
@@ -24,7 +25,8 @@ BRANCH = "main"
 REPO_ROOT = Path(__file__).resolve().parent
 README_PATH = REPO_ROOT / "README.md"
 
-FOLDER_PATTERN = re.compile(r"^(\d+)_(.+)$")
+# Matches `xx_<slug>` and range folders like `13-15_<slug>`.
+FOLDER_PATTERN = re.compile(r"^(\d+(?:-\d+)?)_(.+)$")
 TITLE_PATTERN = re.compile(r"\\title\{(.*?)\}", re.DOTALL)
 
 TABLE_START_MARKER = "<!-- LECTURES:START -->"
@@ -78,7 +80,7 @@ def collect_lectures():
         article_rel = f"{folder_name}/{folder_name}_article.pdf"
 
         lectures.append({
-            "number": int(number_str),
+            "number": int(number_str.split("-")[0]),
             "number_str": number_str,
             "title": title,
             "slides_url": raw_url(presentation_rel),
