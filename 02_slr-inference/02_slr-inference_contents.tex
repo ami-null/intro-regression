@@ -514,3 +514,171 @@
 		% outside the range that was actually tested.
 	\end{itemize}
 \end{frame}
+
+
+\section{More Examples}
+
+
+\begin{frame}{Example 1: Testing a Slope and Building a CI}
+	A real-estate analyst fits an SLR model to $n = 22$ houses, relating selling price $y$ (in \$1000) to floor area $x$ (in square feet), and obtains
+	\[
+		\hat\beta_1 = 0.11, \qquad \se(\hat\beta_1) = 0.02.
+	\]
+	At $\alpha = 0.05$ ($t_{0.025,20} = 2.086$):
+	\begin{enumerate}
+		\item Test $H_0:\beta_1 = 0$ vs.\ $H_1:\beta_1 \neq 0$.
+		\item Test a builder's claim that each extra square foot adds \$150 on average ($H_0:\beta_1 = 0.15$ vs.\ $H_1:\beta_1 \neq 0.15$).
+		\item Find a 95\% CI for $\beta_1$ and check consistency with both tests.
+	\end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Example 1: Solution}
+	With $\df = n - 2 = 20$ and $t_{0.025,20} = 2.086$:
+	\begin{enumerate}
+		\item $t_0 = \dfrac{0.11 - 0}{0.02} = 5.50$. Since $|t_0| = 5.50 > 2.086$, reject $H_0$: strong evidence of a linear relationship.
+		\pause
+		\item $t_0 = \dfrac{0.11 - 0.15}{0.02} = -2.00$. Since $|t_0| = 2.00 < 2.086$, fail to reject $H_0$: the data are consistent with \$150 per square foot.
+		\pause
+		\item 95\% CI:
+		\[
+			0.11 \pm 2.086(0.02) = 0.11 \pm 0.042 = (0.068,\ 0.152).
+		\]
+		Zero lies outside the interval, while $0.15$ lies inside --- matching both tests exactly.
+	\end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Example 2: Completing a Partial ANOVA Table}
+	An SLR fit to $n = 17$ observations with a positive slope ($\hat\beta_1 > 0$) has $\SSR = 120$ and $\SST = 160$. Complete the ANOVA table, test significance of regression at $\alpha = 0.05$ ($F_{0.05,1,15} = 4.54$), and find $R^2$ and $r$.
+	\pause
+	\svspace{0.5em}
+	\begin{table}
+		\small
+		\centering
+		\begin{tabular}{lcccc}
+			\toprule
+			Source & df & SS & MS & $F_0$\\
+			\midrule
+			Regression & $1$ & $120$ & $120$ & $45.00$\\
+			Residual & $15$ & $40$ & $2.67$ & \\
+			\midrule
+			Total & $16$ & $160$ & & \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	Since $F_0 = 45.00 > 4.54$, reject $H_0:\beta_1 = 0$. Also, $R^2 = 120/160 = 0.75$ and $r = +\sqrt{0.75} \approx 0.866$.
+\end{frame}
+
+
+\begin{frame}{Example 3: Linking the $t$-Test, $F$-Test, and $R^2$}
+	An SLR fit on $n = 27$ observations gives $\hat\beta_1 = -2.4$ and $t_0 = -4.00$ for testing $H_0:\beta_1 = 0$.
+	\begin{enumerate}
+		\item Find $F_0$ and test significance of regression at $\alpha = 0.05$ ($F_{0.05,1,25} = 4.24$).
+		\item Find $\se(\hat\beta_1)$.
+		\item Find $R^2$ and $r$.
+	\end{enumerate}
+	\pause
+	\svspace{0.3em}
+	\begin{enumerate}
+		\item $F_0 = t_0^2 = (-4.00)^2 = 16.0 > 4.24$, so reject $H_0$.
+		\item From $t_0 = \hat\beta_1/\se(\hat\beta_1)$, we get $\se(\hat\beta_1) = -2.4/(-4.00) = 0.6$.
+		\item Since $F_0 = \frac{R^2}{1-R^2}(n-2)$, we get $R^2 = \frac{F_0}{F_0 + n - 2} = \frac{16}{41} \approx 0.390$, and $r = -\sqrt{0.390} \approx -0.625$ (same sign as $\hat\beta_1$).
+	\end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Example 4: Inference on the Intercept}
+	For the used-car model (resale value $y$ in \$1000 vs.\ age $x$ in years, range $0$--$12$ years), suppose $n = 12$, $\hat\beta_0 = 18.5$, $\bar x = 5$, $S_{xx} = 100$, and $\MSRes = 2.5$. Find a 95\% CI for $\beta_0$ and test $H_0:\beta_0 = 20$ vs.\ $H_1:\beta_0 \neq 20$ at $\alpha = 0.05$ ($t_{0.025,10} = 2.228$).
+	\pause
+	\begin{align*}
+		\se(\hat\beta_0) &= \sqrt{2.5\left(\frac{1}{12} + \frac{5^2}{100}\right)} = \sqrt{2.5 \times \frac{1}{3}} \approx 0.913\\
+		95\%\text{ CI} &: \quad 18.5 \pm 2.228(0.913) = 18.5 \pm 2.03 = (16.47,\ 20.53)
+	\end{align*}
+	Since $t_0 = (18.5 - 20)/0.913 = -1.64$ has $|t_0| < 2.228$ (equivalently, $20$ is inside the CI), fail to reject $H_0$.
+\end{frame}
+
+
+\begin{frame}{Example 5: CI vs.\ PI for Exam Scores}
+	\small
+	Recall Lecture~1's exam-score model for $n = 10$ students: $\hat y = 56.67 + \frac{8}{3}x$, with $\bar x = 5$, $S_{xx} = 60$, and suppose $\MSRes = 36$. For $x_0 = 8$ hours studied, find the 95\% CI for the mean score and the 95\% PI for one student's score ($t_{0.025,8} = 2.306$).
+	\pause
+	\begin{align*}
+		\hat y_0 &= 56.67 + \tfrac{8}{3}(8) = 78.0\\
+		\se(\mathrm{mean}) &= \sqrt{36\left(\tfrac{1}{10} + \tfrac{(8-5)^2}{60}\right)} = \sqrt{36(0.25)} = 3.00\\
+		\se(\mathrm{pred}) &= \sqrt{36(1 + 0.25)} = \sqrt{45} \approx 6.71
+	\end{align*}
+	\begin{itemize}
+		\item 95\% CI for the mean: $78.0 \pm 2.306(3.00) = (71.08,\ 84.92)$
+		\item 95\% PI for one student: $78.0 \pm 2.306(6.71) = (62.53,\ 93.47)$ --- more than twice as wide because of the individual error $\varepsilon_0$.
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Example 6: Distance from $\bar x$ and Large Samples}
+	Using the exam-score model in Example~5 ($\MSRes = 36$, $S_{xx} = 60$, $n = 10$, $\bar x = 5$), compare the 95\% CI and PI half-widths at $x_0 = \bar x = 5$ with those at $x_0 = 8$. What happens as $n \to \infty$?
+	\pause
+	\svspace{0.4em}
+	At $x_0 = 5$, $(x_0 - \bar x)^2/S_{xx} = 0$:
+	\begin{align*}
+		\text{CI half-width} &= 2.306\sqrt{36(0.1)} = 4.38 \quad (\text{vs.\ } 6.92 \text{ at } x_0 = 8)\\
+		\text{PI half-width} &= 2.306\sqrt{36(1.1)} = 14.51 \quad (\text{vs.\ } 15.47 \text{ at } x_0 = 8)
+	\end{align*}
+	Both intervals are narrowest at $\bar x$. As $n \to \infty$ (with the spread of $x$ kept fixed), the CI half-width shrinks to $0$, whereas the PI half-width approaches $1.96\hat\sigma \approx 11.76$ because the new observation's error $\varepsilon_0$ never disappears.
+\end{frame}
+
+
+\section{Exercises}
+
+
+\begin{frame}{Exercises: Tests, CIs, $R^2$, and Prediction (MPV Chapter 2)}
+	\small
+	Problems from Montgomery, Peck \& Vining, Chapter 2. These continue the same datasets from Lecture~1, now completing the inference parts. The Appendix~B tables are also available in R as \texttt{table.b1}, \texttt{table.b2}, \dots\ in the \texttt{MPV} package.
+	\svspace{0.5em}
+	\begin{itemize}
+		\item \textbf{2.1(b--e), 2.2:} NFL data (Table~B.1): ANOVA table and significance test, 95\% CI on the slope, $R^2$, 95\% CI on mean games won at $x_8 = 2000$, and 90\% PI on games won at $x_8 = 1800$.
+		\item \textbf{2.3(b--e):} Solar energy data (Table~B.2): ANOVA table and significance test, 99\% CI on the slope, $R^2$, and 95\% CI on mean heat flux at $x_4 = 16.5$ mrad.
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Exercises: Tests, CIs, $R^2$, and Prediction (cont.)}
+	\small
+	\begin{itemize}
+		\item \textbf{2.4(b--f), 2.5(b, c):} Gasoline mileage (Table~B.3): ANOVA table, significance test, $R^2$, and 95\% CI and PI at $x_1 = 275$ in.$^3$ (compare the two intervals). Repeat parts (b, c) using vehicle weight $x_{10}$ and compare the two regressors.
+		\item \textbf{2.6(b--e):} Property valuation (Table~B.4): significance test, $R^2$, 95\% CI on $\beta_1$, and 95\% CI on mean selling price when current taxes are \$750.
+		\item \textbf{2.7(b--e):} Oxygen purity (data in the problem): test $H_0:\beta_1 = 0$, find $R^2$, 95\% CI on the slope, and 95\% CI on mean purity at hydrocarbon percentage $1.00$.
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Exercises: Tests, CIs, $R^2$, and Prediction (cont.)}
+	\small
+	The data for these problems are printed in the problem statements.
+	\begin{itemize}
+		\item \textbf{2.12(b--d):} Monthly steam usage vs.\ temperature: test significance of regression, test management's claim ($H_0:\beta_1 = 10$, since usage is in thousands of lb), and construct a 99\% PI at $58^\circ$.
+		\item \textbf{2.13(c, d):} Days with ozone above 0.20 ppm vs.\ meteorological index: test significance of regression; compute and plot the 95\% confidence and prediction bands.
+		\item \textbf{2.14(c, d):} Intrinsic viscosity of copolyesters vs.\ molar ratio: complete inference analysis ($t$/$F$ tests, $R^2$) and 95\% confidence and prediction bands.
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Exercises: Tests, CIs, $R^2$, and Prediction (cont.)}
+	\small
+	\begin{itemize}
+		\item \textbf{2.15(b, c):} Viscosity of toluene--tetralin blends vs.\ temperature: complete analysis and 95\% confidence and prediction bands.
+		\item \textbf{2.18(b--d):} Retained impressions vs.\ advertising spend: significance test, 95\% confidence and prediction bands, and 95\% CI and PI for MCI ($x_0 = 26.9$).
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Exercises: Theory and Simulation (MPV Chapter 2)}
+	\small
+	\begin{itemize}
+		\item \textbf{2.26(a):} Show that $\E[\MSR] = \sigma^2 + \beta_1^2 S_{xx}$. (In Lecture~1 you showed $\E[\MSRes] = \sigma^2$.)
+		\item \textbf{2.31:} Prove that the maximum value of $R^2$ is less than $1$ if the data contain repeated (different) observations on $y$ at the same value of $x$.
+		\item \textbf{2.32(c):} When the intercept $\beta_0$ is known, find a $100(1-\alpha)\%$ CI for $\beta_1$. Is it narrower than the interval when both parameters are unknown?
+		\item \textbf{2.33:} Find $\Var(e_i)$ for the least-squares residuals $e_i = y_i - \hat y_i$. Is the variance constant? Discuss.
+		\item \textbf{2.23(c, d), 2.24:} Using the 500 simulated samples from Lecture~1, compute 95\% CIs for $\beta_1$ and $\E[y \mid x = 5]$ and count how many contain the true values ($10$ and $100$). Repeat with $n = 10$ ($x = 1, 2, \dots, 10$) and compare CI lengths and histograms.
+	\end{itemize}
+\end{frame}
