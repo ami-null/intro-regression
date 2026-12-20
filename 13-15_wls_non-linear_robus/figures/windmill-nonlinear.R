@@ -21,7 +21,14 @@ blue <- "#386cb0"
 orange <- "#d95f02"
 teal <- "#1b9e77"
 theme_set(theme_minimal(base_size = 12) +
-          theme(panel.grid.minor = element_blank(), legend.position = "bottom"))
+          theme(
+              panel.background = element_rect(fill = "transparent", colour = NA),
+              plot.background = element_rect(fill = "transparent", colour = NA),
+              legend.background = element_rect(fill = "transparent", colour = NA),
+              legend.box.background = element_rect(fill = "transparent", colour = NA),
+              panel.grid.minor = element_blank(),
+              legend.position = "bottom"
+          ))
 save_plot <- function(name, p, width = 6.6) {
     ggsave(file.path(out, paste0("windmill-nl-", name, ".pdf")), p,
            width = width, height = 3.8, bg = "transparent")

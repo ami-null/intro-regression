@@ -4,7 +4,7 @@ library(ggplot2)
 
 script <- sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE))
 out <- dirname(normalizePath(script))
-customers <- read.csv(file.path(out, "../../13_weighted-least-squares/figures/electric-utility.csv"))
+customers <- read.csv(file.path(out, "../../07_transformation-of-variables/figures/electric-utility.csv"))
 ols <- lm(y ~ x, customers)
 customers$error <- residuals(ols)
 stopifnot(all(customers$x > 0), all(abs(customers$error) > 0))
@@ -15,7 +15,14 @@ customers$weight <- weight_at(customers$x)
 wls <- lm(y ~ x, customers, weights = weight)
 
 theme_set(theme_minimal(base_size = 12) +
-          theme(panel.grid.minor = element_blank(), legend.position = "bottom"))
+          theme(
+              panel.background = element_rect(fill = "transparent", colour = NA),
+              plot.background = element_rect(fill = "transparent", colour = NA),
+              legend.background = element_rect(fill = "transparent", colour = NA),
+              legend.box.background = element_rect(fill = "transparent", colour = NA),
+              panel.grid.minor = element_blank(),
+              legend.position = "bottom"
+          ))
 teal <- "#1b9e77"
 blue <- "#386cb0"
 orange <- "#d95f02"
