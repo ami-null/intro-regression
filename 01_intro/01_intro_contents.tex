@@ -4,9 +4,9 @@
 		\item write down the simple linear regression model and state its assumptions;
 		\item derive the least-squares estimators $\hat\beta_0$ and $\hat\beta_1$ from the normal equations;
 		\item fit the model by hand and interpret $\hat\beta_0$ and $\hat\beta_1$ in context;
-		\item show that the OLS estimators are unbiased and find their variances;
-		\item state and prove the algebraic properties of the least-squares fit;
-		\item estimate the error variance $\sigma^2$.
+		\item state the mean and variance of the OLS estimators and interpret $\Var(\hat\beta_1)$;
+		\item estimate the error variance $\sigma^2$ and the standard errors of $\hat\beta_0$ and $\hat\beta_1$;
+		\item state and prove the algebraic properties of the least-squares fit.
 	\end{itemize}
 \end{frame}
 
@@ -91,9 +91,9 @@
 			\draw[dashed] (0,0.6) -- (-0.1,0.6)
 				node[left] {$\hat{\beta}_0$};
 			% slope triangle
-			\draw[<->] (1.5,1.35) -- (2.5,1.35)
+			\draw[<->, shorten <=3pt] (1.5,1.65) -- (2.5,1.65)
 				node[midway, below] {$1$};
-			\draw[<->] (2.5,1.35) -- (2.5,2.05)
+			\draw[<->, shorten >=3pt] (2.5,1.65) -- (2.5,2.35)
 				node[midway, right] {$\hat{\beta}_1$};
 		\end{tikzpicture}
 	\end{center}
@@ -136,18 +136,18 @@
 				\begin{tikzpicture}[scale=0.71]
 					\draw[->] (-0.5,0) -- (7.5,0) node[below] {$x$ (Ad spend)};
 					\draw[->] (0,-0.5) -- (0,6.2) node[above] {$y$ (Sales)};
-					\fill (1,0.8) circle (2pt);
-					\fill (2,2.6) circle (2pt);
-					\fill (3,2.0) circle (2pt);
-					\fill (4,3.3) circle (2pt);
-					\fill (5,4.0) circle (2pt);
-					\fill (6,5.5) circle (2pt);
+					\fill (1,0.5) circle (2pt);
+					\fill (2,3.0) circle (2pt);
+					\fill (3,2.3) circle (2pt);
+					\fill (4,4.6) circle (2pt);
+					\fill (5,4.9) circle (2pt);
+					\fill (6,4.5) circle (2pt);
 					\draw[thick, mDarkTeal] (0,0.5) -- (7,6.1) node[above, black] {$\hat y = \hat\beta_0 + \hat\beta_1 x$};
 					% \draw[dashed, red] (1,1.2) -- (1,1.3);
 					% \draw[dashed, red] (2,2.3) -- (2,2.1);
-					% \draw[dashed, red] (3,2.0) -- (3,2.9);
+					% \draw[dashed, red] (3,2.3) -- (3,2.9);
 					% \draw[dashed, red] (4,3.8) -- (4,3.7);
-					% \draw[dashed, red] (5,4.0) -- (5,4.5);
+					% \draw[dashed, red] (5,4.9) -- (5,4.5);
 					% \draw[dashed, red] (6,5.3) -- (6,5.3);
 				\end{tikzpicture}
 			\end{center}
@@ -170,19 +170,19 @@
 				\begin{tikzpicture}[scale=0.71]
 					\draw[->] (-0.5,0) -- (7.5,0) node[below] {$x$ (Ad spend)};
 					\draw[->] (0,-0.5) -- (0,6.2) node[above] {$y$ (Sales)};
-					\fill (1,0.8) circle (2pt);
-					\fill (2,2.6) circle (2pt);
-					\fill (3,2.0) circle (2pt);
-					\fill (4,3.3) circle (2pt);
-					\fill (5,4.0) circle (2pt);
-					\fill (6,5.5) circle (2pt);
+					\fill (1,0.5) circle (2pt);
+					\fill (2,3.0) circle (2pt);
+					\fill (3,2.3) circle (2pt);
+					\fill (4,4.6) circle (2pt);
+					\fill (5,4.9) circle (2pt);
+					\fill (6,4.5) circle (2pt);
 					\draw[thick, mDarkTeal] (0,0.5) -- (7,6.1) node[above, black] {$\hat y = \hat\beta_0 + \hat\beta_1 x$};
-					\draw[dashed, red] (1,0.8) -- (1,1.3);
-					\draw[dashed, red] (2,2.6) -- (2,2.1);
-					\draw[dashed, red] (3,2.0) -- (3,2.9);
-					\draw[dashed, red] (4,3.3) -- (4,3.7);
-					\draw[dashed, red] (5,4.0) -- (5,4.5);
-					\draw[dashed, red] (6,5.5) -- (6,5.3);
+					\draw[dashed, red] (1,0.5) -- (1,1.3);
+					\draw[dashed, red] (2,3.0) -- (2,2.1);
+					\draw[dashed, red] (3,2.3) -- (3,2.9);
+					\draw[dashed, red] (4,4.6) -- (4,3.7);
+					\draw[dashed, red] (5,4.9) -- (5,4.5);
+					\draw[dashed, red] (6,4.5) -- (6,5.3);
 				\end{tikzpicture}
 			\end{center}
 		\end{column}
@@ -509,118 +509,27 @@ sigma(fit)^2
 \section{Properties of the OLS Estimators}
 
 
-\begin{frame}{Rewriting $\hat\beta_1$ as a Linear Combination of the $y_i$}
+\begin{frame}{$\hat\beta_1$ Is a Linear Combination of the $y_i$}
 	Since $\sum_i (x_i - \bar x)\bar y = 0$, we can write
 	\[
 		\hat\beta_1 = \frac{\sum_i (x_i - \bar x)(y_i - \bar y)}{S_{xx}} = \frac{\sum_i (x_i - \bar x) y_i}{S_{xx}} = \sum_{i=1}^n c_i y_i, \qquad c_i = \frac{x_i - \bar x}{S_{xx}}
 	\]
-	\pause
-	We will use three facts about the weights $c_i$ to find the mean and variance of $\hat\beta_1$.
-	\[
-		\sum_i c_i = 0, \qquad \sum_i c_i x_i = 1, \qquad \sum_i c_i^2 = \frac{1}{S_{xx}}
-	\]
-	The weights depend only on the $x_i$. When we keep the $x_i$ fixed and collect new responses, the weights stay the same.
+	The weights $c_i$ depend only on the $x_i$. When we keep the $x_i$ fixed and collect new responses, the weights stay the same. So $\hat\beta_1$ is a \textbf{linear} estimator, and $\hat\beta_0 = \bar y - \hat\beta_1\bar x$ is linear in the $y_i$ too. This is the starting point for the mean and variance results below (proofs in the appendix).
 \end{frame}
 
 
-\begin{frame}{Properties of the Weights $c_i$}
-	Recall $c_i = \dfrac{x_i - \bar x}{S_{xx}}$. We use $\sum_i(x_i-\bar x)=0$ below.
+\begin{frame}{Mean and Variance of the OLS Estimators}
+	Treating the $x_i$ as fixed, under the SLR assumptions (proofs in the appendix):
+	\[
+		\boxed{\E[\hat\beta_0] = \beta_0, \qquad \E[\hat\beta_1] = \beta_1}
+	\]
+	Both OLS estimators are \textbf{unbiased}: on average, across repeated samples, they equal the true parameters.
 	\pause
 	\[
-		\sum_i c_i = \frac{1}{S_{xx}}\sum_i(x_i - \bar x) = \frac{1}{S_{xx}}\left(\sum_i x_i - n\bar x\right) = 0
-	\]
-	since $\sum_i x_i = n\bar x$ by definition of $\bar x$.
-	\pause
-	\[
-		\sum_i c_i x_i = \sum_i c_i(x_i - \bar x) + \bar x\sum_i c_i = \frac{1}{S_{xx}}\sum_i(x_i-\bar x)^2 + \bar x\cdot 0 = \frac{S_{xx}}{S_{xx}} = 1
+		\boxed{\Var(\hat\beta_1) = \frac{\sigma^2}{S_{xx}}, \qquad \Var(\hat\beta_0) = \sigma^2\left(\frac{1}{n} + \frac{\bar x^2}{S_{xx}}\right)}
 	\]
 	\pause
-	\[
-		\sum_i c_i^2 = \sum_i\frac{(x_i-\bar x)^2}{S_{xx}^2} = \frac{1}{S_{xx}^2}\sum_i(x_i-\bar x)^2 = \frac{S_{xx}}{S_{xx}^2} = \frac{1}{S_{xx}}
-	\]
-\end{frame}
-
-
-\begin{frame}{Unbiasedness of $\hat\beta_1$}
-	Treating the $x_i$ as fixed and using $y_i = \beta_0 + \beta_1 x_i + \varepsilon_i$:
-	\[
-		\E[\hat\beta_1] = \E\left[\sum_i c_i y_i\right] = \sum_i c_i \E[y_i] = \sum_i c_i(\beta_0 + \beta_1 x_i)
-	\]
-	\pause
-	\[
-		= \beta_0 \underbrace{\sum_i c_i}_{=0} + \beta_1 \underbrace{\sum_i c_i x_i}_{=1} = \beta_1
-	\]
-	\pause
-	\[
-		\boxed{\E[\hat\beta_1] = \beta_1}
-	\]
-	On average, across repeated samples, the OLS slope estimate equals the true parameter.
-\end{frame}
-
-
-\begin{frame}{A Preliminary Result: $\E[\bar y]$}
-	Since $y_i = \beta_0 + \beta_1 x_i + \varepsilon_i$ with $\E[\varepsilon_i] = 0$:
-	\[
-		\E[y_i] = \beta_0 + \beta_1 x_i
-	\]
-	\pause
-	Averaging over $i = 1, \dots, n$:
-	\[
-		\E[\bar y] = \frac{1}{n}\sum_i \E[y_i] = \frac{1}{n}\left(n\beta_0 + \beta_1\sum_i x_i\right) = \beta_0 + \beta_1\bar x
-	\]
-\end{frame}
-
-
-\begin{frame}{Unbiasedness of $\hat\beta_0$}
-	Using $\hat\beta_0 = \bar y - \hat\beta_1 \bar x$ and $\E[\bar y] = \beta_0 + \beta_1 \bar x$:
-	\[
-		\E[\hat\beta_0] = \E[\bar y] - \bar x\, \E[\hat\beta_1] = (\beta_0 + \beta_1 \bar x) - \bar x \beta_1
-	\]
-	\pause
-	\[
-		\boxed{\E[\hat\beta_0] = \beta_0}
-	\]
-	Both OLS estimators are unbiased.
-\end{frame}
-
-
-\begin{frame}{Variance of the OLS Estimators}
-	Because the $\varepsilon_i$ are independent with common variance $\sigma^2$, and $\hat\beta_1 = \sum_i c_i y_i$ with $\Var(y_i) = \sigma^2$:
-	\[
-		\Var(\hat\beta_1) = \sum_i c_i^2 \Var(y_i) = \sigma^2 \sum_i c_i^2 = \frac{\sigma^2}{S_{xx}}
-	\]
-	\pause
-	A similar calculation for $\hat\beta_0 = \bar y - \hat\beta_1 \bar x$ gives
-	\[
-		\Var(\hat\beta_0) = \sigma^2\left(\frac{1}{n} + \frac{\bar x^2}{S_{xx}}\right)
-	\]
-	\pause
-	More spread-out $x$ values (larger $S_{xx}$) give more precise slope estimates --- intuitively, advertising spend that varies a lot from month to month tells us more about its effect on sales than spend that barely changes.
-\end{frame}
-
-
-\begin{frame}{Variance of $\hat\beta_0$}
-	Using $\hat\beta_0 = \bar y - \hat\beta_1\bar x$:
-	\begin{align*}
-		\Var(\hat\beta_0) &= \Var(\bar y) + \bar x^2\Var(\hat\beta_1) - 2\Cov(\bar y, \hat\beta_1 \bar x) \\
-		&= \frac{\sigma^2}{n} + \bar x^2\cdot\frac{\sigma^2}{S_{xx}} - 2\bar x\Cov\left(\bar y, \sum_{i=1}^n c_i y_i\right) \\
-		&= \sigma^2\left(\frac{1}{n} + \frac{\bar x^2}{S_{xx}}\right) - 2\bar x\sum_{i=1}^n c_i\Cov(\bar y, y_i)
-	\end{align*}
-	
-\end{frame}
-
-
-\begin{frame}{Variance of $\hat\beta_0$ (cont.)}
-	\begin{align*}
-		&= \sigma^2\left(\frac{1}{n} + \frac{\bar x^2}{S_{xx}}\right) - 2\bar x\sum_{i=1}^n c_i\Cov\left(\frac{1}{n}\sum_{j=1}^n y_j,\ y_i\right) \\
-		&= \sigma^2\left(\frac{1}{n} + \frac{\bar x^2}{S_{xx}}\right) - 2\bar x\sum_{i=1}^n c_i\cdot\frac{\sigma^2}{n} \\
-		&= \sigma^2\left(\frac{1}{n} + \frac{\bar x^2}{S_{xx}}\right) - 2\bar x\cdot 0\cdot\sigma^2
-	\end{align*}
-
-	\pause
-	\[
-		\boxed{\Var(\hat\beta_0) = \sigma^2\left(\frac{1}{n} + \frac{\bar x^2}{S_{xx}}\right)}
-	\]
+	More spread-out $x$ values or more observations (larger $S_{xx}$) give a more precise slope: ad spend that varies a lot from month to month tells us more about its effect on sales than spend that barely changes. The intercept is less precise when $\bar x$ is far from $0$, because $\hat\beta_0$ is then an extrapolation.
 \end{frame}
 
 
@@ -638,11 +547,74 @@ sigma(fit)^2
 \end{frame}
 
 
-\section{Other Useful Properties of the Least-Squares Fit}
+\section{Estimating the Error Variance \texorpdfstring{$\sigma^2$}{sigma-squared}}
 
 
-\begin{frame}{Other Useful Properties of the Least-Squares Fit}
-	Beyond unbiasedness and BLUE, the OLS fit has several algebraic properties that follow directly from the normal equations --- worth knowing since they show up in diagnostics and in software output.
+\begin{frame}{Residuals and the Error Sum of Squares}
+	At a given batch age, shear strength varies from batch to batch. We use the residuals to estimate the variance $\sigma^2$ of strengths at that age.
+	\svspace{0.5em}
+	Define the \textbf{error sum of squares}:
+	\[
+		\SSRes = \sum_{i=1}^n \hat\varepsilon_i^2 = \sum_{i=1}^n (y_i - \hat y_i)^2
+	\]
+	\pause
+	It can be shown that $\E[\SSRes] = (n-2)\sigma^2$ (proof in the appendix).
+\end{frame}
+
+
+\begin{frame}{An Unbiased Estimator of $\sigma^2$}
+	Since $\E[\SSRes] = (n-2)\sigma^2$, we can write:
+	\[
+		\boxed{\hat\sigma^2 = \MSRes = \frac{\SSRes}{n-2}}
+	\]
+	The $n$ residuals must satisfy two equations, $\sum_i\hat\varepsilon_i=0$ and $\sum_i x_i\hat\varepsilon_i=0$. These are the two normal equations written in terms of the residuals. They leave $n-2$ degrees of freedom.
+	
+	\svspace{0.5em}
+
+	\pause
+
+	Since $\E[\SSRes] = (n-2)\sigma^2$, it follows that
+	\[
+		\E[\hat\sigma^2] = \frac{\E[\SSRes]}{n-2} = \frac{(n-2) \sigma^2}{n-2} = \sigma^2
+	\]
+	so $\MSRes$ is an unbiased estimator of the error variance. This quantity is required for confidence intervals, and hypothesis tests for $\beta_0$ and $\beta_1$.
+\end{frame}
+
+
+\begin{frame}{Example: Estimating $\sigma^2$ for the Rocket Propellant Data}
+	Squaring and summing the 20 residuals from the table of fitted values and residuals gives
+	\[
+		\SSRes = \sum_{i=1}^{20} \hat\varepsilon_i^2 = 166{,}254.86
+	\]
+	\pause
+	With $n - 2 = 18$ degrees of freedom,
+	\[
+		\hat\sigma^2 = \MSRes = \frac{166{,}254.86}{18} = 9236.38, \qquad \hat\sigma = \sqrt{9236.38} \approx 96.1 \text{ psi}.
+	\]
+	So, for batches of a given age, observed shear strengths typically scatter by about 96 psi around the fitted line.
+\end{frame}
+
+
+\begin{frame}{Standard Errors of $\hat\beta_0$ and $\hat\beta_1$}
+	Replacing the unknown $\sigma^2$ in the variances with $\MSRes$ gives the estimated \textbf{standard errors}:
+	\[
+		\se(\hat\beta_1) = \sqrt{\frac{\MSRes}{S_{xx}}}, \qquad \se(\hat\beta_0) = \sqrt{\MSRes\left(\frac{1}{n} + \frac{\bar x^2}{S_{xx}}\right)}
+	\]
+	\pause
+	For the rocket propellant data:
+	\begin{align*}
+		\se(\hat\beta_1) &= \sqrt{\frac{9236.38}{1106.56}} \approx 2.89 \\
+		\se(\hat\beta_0) &= \sqrt{9236.38\left(\frac{1}{20} + \frac{13.3625^2}{1106.56}\right)} \approx 44.18
+	\end{align*}
+	These match \texttt{summary(fit)} in R. The next lecture uses them for confidence intervals and tests.
+\end{frame}
+
+
+\section{Algebraic Properties of the Least-Squares Fit}
+
+
+\begin{frame}{Algebraic Properties of the Least-Squares Fit}
+	The OLS fit has several algebraic properties that follow directly from the normal equations. They are worth knowing because they show up in diagnostics and in software output.
 	\svspace{0.5em}
 	\begin{itemize}
 		\item The residuals always sum to zero: $\sum_i \hat\varepsilon_i = 0$
@@ -675,7 +647,7 @@ sigma(fit)^2
 	\[
 		\text{(I)}\quad \sum_{i=1}^n \hat\varepsilon_i = 0, \qquad\qquad \text{(II)}\quad \sum_{i=1}^n x_i\hat\varepsilon_i = 0
 	\]
-	The first equation comes from estimating the intercept. The second comes from estimating the slope. We will use both to explain what we see in residual plots.
+	The first equation comes from estimating the intercept. The second comes from estimating the slope. Each property below follows from one or both of them.
 \end{frame}
 
 
@@ -788,74 +760,7 @@ sigma(fit)^2
 		&= \hat\beta_0\underbrace{\sum_i \hat\varepsilon_i}_{=0 \text{ (Property 1)}} + \hat\beta_1\underbrace{\sum_i x_i\hat\varepsilon_i}_{=0 \text{ (Property 4)}} = 0
 	\end{align*}
 
-	\textbf{Interpretation:} the fitted values and the residuals are uncorrelated. The fit splits each observation into two parts, $y_i = \hat y_i + \hat\varepsilon_i$, and the part explained by the line carries no linear information about the leftover part.
-\end{frame}
-
-
-\begin{frame}{What Can a Residual Plot Still Show?}
-	By Properties 1 and 5, the sample covariance between fitted values and residuals is zero. Could the line still miss a pattern?
-	\pause
-
-	Suppose the fitted values increase from $10$ to $20$ to $30$.
-	\[
-	\begin{array}{lrrr}
-	\text{Fitted value} & 10 & 20 & 30\\
-	\text{Observed value} & 11 & 18 & 31\\
-	\text{Residual} & +1 & -2 & +1
-	\end{array}
-	\]
-	The line predicts too low at both ends and too high in the middle.
-	\pause
-
-	If we see this U-shaped pattern across many observations, a curve may fit the data better. Zero covariance rules out a linear trend in the residuals, but a curve can still be present.
-\end{frame}
-
-
-\section{Estimating the Error Variance \texorpdfstring{$\sigma^2$}{sigma-squared}}
-
-
-\begin{frame}{Residuals and the Error Sum of Squares}
-	At a given batch age, shear strength varies from batch to batch. We use the residuals to estimate the variance $\sigma^2$ of strengths at that age.
-	\svspace{0.5em}
-	Define the \textbf{error sum of squares}:
-	\[
-		\SSRes = \sum_{i=1}^n \hat\varepsilon_i^2 = \sum_{i=1}^n (y_i - \hat y_i)^2
-	\]
-	\pause
-	It can be shown that $\E[\SSRes] = (n-2)\sigma^2$ (proof in the appendix).
-\end{frame}
-
-
-\begin{frame}{An Unbiased Estimator of $\sigma^2$}
-	Since $\E[\SSRes] = (n-2)\sigma^2$, we can write:
-	\[
-		\boxed{\hat\sigma^2 = \MSRes = \frac{\SSRes}{n-2}}
-	\]
-	The $n$ residuals must satisfy two equations, $\sum_i\hat\varepsilon_i=0$ and $\sum_i x_i\hat\varepsilon_i=0$. These leave $n-2$ degrees of freedom.
-	
-	\svspace{0.5em}
-
-	\pause
-
-	Since $\E[\SSRes] = (n-2)\sigma^2$, it follows that
-	\[
-		\E[\hat\sigma^2] = \frac{\E[\SSRes]}{n-2} = \frac{(n-2) \sigma^2}{n-2} = \sigma^2
-	\]
-	so $\MSRes$ is an unbiased estimator of the error variance. This quantity is required for confidence intervals, and hypothesis tests for $\beta_0$ and $\beta_1$.
-\end{frame}
-
-
-\begin{frame}{Example: Estimating $\sigma^2$ for the Rocket Propellant Data}
-	Squaring and summing the 20 residuals from the table of fitted values and residuals gives
-	\[
-		\SSRes = \sum_{i=1}^{20} \hat\varepsilon_i^2 = 166{,}254.86
-	\]
-	\pause
-	With $n - 2 = 18$ degrees of freedom,
-	\[
-		\hat\sigma^2 = \MSRes = \frac{166{,}254.86}{18} = 9236.38, \qquad \hat\sigma = \sqrt{9236.38} \approx 96.1 \text{ psi}.
-	\]
-	So, for batches of a given age, observed shear strengths typically scatter by about 96 psi around the fitted line.
+	\textbf{Interpretation:} in $y_i = \hat y_i + \hat\varepsilon_i$, the fitted values and residuals are uncorrelated. A plot of residuals against fitted values can show no linear trend, but it can still show a curve (see residual analysis).
 \end{frame}
 
 
@@ -865,8 +770,8 @@ sigma(fit)^2
 		\item $\hat\beta_1 = S_{xy}/S_{xx}$ and $\hat\beta_0 = \bar y - \hat\beta_1 \bar x$.
 		\item $\hat\beta_1$ is the estimated change in mean response per unit increase in $x$; $\hat\beta_0$ is the estimated mean response at $x = 0$, meaningful only if $x = 0$ is near the data.
 		\item Both estimators are unbiased, with $\Var(\hat\beta_1) = \sigma^2/S_{xx}$, and by Gauss--Markov they are BLUE.
-		\item The residuals sum to zero and are uncorrelated with $x$ and $\hat y$; the line passes through $(\bar x, \bar y)$.
 		\item $\hat\sigma^2 = \MSRes = \SSRes/(n-2)$ is an unbiased estimator of $\sigma^2$.
+		\item The residuals sum to zero and are uncorrelated with $x$ and $\hat y$; the line passes through $(\bar x, \bar y)$.
 	\end{itemize}
 \end{frame}
 
@@ -1030,7 +935,7 @@ sigma(fit)^2
 \begin{frame}{Exercises: Theory (MPV Chapter 2)}
 	\small
 	\begin{itemize}
-		\item \textbf{2.25:} Show that $\Cov(\hat\beta_0, \hat\beta_1) = -\bar x\sigma^2/S_{xx}$ and that $\Cov(\bar y, \hat\beta_1) = 0$.
+		\item \textbf{2.25:} Show that $\Cov(\hat\beta_0, \hat\beta_1) = -\bar x\sigma^2/S_{xx}$ and that $\Cov(\bar y, \hat\beta_1) = 0$. (The second result appears in the appendix derivation of $\Var(\hat\beta_0)$.)
 		\item \textbf{2.26(b):} Show that $\E[\MSRes] = \sigma^2$ (compare with the derivation in the appendix).
 		\item \textbf{2.27:} We fit $\hat y = \hat\beta_0 + \hat\beta_1 x_1$, but the true mean is $\E[y] = \beta_0 + \beta_1 x_1 + \beta_2 x_2$. Is $\hat\beta_1$ unbiased? Find its bias.
 	\end{itemize}
@@ -1050,6 +955,94 @@ sigma(fit)^2
 \appendix
 
 \section*{Appendix}
+
+
+\section*{Mean and Variance of the OLS Estimators}
+
+
+\begin{frame}{Properties of the Weights $c_i$}
+	Recall $\hat\beta_1 = \sum_i c_i y_i$ with $c_i = \dfrac{x_i - \bar x}{S_{xx}}$. We use $\sum_i(x_i-\bar x)=0$ below.
+	\[
+		\sum_i c_i = \frac{1}{S_{xx}}\sum_i(x_i - \bar x) = \frac{1}{S_{xx}}\left(\sum_i x_i - n\bar x\right) = 0
+	\]
+	since $\sum_i x_i = n\bar x$ by definition of $\bar x$.
+	\[
+		\sum_i c_i x_i = \sum_i c_i(x_i - \bar x) + \bar x\sum_i c_i = \frac{1}{S_{xx}}\sum_i(x_i-\bar x)^2 + \bar x\cdot 0 = \frac{S_{xx}}{S_{xx}} = 1
+	\]
+	\[
+		\sum_i c_i^2 = \sum_i\frac{(x_i-\bar x)^2}{S_{xx}^2} = \frac{1}{S_{xx}^2}\sum_i(x_i-\bar x)^2 = \frac{S_{xx}}{S_{xx}^2} = \frac{1}{S_{xx}}
+	\]
+\end{frame}
+
+
+\begin{frame}{Unbiasedness of $\hat\beta_1$}
+	Treating the $x_i$ as fixed and using $y_i = \beta_0 + \beta_1 x_i + \varepsilon_i$:
+	\[
+		\E[\hat\beta_1] = \E\left[\sum_i c_i y_i\right] = \sum_i c_i \E[y_i] = \sum_i c_i(\beta_0 + \beta_1 x_i)
+	\]
+	\[
+		= \beta_0 \underbrace{\sum_i c_i}_{=0} + \beta_1 \underbrace{\sum_i c_i x_i}_{=1} = \beta_1
+	\]
+	\[
+		\boxed{\E[\hat\beta_1] = \beta_1}
+	\]
+	On average, across repeated samples, the OLS slope estimate equals the true parameter.
+\end{frame}
+
+
+\begin{frame}{A Preliminary Result: $\E[\bar y]$}
+	Since $y_i = \beta_0 + \beta_1 x_i + \varepsilon_i$ with $\E[\varepsilon_i] = 0$:
+	\[
+		\E[y_i] = \beta_0 + \beta_1 x_i
+	\]
+	Averaging over $i = 1, \dots, n$:
+	\[
+		\E[\bar y] = \frac{1}{n}\sum_i \E[y_i] = \frac{1}{n}\left(n\beta_0 + \beta_1\sum_i x_i\right) = \beta_0 + \beta_1\bar x
+	\]
+\end{frame}
+
+
+\begin{frame}{Unbiasedness of $\hat\beta_0$}
+	Using $\hat\beta_0 = \bar y - \hat\beta_1 \bar x$ and $\E[\bar y] = \beta_0 + \beta_1 \bar x$:
+	\[
+		\E[\hat\beta_0] = \E[\bar y] - \bar x\, \E[\hat\beta_1] = (\beta_0 + \beta_1 \bar x) - \bar x \beta_1
+	\]
+	\[
+		\boxed{\E[\hat\beta_0] = \beta_0}
+	\]
+	Both OLS estimators are unbiased.
+\end{frame}
+
+
+\begin{frame}{Variance of $\hat\beta_1$}
+	Because the $\varepsilon_i$ are independent with common variance $\sigma^2$, and $\hat\beta_1 = \sum_i c_i y_i$ with $\Var(y_i) = \sigma^2$:
+	\[
+		\Var(\hat\beta_1) = \sum_i c_i^2 \Var(y_i) = \sigma^2 \sum_i c_i^2 = \frac{\sigma^2}{S_{xx}}
+	\]
+\end{frame}
+
+
+\begin{frame}{Variance of $\hat\beta_0$}
+	Using $\hat\beta_0 = \bar y - \hat\beta_1\bar x$:
+	\begin{align*}
+		\Var(\hat\beta_0) &= \Var(\bar y) + \bar x^2\Var(\hat\beta_1) - 2\Cov(\bar y, \hat\beta_1 \bar x) \\
+		&= \frac{\sigma^2}{n} + \bar x^2\cdot\frac{\sigma^2}{S_{xx}} - 2\bar x\Cov\left(\bar y, \sum_{i=1}^n c_i y_i\right) \\
+		&= \sigma^2\left(\frac{1}{n} + \frac{\bar x^2}{S_{xx}}\right) - 2\bar x\sum_{i=1}^n c_i\Cov(\bar y, y_i)
+	\end{align*}
+\end{frame}
+
+
+\begin{frame}{Variance of $\hat\beta_0$ (cont.)}
+	\begin{align*}
+		&= \sigma^2\left(\frac{1}{n} + \frac{\bar x^2}{S_{xx}}\right) - 2\bar x\sum_{i=1}^n c_i\Cov\left(\frac{1}{n}\sum_{j=1}^n y_j,\ y_i\right) \\
+		&= \sigma^2\left(\frac{1}{n} + \frac{\bar x^2}{S_{xx}}\right) - 2\bar x\sum_{i=1}^n c_i\cdot\frac{\sigma^2}{n} \\
+		&= \sigma^2\left(\frac{1}{n} + \frac{\bar x^2}{S_{xx}}\right) - 2\bar x\cdot 0\cdot\sigma^2
+	\end{align*}
+
+	\[
+		\boxed{\Var(\hat\beta_0) = \sigma^2\left(\frac{1}{n} + \frac{\bar x^2}{S_{xx}}\right)}
+	\]
+\end{frame}
 
 
 \section*{Finding the Expected Value of \texorpdfstring{\(\SSRes\)}{SSE}}
