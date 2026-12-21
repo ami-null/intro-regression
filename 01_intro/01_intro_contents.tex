@@ -45,7 +45,7 @@
 \begin{frame}{The SLR Model Equation}
 	For an outcome variable \(Y\) and a single predictor variable \(X\), the model is given as
 	\[
-		Y = \beta_0 + \beta_1 X + \varepsilon, \qquad \varepsilon \sim N(0, \sigma^2)
+		Y = \beta_0 + \beta_1 X + \varepsilon, \qquad \E[\varepsilon] = 0, \quad \Var(\varepsilon) = \sigma^2
 	\]
 
 	\begin{itemize}
@@ -60,7 +60,7 @@
 \begin{frame}{The SLR Model in Terms of Observed Values}
 	For a single predictor $X$ (advertising spend) and response $Y$ (sales), and observed data points \((x_i, y_i)\), \(i = 1, 2,...,n\), the SLR model is
 	\[
-	y_i = \beta_0 + \beta_1 x_i + \varepsilon_i, \qquad \varepsilon_i \overset{iid}{\sim} N(0, \sigma^2), \qquad i = 1, \dots, n.
+	y_i = \beta_0 + \beta_1 x_i + \varepsilon_i, \qquad \E[\varepsilon_i] = 0, \quad \Var(\varepsilon_i) = \sigma^2, \qquad i = 1, \dots, n.
 	\]
 
 	The fitted line is given by
@@ -104,9 +104,9 @@
 	\begin{itemize}
 		\item \textbf{Linearity:} At each $x_i$, the mean response is $\E[y_i]=\beta_0+\beta_1x_i$. Equivalently, $\E[\varepsilon_i]=0$.
 		\item \textbf{Independence:} The errors are independent. This implies $\Cov(\varepsilon_i,\varepsilon_j)=0$ for $i\ne j$.
-		\item \textbf{Normality}: $\varepsilon_i \sim N(0, \sigma^2)$
 		\item \textbf{Constant variance (homoscedasticity):} $\Var(\varepsilon_i) = \sigma^2$ for all $i$
 		\item $x_i$ values are fixed, known constants, measured without error
+		\item \textbf{Normality (for inference only):} the errors are normally distributed, so that together $\varepsilon_i \overset{iid}{\sim} N(0, \sigma^2)$
 	\end{itemize}
 \end{frame}
 
@@ -529,7 +529,7 @@ sigma(fit)^2
 		\boxed{\Var(\hat\beta_1) = \frac{\sigma^2}{S_{xx}}, \qquad \Var(\hat\beta_0) = \sigma^2\left(\frac{1}{n} + \frac{\bar x^2}{S_{xx}}\right)}
 	\]
 	\pause
-	More spread-out $x$ values or more observations (larger $S_{xx}$) give a more precise slope: ad spend that varies a lot from month to month tells us more about its effect on sales than spend that barely changes. The intercept is less precise when $\bar x$ is far from $0$, because $\hat\beta_0$ is then an extrapolation.
+	More spread-out $x$ values or more observations (larger $S_{xx}$) give a more precise slope: batches spread over a wide range of ages tell us more about how strength changes with age than batches of similar age. The intercept is less precise when $\bar x$ is far from $0$, because $\hat\beta_0$ is then an extrapolation.
 \end{frame}
 
 
@@ -563,7 +563,7 @@ sigma(fit)^2
 
 
 \begin{frame}{An Unbiased Estimator of $\sigma^2$}
-	Since $\E[\SSRes] = (n-2)\sigma^2$, we can write:
+	We estimate $\sigma^2$ by dividing $\SSRes$ by $n-2$ rather than $n$:
 	\[
 		\boxed{\hat\sigma^2 = \MSRes = \frac{\SSRes}{n-2}}
 	\]
@@ -577,7 +577,7 @@ sigma(fit)^2
 	\[
 		\E[\hat\sigma^2] = \frac{\E[\SSRes]}{n-2} = \frac{(n-2) \sigma^2}{n-2} = \sigma^2
 	\]
-	so $\MSRes$ is an unbiased estimator of the error variance. This quantity is required for confidence intervals, and hypothesis tests for $\beta_0$ and $\beta_1$.
+	so $\MSRes$ is an unbiased estimator of the error variance. This quantity is required for confidence intervals and hypothesis tests for $\beta_0$ and $\beta_1$.
 \end{frame}
 
 
