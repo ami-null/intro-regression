@@ -130,16 +130,16 @@
 \end{frame}
 
 
-\begin{frame}{Which Results Need Which Assumptions?}
-	\begin{itemize}
-		\item \textbf{Fitting the line:} We need at least two distinct $x$ values to estimate a slope. We need no assumptions about the error distribution.
-		\item \textbf{Unbiasedness:} We need $\E[\varepsilon_i] = 0$ and fixed $x_i$.
-		\item \textbf{Variances and Gauss--Markov (BLUE):} We also need uncorrelated errors with constant variance $\sigma^2$.
-		\item \textbf{Exact tests and confidence intervals (next lecture):} We assume independent, normally distributed errors as well.
-	\end{itemize}
-	\svspace{0.5em}
-	Least squares itself does not require normally distributed errors.
-\end{frame}
+% \begin{frame}{Which Results Need Which Assumptions?}
+% 	\begin{itemize}
+% 		\item \textbf{Fitting the line:} We need at least two distinct $x$ values to estimate a slope. We need no assumptions about the error distribution.
+% 		\item \textbf{Unbiasedness:} We need $\E[\varepsilon_i] = 0$ and fixed $x_i$.
+% 		\item \textbf{Variances and Gauss--Markov (BLUE):} We also need uncorrelated errors with constant variance $\sigma^2$.
+% 		\item \textbf{Exact tests and confidence intervals (next lecture):} We assume independent, normally distributed errors as well.
+% 	\end{itemize}
+% 	\svspace{0.5em}
+% 	Least squares itself does not require normally distributed errors.
+% \end{frame}
 
 
 \section{Ordinary Least Squares (OLS) Estimation}
@@ -228,7 +228,6 @@
 	\[
 		\frac{\partial S}{\partial \beta_0} = -2\sum_{i=1}^n (y_i - \beta_0 - \beta_1 x_i)
 	\]
-	\pause
 	\[
 		\frac{\partial S}{\partial \beta_1} = -2\sum_{i=1}^n x_i(y_i - \beta_0 - \beta_1 x_i)
 	\]
@@ -281,52 +280,58 @@
 \end{frame}
 
 
-\begin{frame}{Solving for $\hat\beta_0$}
-	Having solved for $\hat\beta_1$, we plug back into the first normal equation:
+\begin{frame}{OLS Estimators and Interpretation}
+	Substitute the estimated slope into the first normal equation to find the intercept.
 	\[
-		\boxed{\hat\beta_0 = \bar y - \hat\beta_1 \bar x}
+		\boxed{\hat\beta_1=\frac{S_{xy}}{S_{xx}},\qquad
+		\hat\beta_0=\bar y-\hat\beta_1\bar x}
 	\]
-	\svspace{0.5em}
+	The fitted regression equation is $\hat y_i=\hat\beta_0+\hat\beta_1x_i$.
 	\pause
-	Interpretation for our example:
+
+	\textbf{Interpretation for the advertising example}
 	\begin{itemize}
-		\item $\hat\beta_1$ is the estimated change in average sales per extra unit of advertising spend.
-		\item $\hat\beta_0$ is the estimated average sales when advertising spend is zero. This is meaningful only if zero spend is within (or close to) the range of spend values in the data; otherwise $\hat\beta_0$ simply fixes the height of the line.
-		\item The fitted line passes through the point of averages $(\bar x, \bar y)$.
+		\item $\hat\beta_1$ estimates the change in average sales per extra unit of advertising expenditure.
+		\item $\hat\beta_0$ estimates average sales at zero advertising expenditure if the model holds there.
+		\item The fitted line passes through $(\bar x,\bar y)$.
 	\end{itemize}
+	\mode<article>{
+		If the company always advertises, predicting sales at zero expenditure requires extrapolation. The intercept still fixes the height of the line even when the data give little support for that prediction.
+	}
 \end{frame}
 
 
-\begin{frame}{OLS Estimators --- Summary}
+\begin{frame}{OLS Slope, Covariance and Correlation}
+	\mode<presentation>{\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}}
+	Recall the sample covariance and the sample variance of $x$.
+	\mode<presentation>{
+		\[
+			s_{xy}=\frac{S_{xy}}{n-1},\qquad s_x^2=\frac{S_{xx}}{n-1}
+		\]
+	}
+	\mode<article>{
+		\[
+			s_{xy}=\frac{\sum_i(x_i-\bar x)(y_i-\bar y)}{n-1}=\frac{S_{xy}}{n-1},
+			\qquad s_x^2=\frac{\sum_i(x_i-\bar x)^2}{n-1}=\frac{S_{xx}}{n-1}
+		\]
+		These sample quantities estimate the population covariance $\Cov(X,Y)$ and variance $\Var(X)$ when we sample pairs $(X,Y)$ at random.
+	}
+	\pause
+	The common factor $1/(n-1)$ cancels in the ratio.
 	\[
-		\hat\beta_1 = \frac{S_{xy}}{S_{xx}}, \qquad \hat\beta_0 = \bar y - \hat\beta_1 \bar x, \qquad \hat y_i = \hat\beta_0 + \hat\beta_1 x_i
+		\boxed{\hat\beta_1=\frac{S_{xy}}{S_{xx}}=\frac{s_{xy}}{s_x^2}}
 	\]
-\end{frame}
-
-
-\begin{frame}{Estimator of \texorpdfstring{\(\beta_1\)}{beta1} in terms of Covariance}
-	Recall the sample covariance of $x$ and $y$ and the sample variance of $x$:
+	\pause
+	\mode<article>{
+		The sample correlation $r$ estimates the population correlation $\rho$ for a random sample of pairs. Substituting $s_{xy}=\hat\beta_1 s_x^2$ gives $r=\hat\beta_1 s_x/s_y$.
+	}
+	For $s_x,s_y>0$, we can also use the sample correlation.
 	\[
-		s_{xy} = \frac{\sum_i (x_i - \bar x)(y_i - \bar y)}{n-1} = \frac{S_{xy}}{n-1}, \qquad s_x^2 = \frac{\sum_i (x_i - \bar x)^2}{n-1} = \frac{S_{xx}}{n-1},
+		r=\frac{s_{xy}}{s_xs_y}
+		\quad\Longrightarrow\quad
+		\boxed{\hat\beta_1=r\frac{s_y}{s_x}}
 	\]
-	hence
-	\[
-		\hat{\beta}_1 = \frac{s_{xy}}{s_x^2}.
-	\]
-	These are sample quantities computed from the data, not the population moments $\Cov(X, Y)$ and $\Var(X)$.
-\end{frame}
-
-
-\begin{frame}{Relationship between \texorpdfstring{\(\hat{\beta}_1\)}{beta1hat} and the Correlation Coefficient}
-	Recall that the population correlation coefficient $\rho$ is estimated by the sample correlation
-	\[
-		r = \frac{s_{xy}}{s_x s_y},
-	\]
-	therefore
-	\[
-		r = \frac{s_x}{s_y}\,\hat{\beta}_1 \qquad \text{or equivalently} \qquad \hat\beta_1 = r\,\frac{s_y}{s_x}.
-	\]
-	In particular, $\hat\beta_1$ and $r$ always have the same sign.
+	The slope and $r$ have the same sign. Correlation is unitless. The slope has units of $y$ per unit of $x$.
 \end{frame}
 
 
@@ -410,7 +415,6 @@
 	\[
 		S_{xx} = \sum_i x_i^2 - \frac{\left(\sum_i x_i\right)^2}{n} = 4677.6875 - \frac{267.25^2}{20} \approx 1106.56
 	\]
-	\pause
 	\begin{align*}
 		S_{xy} &= \sum_i x_iy_i - \frac{\left(\sum_i x_i\right)\left(\sum_i y_i\right)}{n} \\
 		&= 528{,}492.6375 - \frac{(267.25)(42{,}627.15)}{20} \approx -41{,}112.65
@@ -546,7 +550,6 @@ sigma(fit)^2
 	\[
 		\boxed{\Var(\hat\beta_1) = \frac{\sigma^2}{S_{xx}}, \qquad \Var(\hat\beta_0) = \sigma^2\left(\frac{1}{n} + \frac{\bar x^2}{S_{xx}}\right)}
 	\]
-	\pause
 	For fixed $\sigma^2$, a wider spread of batch ages increases $S_{xx}$ and improves slope precision. Adding a batch helps only if it increases $S_{xx}$. A batch at the current mean age leaves $S_{xx}$ unchanged. For fixed $n$ and $S_{xx}$, intercept precision falls as $\bar x$ moves away from zero.
 \end{frame}
 
@@ -568,34 +571,28 @@ sigma(fit)^2
 \section{Estimating the Error Variance \texorpdfstring{$\sigma^2$}{sigma-squared}}
 
 
-\begin{frame}{Residuals and the Error Sum of Squares}
-	At a given batch age, shear strength varies from batch to batch. We use the residuals to estimate the variance $\sigma^2$ of strengths at that age.
-	\svspace{0.5em}
-	Define the \textbf{error sum of squares}:
+\begin{frame}{Estimating the Error Variance $\sigma^2$}
+	\mode<article>{
+		At a given batch age, shear strength varies from batch to batch. We use the residuals to estimate the variance $\sigma^2$ of strengths at that age.
+	}
+	The \textbf{residual sum of squares} measures the total squared deviation from the fitted line.
 	\[
 		\SSRes = \sum_{i=1}^n \hat\varepsilon_i^2 = \sum_{i=1}^n (y_i - \hat y_i)^2
 	\]
+	The appendix shows that $\E[\SSRes]=(n-2)\sigma^2$.
 	\pause
-	It can be shown that $\E[\SSRes] = (n-2)\sigma^2$ (proof in the appendix).
-\end{frame}
 
-
-\begin{frame}{An Unbiased Estimator of $\sigma^2$}
-	We estimate $\sigma^2$ by dividing $\SSRes$ by $n-2$ rather than $n$:
+	Dividing by $n-2$ therefore gives an unbiased estimator of $\sigma^2$.
 	\[
 		\boxed{\hat\sigma^2 = \MSRes = \frac{\SSRes}{n-2}}
 	\]
-	The $n$ residuals must satisfy two equations, $\sum_i\hat\varepsilon_i=0$ and $\sum_i x_i\hat\varepsilon_i=0$. These are the two normal equations written in terms of the residuals. They leave $n-2$ degrees of freedom.
-	
-	\svspace{0.5em}
-
-	\pause
-
-	Since $\E[\SSRes] = (n-2)\sigma^2$, it follows that
-	\[
-		\E[\hat\sigma^2] = \frac{\E[\SSRes]}{n-2} = \frac{(n-2) \sigma^2}{n-2} = \sigma^2
-	\]
-	so $\MSRes$ is an unbiased estimator of the error variance. This quantity is required for confidence intervals and hypothesis tests for $\beta_0$ and $\beta_1$.
+	The normal equations impose two constraints on the $n$ residuals, $\sum_i\hat\varepsilon_i=0$ and $\sum_i x_i\hat\varepsilon_i=0$, leaving $n-2$ degrees of freedom.
+	\mode<article>{
+		\[
+			\E[\hat\sigma^2] = \frac{\E[\SSRes]}{n-2} = \frac{(n-2) \sigma^2}{n-2} = \sigma^2.
+		\]
+		We use $\MSRes$ to construct confidence intervals and test hypotheses about $\beta_0$ and $\beta_1$.
+	}
 \end{frame}
 
 
@@ -644,51 +641,57 @@ sigma(fit)^2
 
 
 \begin{frame}{Where the Properties Come From}
-	All five properties are consequences of the two first-order conditions that OLS solves. Recall that at the minimizing values $\hat\beta_0, \hat\beta_1$ both partial derivatives of $S(\beta_0, \beta_1)$ are zero:
-	\[
-		\frac{\partial S}{\partial \beta_0}\bigg|_{\hat\beta_0, \hat\beta_1} = -2\sum_{i=1}^n (y_i - \hat\beta_0 - \hat\beta_1 x_i) = 0
-	\]
-	\[
-		\frac{\partial S}{\partial \beta_1}\bigg|_{\hat\beta_0, \hat\beta_1} = -2\sum_{i=1}^n x_i(y_i - \hat\beta_0 - \hat\beta_1 x_i) = 0
-	\]
+	\mode<article>{
+		All five properties are consequences of the two first-order conditions that OLS solves. Recall that at the minimizing values $\hat\beta_0, \hat\beta_1$ both partial derivatives of $S(\beta_0, \beta_1)$ are zero:
+		\[
+			\frac{\partial S}{\partial \beta_0}\bigg|_{\hat\beta_0, \hat\beta_1} = -2\sum_{i=1}^n (y_i - \hat\beta_0 - \hat\beta_1 x_i) = 0
+		\]
+		\[
+			\frac{\partial S}{\partial \beta_1}\bigg|_{\hat\beta_0, \hat\beta_1} = -2\sum_{i=1}^n x_i(y_i - \hat\beta_0 - \hat\beta_1 x_i) = 0
+		\]
+		In both equations, the expression in parentheses is the residual for observation $i$.
+		\[
+			y_i - \hat\beta_0 - \hat\beta_1 x_i = y_i - \hat y_i = \hat\varepsilon_i
+		\]
+	}
+	\mode<presentation>{
+		At the least-squares estimates, both partial derivatives vanish. Writing $\hat\varepsilon_i=y_i-\hat y_i$ gives
+		\begin{align*}
+			\frac{\partial S}{\partial\beta_0}\bigg|_{\hat\beta_0,\hat\beta_1}
+			&=-2\sum_i\hat\varepsilon_i=0 \\
+			\frac{\partial S}{\partial\beta_1}\bigg|_{\hat\beta_0,\hat\beta_1}
+			&=-2\sum_i x_i\hat\varepsilon_i=0.
+		\end{align*}
+	}
 	\pause
-	In both equations, the expression in parentheses is the residual for observation $i$.
+	Divide both equations by $-2$.
 	\[
-		y_i - \hat\beta_0 - \hat\beta_1 x_i = y_i - \hat y_i = \hat\varepsilon_i
+		\text{(I)}\quad\boxed{\sum_i\hat\varepsilon_i=0}
+		\qquad
+		\text{(II)}\quad\boxed{\sum_i x_i\hat\varepsilon_i=0}
 	\]
-\end{frame}
-
-
-\begin{frame}{Where the Properties Come From (cont.)}
-	Replace each difference $y_i-\hat y_i$ by $\hat\varepsilon_i$ and divide both equations by $-2$.
-	\[
-		\text{(I)}\quad \sum_{i=1}^n \hat\varepsilon_i = 0, \qquad\qquad \text{(II)}\quad \sum_{i=1}^n x_i\hat\varepsilon_i = 0
-	\]
-	The first equation comes from estimating the intercept. The second comes from estimating the slope. Each property below follows from one or both of them.
+	All five properties follow from (I) for the intercept and (II) for the slope.
 \end{frame}
 
 
 \begin{frame}{Property 1: The Residuals Sum to Zero}
-	\textbf{Claim:} $\sum_i \hat\varepsilon_i = 0$.
-	\svspace{0.5em}
+	\mode<article>{
+		\textbf{Claim:} $\sum_i \hat\varepsilon_i = 0$.
+		\svspace{0.5em}
 
-	\textbf{Proof:} This is condition (I) itself. Setting $\partial S/\partial\beta_0 = 0$ at $(\hat\beta_0, \hat\beta_1)$ gives
-	\[
-		-2\sum_i (y_i - \hat\beta_0 - \hat\beta_1 x_i) = 0 \;\Longrightarrow\; \sum_i (y_i - \hat y_i) = 0 \;\Longrightarrow\; \sum_i \hat\varepsilon_i = 0
-	\]
-	\pause
-	\svspace{0.5em}
+		\textbf{Proof:} This is condition (I) itself. Setting $\partial S/\partial\beta_0 = 0$ at $(\hat\beta_0, \hat\beta_1)$ gives
+		\[
+			-2\sum_i (y_i - \hat\beta_0 - \hat\beta_1 x_i) = 0 \;\Longrightarrow\; \sum_i (y_i - \hat y_i) = 0 \;\Longrightarrow\; \sum_i \hat\varepsilon_i = 0
+		\]
+		\svspace{0.5em}
 
-	\textbf{Note:} the proof uses the condition $\partial S/\partial\beta_0 = 0$, which exists only because the model has an intercept. Without an intercept we cannot shift the line freely, so the residuals need not sum to zero.
-\end{frame}
+		\textbf{Note:} the proof uses the condition $\partial S/\partial\beta_0 = 0$, which exists only because the model has an intercept. Without an intercept we cannot shift the line freely, so the residuals need not sum to zero.
+	}
 
-
-\begin{frame}{Property 1: The Residuals Sum to Zero (cont.)}
 	Suppose a line gives residuals $2,-1,2$. Their mean is $1$, so the line underestimates $y$ by one unit on average.
 	\pause
-	\svspace{0.5em}
 
-	Raise the line by one unit. Every prediction increases by one, so every residual decreases by one.
+	Raising the line by one unit reduces each residual by one.
 	\[
 		\begin{array}{lcc}
 			& \text{Residuals} & \text{Sum of squares}\\
@@ -697,27 +700,23 @@ sigma(fit)^2
 		\end{array}
 	\]
 	\pause
-	For any line, shifting it by the mean residual reduces the sum of squares whenever that mean is nonzero. The least-squares line therefore has mean residual zero, so $\sum_i\hat\varepsilon_i=0$.
+	Shifting a line by its mean residual reduces the sum of squares whenever that mean is nonzero. With an intercept, OLS can shift the line freely, so $\sum_i\hat\varepsilon_i=0$.
+	\mode<presentation>{Without an intercept, this need not hold.}
 \end{frame}
 
 
 \begin{frame}{Property 2: Observed and Fitted Values Have the Same Sum}
-	\textbf{Claim:} $\sum_i y_i = \sum_i \hat y_i$.
-	\svspace{0.5em}
-
-	\textbf{Proof:} Write the residual sum from Property 1 using the definition $\hat\varepsilon_i = y_i - \hat y_i$, and split the sum:
+	By Property 1 and the definition of a residual,
 	\[
 		0 = \sum_i \hat\varepsilon_i = \sum_i (y_i - \hat y_i) = \sum_i y_i - \sum_i \hat y_i.
 	\]
-	Moving $\sum_i \hat y_i$ to the other side gives
+	\pause
+	Moving $\sum_i\hat y_i$ to the other side gives equal totals. Divide by $n$ to see that the mean prediction equals the mean observed response.
 	\[
-		\boxed{\sum_i y_i = \sum_i \hat y_i}
+		\boxed{\sum_i y_i=\sum_i\hat y_i}
+		\quad\Longrightarrow\quad
+		\boxed{\bar y=\overline{\hat y}}.
 	\]
-\end{frame}
-
-
-\begin{frame}{Property 2: Observed and Fitted Values Have the Same Sum (cont.)}
-	Divide both totals by $n$. The mean prediction equals the mean observed response, $\overline{\hat y}=\bar y$.
 	\svspace{0.5em}
 
 	For the 20 propellant batches, both means are $42{,}627.15/20=2131.3575$ psi. Individual predictions can still be far from the observed strengths.
@@ -737,18 +736,53 @@ sigma(fit)^2
 	\[
 		n\bar y = n\hat\beta_0 + n\hat\beta_1\bar x \quad\Longrightarrow\quad \boxed{\bar y = \hat\beta_0 + \hat\beta_1\bar x}
 	\]
-	\pause
 	We call $(\bar x,\bar y)$ the \textbf{centroid}. For the propellant data, the line predicts a strength of about 2131.36 psi at the mean age of 13.3625 weeks.
 \end{frame}
 
 
+\begin{frame}{Property 4: Residuals Weighted by $x_i$ Sum to Zero}
+	The second normal equation gives $\boxed{\sum_i x_i\hat\varepsilon_i=0}$.
+	\mode<article>{
+		\textbf{Proof:} This is condition (II). Setting $\partial S/\partial\beta_1 = 0$ at $(\hat\beta_0, \hat\beta_1)$ gives
+		\[
+			-2\sum_i x_i(y_i - \hat\beta_0 - \hat\beta_1 x_i) = 0 \;\Longrightarrow\; \sum_i x_i(y_i - \hat y_i) = 0 \;\Longrightarrow\; \sum_i x_i\hat\varepsilon_i = 0
+		\]
+		Take the residuals $1,-2,1$ from the Property 1 example and suppose the corresponding $x$ values are $1,2,3$. Then
+		\[
+			1(1)+2(-2)+3(1)=0.
+		\]
+	}
+	\pause
+
+	Combine this with Property 1. Since the mean residual is zero, the sample covariance between $x$ and the residuals is
+	\[
+		\frac{\sum_i(x_i-\bar x)\hat\varepsilon_i}{n-1} = \frac{\sum_i x_i\hat\varepsilon_i-\bar x\sum_i\hat\varepsilon_i}{n-1} = \frac{0-\bar x(0)}{n-1}=0.
+	\]
+	A straight line fitted to the residuals against $x$ therefore has slope zero.
+\end{frame}
+
+
+\begin{frame}{Property 5: Residuals Weighted by $\hat y_i$ Sum to Zero}
+	\textbf{Claim:} $\sum_i \hat y_i\hat\varepsilon_i = 0$.
+	\svspace{0.5em}
+
+	\textbf{Proof:} Substitute $\hat y_i = \hat\beta_0 + \hat\beta_1 x_i$ and split the sum into two pieces. The coefficients $\hat\beta_0$ and $\hat\beta_1$ do not depend on $i$, so they come out of the sums:
+	\begin{align*}
+		\sum_i \hat y_i\hat\varepsilon_i &= \sum_i (\hat\beta_0 + \hat\beta_1 x_i)\hat\varepsilon_i \\
+		&= \hat\beta_0\underbrace{\sum_i \hat\varepsilon_i}_{=0 \text{ (Property 1)}} + \hat\beta_1\underbrace{\sum_i x_i\hat\varepsilon_i}_{=0 \text{ (Property 4)}} = 0
+	\end{align*}
+
+	\textbf{Interpretation:} in $y_i = \hat y_i + \hat\varepsilon_i$, the fitted values and residuals are uncorrelated. A plot of residuals against fitted values can show no linear trend, but it can still show a curve (see residual analysis).
+\end{frame}
+
+
 \begin{frame}{An Alternative Form of the SLR Model}
-	What if we measure each $x_i$ from the mean $\bar x$? We call this \textbf{centring} the predictor.
+	Recall from \textbf{Property 3} that $\bar y=\hat\beta_0+\hat\beta_1\bar x$. We can write the model using $x_i-\bar x$ in place of $x_i$. We call this \textbf{centring} the predictor.
 	\[
 		Y_i = \underbrace{(\beta_0+\beta_1\bar x)}_{\beta_0^*}
 		      + \beta_1(x_i-\bar x) + \varepsilon_i
 	\]
-	The new intercept $\beta_0^*$ is the mean response at $x=\bar x$. By the centroid property, its estimate is $\hat\beta_0^*=\hat\beta_0+\hat\beta_1\bar x=\bar y$.
+	The new intercept $\beta_0^*$ is the mean response at $x=\bar x$. Its estimate is $\hat\beta_0^*=\bar y$.
 	\[
 		\boxed{\hat y_i=\bar y+\hat\beta_1(x_i-\bar x)}
 	\]
@@ -783,45 +817,6 @@ sigma(fit)^2
 \mode<article>{
 	A 10-week-old batch is $10-13.3625=-3.3625$ weeks from the mean age. The negative slope means that this younger batch has a higher predicted strength. The difference is about $(-37.15359)(-3.3625)=124.93$ psi above the sample mean. Adding this difference to 2131.36 psi gives the same prediction as using the original equation.
 }
-
-
-\begin{frame}{Property 4: Residuals Weighted by $x_i$ Sum to Zero}
-	\textbf{Claim:} $\sum_i x_i\hat\varepsilon_i = 0$.
-	\svspace{0.5em}
-
-	\textbf{Proof:} This is condition (II). Setting $\partial S/\partial\beta_1 = 0$ at $(\hat\beta_0, \hat\beta_1)$ gives
-	\[
-		-2\sum_i x_i(y_i - \hat\beta_0 - \hat\beta_1 x_i) = 0 \;\Longrightarrow\; \sum_i x_i(y_i - \hat y_i) = 0 \;\Longrightarrow\; \sum_i x_i\hat\varepsilon_i = 0
-	\]
-	\pause
-	Take the residuals $1,-2,1$ from the Property 1 example and suppose the corresponding $x$ values are $1,2,3$. Then
-	\[
-		1(1)+2(-2)+3(1)=0.
-	\]
-\end{frame}
-
-
-\begin{frame}{Property 4: Residuals Weighted by $x_i$ Sum to Zero (cont.)}
-	\textbf{Interpretation:} combining with Property 1, the sample covariance between the predictor and the residuals is zero:
-	\[
-		\frac{\sum_i(x_i-\bar x)\hat\varepsilon_i}{n-1} = \frac{\sum_i x_i\hat\varepsilon_i-\bar x\sum_i\hat\varepsilon_i}{n-1} = \frac{0-\bar x(0)}{n-1}=0.
-	\]
-	A straight line fitted to the residuals against $x$ therefore has slope zero.
-\end{frame}
-
-
-\begin{frame}{Property 5: Residuals Weighted by $\hat y_i$ Sum to Zero}
-	\textbf{Claim:} $\sum_i \hat y_i\hat\varepsilon_i = 0$.
-	\svspace{0.5em}
-
-	\textbf{Proof:} Substitute $\hat y_i = \hat\beta_0 + \hat\beta_1 x_i$ and split the sum into two pieces. The coefficients $\hat\beta_0$ and $\hat\beta_1$ do not depend on $i$, so they come out of the sums:
-	\begin{align*}
-		\sum_i \hat y_i\hat\varepsilon_i &= \sum_i (\hat\beta_0 + \hat\beta_1 x_i)\hat\varepsilon_i \\
-		&= \hat\beta_0\underbrace{\sum_i \hat\varepsilon_i}_{=0 \text{ (Property 1)}} + \hat\beta_1\underbrace{\sum_i x_i\hat\varepsilon_i}_{=0 \text{ (Property 4)}} = 0
-	\end{align*}
-
-	\textbf{Interpretation:} in $y_i = \hat y_i + \hat\varepsilon_i$, the fitted values and residuals are uncorrelated. A plot of residuals against fitted values can show no linear trend, but it can still show a curve (see residual analysis).
-\end{frame}
 
 
 \begin{frame}{Key Takeaways}
