@@ -3,7 +3,8 @@
 	\begin{itemize}
 		\item write down the simple linear regression model and state its assumptions;
 		\item derive the least-squares estimators $\hat\beta_0$ and $\hat\beta_1$ from the normal equations;
-		\item fit the model by hand and interpret $\hat\beta_0$ and $\hat\beta_1$ in context;
+		\item fit the model by hand and interpret the slope and intercept;
+		\item centre the predictor and interpret the new intercept;
 		\item state the mean and variance of the OLS estimators and interpret $\Var(\hat\beta_1)$;
 		\item estimate the error variance $\sigma^2$ and the standard errors of $\hat\beta_0$ and $\hat\beta_1$;
 		\item state and prove the algebraic properties of the least-squares fit.
@@ -403,19 +404,20 @@
 
 
 \begin{frame}{Computing $S_{xx}$, $S_{xy}$, and the Fitted Line}
+	\mode<presentation>{\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}}
 	From the data: $n = 20$, $\bar x = 13.3625$, $\bar y = 2131.3575$.
 	\pause
 	\[
-		S_{xx} = \sum_i x_i^2 - \frac{\left(\sum_i x_i\right)^2}{n} = 4677.69 - \frac{71{,}422.56}{20} = 1106.56
+		S_{xx} = \sum_i x_i^2 - \frac{\left(\sum_i x_i\right)^2}{n} = 4677.6875 - \frac{267.25^2}{20} \approx 1106.56
 	\]
 	\pause
 	\begin{align*}
 		S_{xy} &= \sum_i x_iy_i - \frac{\left(\sum_i x_i\right)\left(\sum_i y_i\right)}{n} \\
-		&= 528{,}492.64 - \frac{(267.25)(42{,}627.15)}{20} = -41{,}112.65
+		&= 528{,}492.6375 - \frac{(267.25)(42{,}627.15)}{20} \approx -41{,}112.65
 	\end{align*}
 	\pause
 	\begin{align*}
-		\hat\beta_1 &= \frac{S_{xy}}{S_{xx}} = \frac{-41{,}112.65}{1106.56} \approx -37.15359 \\
+		\hat\beta_1 &= \frac{S_{xy}}{S_{xx}} = \frac{-41{,}112.654375}{1106.559375} \approx -37.15359 \\
 		\hat\beta_0 &= \bar y - \hat\beta_1\bar x \approx 2131.3575 - (-37.15359)(13.3625) \approx 2627.82.
 	\end{align*}
 \end{frame}
@@ -474,7 +476,7 @@
 					11 & 2165.20 & 2144.83 & 20.37 \\
 					12 & 2399.55 & 2488.50 & -88.95 \\
 					13 & 1779.80 & 1698.98 & 80.82 \\
-					14 & 2336.75 & 2265.58 & 71.17 \\
+					14 & 2336.75 & 2265.57 & 71.18 \\
 					15 & 1765.30 & 1810.44 & -45.14 \\
 					16 & 2053.50 & 1959.06 & 94.44 \\
 					17 & 2414.40 & 2404.90 & 9.50 \\
@@ -486,10 +488,8 @@
 			\end{column}
 		\end{columns}
 	\end{center}
-	% \pause
-	\svspace{0.5em}
 	\centering
-	Totals over all 20 observations: $\sum_i y_i = \sum_i \hat y_i = 42{,}627.15$, $\ \sum_i \hat\varepsilon_i = 0.00$.
+	Totals before rounding: $\sum_i y_i = \sum_i \hat y_i = 42{,}627.15$, $\ \sum_i \hat\varepsilon_i = 0$.
 \end{frame}
 
 
@@ -742,6 +742,7 @@ sigma(fit)^2
 \end{frame}
 
 
+\begin{frame}{An Alternative Form of the SLR Model}
 	What if we measure each $x_i$ from the mean $\bar x$? We call this \textbf{centring} the predictor.
 	\[
 		Y_i = \underbrace{(\beta_0+\beta_1\bar x)}_{\beta_0^*}
@@ -827,10 +828,11 @@ sigma(fit)^2
 	\begin{itemize}
 		\item The SLR model is $Y_i = \beta_0 + \beta_1 x_i + \varepsilon_i$. OLS chooses the line minimizing $\sum_i (y_i - \hat y_i)^2$.
 		\item $\hat\beta_1 = S_{xy}/S_{xx}$ and $\hat\beta_0 = \bar y - \hat\beta_1 \bar x$.
-		\item $\hat\beta_1$ estimates the change in mean response per unit increase in $x$. Interpreting $\hat\beta_0$ as a mean response requires the model to hold at $x=0$.
-		\item Both estimators are unbiased, with $\Var(\hat\beta_1) = \sigma^2/S_{xx}$, and by Gauss--Markov they are BLUE.
+		\item The slope estimates the change in mean response per unit of $x$. The intercept estimates the mean at $x=0$ if the model holds there.
+		\item Under the Gauss--Markov assumptions, both estimators are BLUE and $\Var(\hat\beta_1) = \sigma^2/S_{xx}$.
 		\item $\hat\sigma^2 = \MSRes = \SSRes/(n-2)$ is an unbiased estimator of $\sigma^2$.
-		\item The residuals sum to zero and are uncorrelated with $x$ and $\hat y$; the line passes through $(\bar x, \bar y)$.
+		\item The residuals sum to zero and are orthogonal to $x$ and $\hat y$.
+		\item Centring gives $\hat y_i=\bar y+\hat\beta_1(x_i-\bar x)$. The new intercept $\bar y$ estimates the mean response at $x=\bar x$. The slope stays the same.
 	\end{itemize}
 \end{frame}
 
@@ -975,6 +977,9 @@ sigma(fit)^2
 		\item \textbf{2.7(a):} Oxygen purity against percentage of hydrocarbons (data in the problem).
 		\item \textbf{2.10(a):} Systolic blood pressure against weight (data in the problem).
 	\end{itemize}
+	\svspace{0.5em}
+
+	\textbf{Centring practice.} In 2.10(a), subtract the sample mean weight from each weight. Rewrite your fitted equation, interpret the new intercept and check that the predicted blood pressure for the first patient stays the same.
 \end{frame}
 
 
@@ -994,9 +999,9 @@ sigma(fit)^2
 \begin{frame}{Exercises: Theory (MPV Chapter 2)}
 	\small
 	\begin{itemize}
-		\item \textbf{2.25:} Show that $\Cov(\hat\beta_0, \hat\beta_1) = -\bar x\sigma^2/S_{xx}$ and that $\Cov(\bar y, \hat\beta_1) = 0$. (The second result appears in the appendix derivation of $\Var(\hat\beta_0)$.)
+		\item \textbf{2.25:} Show that $\Cov(\hat\beta_0, \hat\beta_1) = -\bar x\sigma^2/S_{xx}$ and that $\Cov(\bar Y, \hat\beta_1) = 0$. See \emph{The Centred Intercept and the Slope} in the appendix for the second result.
 		\item \textbf{2.26(b):} Show that $\E[\MSRes] = \sigma^2$ (compare with the derivation in the appendix).
-		\item \textbf{2.27:} We fit $\hat y = \hat\beta_0 + \hat\beta_1 x_1$, but the true mean is $\E[y] = \beta_0 + \beta_1 x_1 + \beta_2 x_2$. Is $\hat\beta_1$ unbiased? Find its bias.
+		\item \textbf{2.27:} We fit $\hat y = \hat\beta_0 + \hat\beta_1 x_1$, but the true mean is $\E[Y] = \beta_0 + \beta_1 x_1 + \beta_2 x_2$. Is $\hat\beta_1$ unbiased? Find its bias.
 	\end{itemize}
 \end{frame}
 
@@ -1006,7 +1011,7 @@ sigma(fit)^2
 	\begin{itemize}
 		\item \textbf{2.29:} To make the standard error of the slope as small as possible with region of interest $-1 \le x \le 1$, where should $x_1, \dots, x_n$ be taken? Discuss the practical aspects of this plan.
 		\item \textbf{2.32(a, b):} If the intercept $\beta_0$ is known, find the least-squares estimator of $\beta_1$ and its variance. Does the answer seem reasonable?
-		\item \textbf{2.23(a, b):} Simulate 500 samples from $y = 50 + 10x + \varepsilon$, $\varepsilon \sim N(0, 16)$, with one observation at each $x = 1, 1.5, \dots, 10$. Plot histograms of $\hat\beta_0$, $\hat\beta_1$ and the estimate of $\E[y \mid x = 5]$. Where are they centred, and why?
+		\item \textbf{2.23(a, b):} Simulate 500 samples from $Y = 50 + 10x + \varepsilon$, $\varepsilon \sim N(0, 16)$, with one observation at each $x = 1, 1.5, \dots, 10$. Plot histograms of $\hat\beta_0$, $\hat\beta_1$ and the estimate of $\E[Y \mid X = 5]$. Where are they centred, and why?
 	\end{itemize}
 \end{frame}
 
@@ -1202,7 +1207,7 @@ sigma(fit)^2
 
 
 \begin{frame}{The Final Result}
-	Combining with the previous page:
+	Substitute the expectations of $S_{yy}$ and $\hat\beta_1 S_{xy}$ into the residual sum of squares.
 	\[
 		\E[\SSRes] = \E[S_{yy}] - \E[\hat\beta_1 S_{xy}] = \big[\beta_1^2 S_{xx} + (n-1)\sigma^2\big] - \big[\sigma^2 + \beta_1^2 S_{xx}\big]
 	\]
