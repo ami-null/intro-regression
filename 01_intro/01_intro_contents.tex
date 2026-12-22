@@ -14,21 +14,48 @@
 \section{Introduction to Regression}
 
 \begin{frame}{What Is Regression?}
-	Regression is a statistical technique for modeling the relationship between a \textbf{response} (dependent) variable and one or more \textbf{predictor} (independent) variables.
-	\svspace{0.5em}
-
-	For example, how do average sales differ between months with low advertising spending and months with high advertising spending?
-	\svspace{0.5em}
-
+	Can a company use its monthly advertising budget to predict sales?
 	\begin{itemize}
-		\item Response variable: what we want to explain or predict (denoted $y$)
-		\item Predictor variable(s): what we use to explain it (denoted $x$)
-		\item The regression equation summarizes the average relationship between them
+		\item Monthly sales are what we want to predict. We call this variable the \textbf{response} ($Y$).
+		\item We use the monthly advertising budget to predict sales. We call this variable the \textbf{predictor} ($X$).
 	\end{itemize}
+
+	\textbf{Regression} models how the average response varies with one or more predictors.
+	\svspace{0.5em}
+
+	\textbf{Building a regression model}
+	\begin{enumerate}
+		\item Collect and plot monthly advertising budgets and sales.
+		\item Fit a line, check how well it describes the data and revise if needed.
+		\item Interpret the relationship or predict sales for a given budget.
+	\end{enumerate}
+	\mode<article>{
+		Each point on the scatterplot represents one month. If the points follow a roughly straight path, we might fit a line. To check it, compare each month's sales with the fitted value. If the line consistently overpredicts sales at low and high budgets and underpredicts them in the middle, a curve may describe the relationship better.
+	}
 \end{frame}
 
 
 \begin{frame}{Why Regression?}
+	We can use regression to predict sales. Can we also conclude that spending more on advertising \emph{causes} sales to rise?
+	\svspace{0.5em}
+
+	\begin{itemize}
+		\item \textbf{Retrospective study:} Use past records of spending and sales.
+		\item \textbf{Observational study:} Track spending and sales as managers choose their own budgets.
+		\item \textbf{Designed experiment:} Randomly assign different advertising budgets to stores and compare sales.
+	\end{itemize}
+	\svspace{0.5em}
+
+	Holiday demand could raise both spending and sales. An association alone does not establish causation.
+\end{frame}
+
+\mode<article>{
+	\textbf{How data collection affects interpretation.}
+	A retrospective study can also be observational. The first term describes the use of existing records. The second tells us that the researchers did not assign the budgets. In either case, managers may spend more when they expect strong demand. A positive slope could then reflect seasonal demand even if advertising had no effect.
+
+	In the experiment, stores run their campaigns over the same period. Random assignment balances other influences on sales across budget groups on average. If each store follows its assigned budget and its advertising does not affect other stores' sales, comparing the groups can help estimate the causal effect of a larger budget.
+
+	\textbf{Other applications of regression}
 	\begin{itemize}
 		\item \textbf{Business:} How do average sales vary with advertising spending?
 		\item \textbf{Medicine:} How does the average drop in blood pressure vary with drug dose?
@@ -36,7 +63,7 @@
 		\item \textbf{Economics:} How does income relate to household spending?
 		\item \textbf{Environment:} How does fertilizer amount relate to crop yield?
 	\end{itemize}
-\end{frame}
+}
 
 
 \section{Simple Linear Regression (SLR)}
