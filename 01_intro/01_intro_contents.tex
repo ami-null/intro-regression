@@ -991,22 +991,22 @@ sigma(fit)^2
 \end{frame}
 
 
-\begin{frame}{Exercises: Theory (MPV Chapter 2)}
+\begin{frame}{Exercises: Theory and Simulation (MPV Chapter 2)}
 	\small
 	\begin{itemize}
+		\item \textbf{2.23(a, b):} Simulate 500 samples from $Y = 50 + 10x + \varepsilon$, $\varepsilon \sim N(0, 16)$, with one observation at each $x = 1, 1.5, \dots, 10$. Plot histograms of $\hat\beta_0$, $\hat\beta_1$ and the estimate of $\E[Y \mid X = 5]$. Where are they centred, and why?
 		\item \textbf{2.25:} Show that $\Cov(\hat\beta_0, \hat\beta_1) = -\bar x\sigma^2/S_{xx}$ and that $\Cov(\bar Y, \hat\beta_1) = 0$. See \emph{The Centred Intercept and the Slope} in the appendix for the second result.
 		\item \textbf{2.26(b):} Show that $\E[\MSRes] = \sigma^2$ (compare with the derivation in the appendix).
-		\item \textbf{2.27:} We fit $\hat y = \hat\beta_0 + \hat\beta_1 x_1$, but the true mean is $\E[Y] = \beta_0 + \beta_1 x_1 + \beta_2 x_2$. Is $\hat\beta_1$ unbiased? Find its bias.
 	\end{itemize}
 \end{frame}
 
 
-\begin{frame}{Exercises: Theory and Simulation (cont.)}
+\begin{frame}{Exercises: Theory (cont.)}
 	\small
 	\begin{itemize}
+		\item \textbf{2.27:} We fit $\hat y = \hat\beta_0 + \hat\beta_1 x_1$, but the true mean is $\E[Y] = \beta_0 + \beta_1 x_1 + \beta_2 x_2$. Is $\hat\beta_1$ unbiased? Find its bias.
 		\item \textbf{2.29:} To make the standard error of the slope as small as possible with region of interest $-1 \le x \le 1$, where should $x_1, \dots, x_n$ be taken? Discuss the practical aspects of this plan.
 		\item \textbf{2.32(a, b):} If the intercept $\beta_0$ is known, find the least-squares estimator of $\beta_1$ and its variance. Does the answer seem reasonable?
-		\item \textbf{2.23(a, b):} Simulate 500 samples from $Y = 50 + 10x + \varepsilon$, $\varepsilon \sim N(0, 16)$, with one observation at each $x = 1, 1.5, \dots, 10$. Plot histograms of $\hat\beta_0$, $\hat\beta_1$ and the estimate of $\E[Y \mid X = 5]$. Where are they centred, and why?
 	\end{itemize}
 \end{frame}
 
