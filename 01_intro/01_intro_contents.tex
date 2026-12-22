@@ -43,10 +43,11 @@
 
 
 \begin{frame}{The SLR Model Equation}
-	For an outcome variable \(Y\) and a single predictor variable \(X\), the model is given as
+	The simple linear regression model describes how the mean response varies with $x$.
 	\[
-		Y = \beta_0 + \beta_1 X + \varepsilon, \qquad \E[\varepsilon] = 0, \quad \Var(\varepsilon) = \sigma^2
+		\E[Y\mid X=x]=\beta_0+\beta_1x
 	\]
+	An individual response is $Y=\beta_0+\beta_1X+\varepsilon$, where $\E[\varepsilon\mid X=x]=0$.
 
 	\begin{itemize}
 		\item $\beta_0$: the intercept --- expected or average value of \(Y\) when the value of \(X\) is zero
@@ -57,26 +58,16 @@
 \end{frame}
 
 
-\begin{frame}{The SLR Model in Terms of Observed Values}
-	For a single predictor $X$ (advertising spend) and response $Y$ (sales), and observed data points \((x_i, y_i)\), \(i = 1, 2,...,n\), the SLR model is
+\begin{frame}{Random Responses and Observed Values}
+	For month $i$, treat advertising spend $x_i$ as fixed. Before we observe sales, the response $Y_i$ is a random variable.
 	\[
-	y_i = \beta_0 + \beta_1 x_i + \varepsilon_i, \qquad \E[\varepsilon_i] = 0, \quad \Var(\varepsilon_i) = \sigma^2, \qquad i = 1, \dots, n.
+		Y_i=\beta_0+\beta_1x_i+\varepsilon_i,\qquad i=1,\dots,n
 	\]
-
-	The fitted line is given by
+	Once we observe sales, we record the value $y_i$. We use the pairs $(x_i,y_i)$ to fit the line and compute the fitted sales for each month.
 	\[
-		\hat{y}_i = \hat{\beta}_0 + \hat{\beta}_1 x_i.
+		\hat y_i=\hat\beta_0+\hat\beta_1x_i
 	\]
-	
-	What are the interpretations of \(\hat{\beta}_0\) and \(\hat{\beta}_1\) in this context?
-
-	% \begin{itemize}
-	% 	\item $\beta_0$: the intercept --- expected sales when advertising spend is zero
-	% 	\item $\beta_1$: the slope --- the expected change in sales for a one-unit increase in advertising spend
-	% 	\item $\varepsilon_i$: random error --- everything affecting sales that $x$ does not capture
-	% 	\item $\beta_0, \beta_1$ are unknown \textbf{population parameters}; we estimate them from data as $\hat\beta_0, \hat\beta_1$
-	% \end{itemize}
-
+	What do $\hat\beta_0$ and $\hat\beta_1$ mean in this example?
 \end{frame}
 
 
@@ -102,7 +93,7 @@
 
 \begin{frame}{Assumptions of the SLR Model}
 	\begin{itemize}
-		\item \textbf{Linearity:} At each $x_i$, the mean response is $\E[y_i]=\beta_0+\beta_1x_i$. Equivalently, $\E[\varepsilon_i]=0$.
+		\item \textbf{Linearity:} At each $x_i$, the mean response is $\E[Y_i]=\beta_0+\beta_1x_i$. Equivalently, $\E[\varepsilon_i]=0$.
 		\item \textbf{Independence:} The errors are independent. This implies $\Cov(\varepsilon_i,\varepsilon_j)=0$ for $i\ne j$.
 		\item \textbf{Constant variance (homoscedasticity):} $\Var(\varepsilon_i) = \sigma^2$ for all $i$
 		\item $x_i$ values are fixed, known constants, measured without error
@@ -199,7 +190,7 @@
 	To minimize $S(\beta_0,\beta_1)$, we take partial derivatives with respect to $\beta_0$ and $\beta_1$, set them equal to zero, and solve.
 	\svspace{0.5em}
 
-	Since $S$ is a convex quadratic function of $(\beta_0, \beta_1)$, this stationary point is the global minimum. It is unique provided $S_{xx} = \sum_i (x_i - \bar x)^2 > 0$, i.e.\ not all $x_i$ are equal; this is why $S_{xx}$ appears in every denominator below.
+	Each squared deviation is convex, so any stationary point minimizes $S$. If $S_{xx}=\sum_i(x_i-\bar x)^2>0$, we have at least two distinct $x_i$ values. Two different lines must then differ in at least one prediction, making $S$ strictly convex and the minimum unique.
 \end{frame}
 
 
@@ -321,7 +312,7 @@
 		\item $n = 20$ observations
 		\item $y_i$: shear strength in pounds per square inch (psi)
 		\item $x_i$: age of propellant batch (weeks)
-		\item Tentative model: $y = \beta_0 + \beta_1 x + \varepsilon$
+		\item Tentative model: $Y_i = \beta_0 + \beta_1 x_i + \varepsilon_i$
 	\end{itemize}
 	\svspace{0.5em}
 	We will fit this model with OLS, and later check the algebraic properties of the least-squares fit against these numbers.
@@ -410,7 +401,7 @@
 	\textbf{Interpretation of $\hat\beta_1 = -37.15$:} each extra week of propellant age is associated with about 37 fewer psi of bond shear strength, on average.
 
 	\svspace{0.5em}
-	\textbf{Interpretation of $\hat\beta_0 = 2627.82$:} a freshly made batch (age $x = 0$ weeks) is estimated to have an average shear strength of about 2628 psi. The youngest batch in the data is 2 weeks old, so $x = 0$ is a slight extrapolation, but close enough to the data for this to be a sensible reading.
+	\textbf{Intercept ($\hat\beta_0 = 2627.82$):} The line predicts a mean strength of about 2628 psi for freshly made propellant. The youngest batch was 2 weeks old. This extrapolation assumes the linear trend continues back to week 0.
 
 	\svspace{0.5em}
 	What is the predicted value of the bond shear strength (\(Y\)) when the age of the propellant is \(10\) weeks?
@@ -509,12 +500,12 @@ sigma(fit)^2
 \section{Properties of the OLS Estimators}
 
 
-\begin{frame}{$\hat\beta_1$ Is a Linear Combination of the $y_i$}
-	Since $\sum_i (x_i - \bar x)\bar y = 0$, we can write
+\begin{frame}{$\hat\beta_1$ Is a Linear Combination of the $Y_i$}
+	Since $\sum_i (x_i - \bar x)\bar Y = 0$, we can write
 	\[
-		\hat\beta_1 = \frac{\sum_i (x_i - \bar x)(y_i - \bar y)}{S_{xx}} = \frac{\sum_i (x_i - \bar x) y_i}{S_{xx}} = \sum_{i=1}^n c_i y_i, \qquad c_i = \frac{x_i - \bar x}{S_{xx}}
+		\hat\beta_1 = \frac{\sum_i (x_i - \bar x)(Y_i - \bar Y)}{S_{xx}} = \frac{\sum_i (x_i - \bar x) Y_i}{S_{xx}} = \sum_{i=1}^n c_i Y_i, \qquad c_i = \frac{x_i - \bar x}{S_{xx}}
 	\]
-	The weights $c_i$ depend only on the $x_i$. When we keep the $x_i$ fixed and collect new responses, the weights stay the same. So $\hat\beta_1$ is a \textbf{linear} estimator, and $\hat\beta_0 = \bar y - \hat\beta_1\bar x$ is linear in the $y_i$ too. This is the starting point for the mean and variance results below (proofs in the appendix).
+	The weights $c_i$ depend only on the $x_i$. When we keep the $x_i$ fixed and collect new responses, the weights stay the same. So $\hat\beta_1$ is a \textbf{linear} estimator, and $\hat\beta_0 = \bar Y - \hat\beta_1\bar x$ is linear in the $Y_i$ too. This is the starting point for the mean and variance results below (proofs in the appendix).
 \end{frame}
 
 
@@ -529,7 +520,7 @@ sigma(fit)^2
 		\boxed{\Var(\hat\beta_1) = \frac{\sigma^2}{S_{xx}}, \qquad \Var(\hat\beta_0) = \sigma^2\left(\frac{1}{n} + \frac{\bar x^2}{S_{xx}}\right)}
 	\]
 	\pause
-	More spread-out $x$ values or more observations (larger $S_{xx}$) give a more precise slope: batches spread over a wide range of ages tell us more about how strength changes with age than batches of similar age. The intercept is less precise when $\bar x$ is far from $0$, because $\hat\beta_0$ is then an extrapolation.
+	For fixed $\sigma^2$, a wider spread of batch ages increases $S_{xx}$ and improves slope precision. Adding a batch helps only if it increases $S_{xx}$. A batch at the current mean age leaves $S_{xx}$ unchanged. For fixed $n$ and $S_{xx}$, intercept precision falls as $\bar x$ moves away from zero.
 \end{frame}
 
 
@@ -539,7 +530,7 @@ sigma(fit)^2
 
 	Consider estimators of the slope that satisfy two conditions.
 	\begin{itemize}
-	\item \textbf{Linear} means we can write the estimate as a weighted sum of the $y_i$, with weights that depend only on the $x_i$.
+	\item \textbf{Linear} means we can write the estimator as a weighted sum of the $Y_i$, with weights that depend only on the $x_i$.
 	\item \textbf{Unbiased} means the estimates average to $\beta_1$ over repeated samples.
 	\end{itemize}
 	\pause
@@ -601,12 +592,11 @@ sigma(fit)^2
 		\se(\hat\beta_1) = \sqrt{\frac{\MSRes}{S_{xx}}}, \qquad \se(\hat\beta_0) = \sqrt{\MSRes\left(\frac{1}{n} + \frac{\bar x^2}{S_{xx}}\right)}
 	\]
 	\pause
-	For the rocket propellant data:
-	\begin{align*}
-		\se(\hat\beta_1) &= \sqrt{\frac{9236.38}{1106.56}} \approx 2.89 \\
-		\se(\hat\beta_0) &= \sqrt{9236.38\left(\frac{1}{20} + \frac{13.3625^2}{1106.56}\right)} \approx 44.18
-	\end{align*}
-	These match \texttt{summary(fit)} in R. The next lecture uses them for confidence intervals and tests.
+	For the propellant data, imagine repeatedly sampling 20 batches at the same ages.
+	\begin{itemize}
+		\item \textbf{Slope:} $\se(\hat\beta_1)=\sqrt{9236.38/1106.56}\approx 2.89$ psi/week, the estimated standard deviation of the fitted weekly change in strength.
+		\item \textbf{Intercept:} $\se(\hat\beta_0)=\sqrt{9236.38(1/20+13.3625^2/1106.56)}\approx 44.18$ psi, the estimated standard deviation of the fitted mean strength at week 0.
+	\end{itemize}
 \end{frame}
 
 
@@ -766,9 +756,9 @@ sigma(fit)^2
 
 \begin{frame}{Key Takeaways}
 	\begin{itemize}
-		\item The SLR model is $y = \beta_0 + \beta_1 x + \varepsilon$; OLS chooses the line minimizing $\sum_i (y_i - \hat y_i)^2$.
+		\item The SLR model is $Y_i = \beta_0 + \beta_1 x_i + \varepsilon_i$. OLS chooses the line minimizing $\sum_i (y_i - \hat y_i)^2$.
 		\item $\hat\beta_1 = S_{xy}/S_{xx}$ and $\hat\beta_0 = \bar y - \hat\beta_1 \bar x$.
-		\item $\hat\beta_1$ is the estimated change in mean response per unit increase in $x$; $\hat\beta_0$ is the estimated mean response at $x = 0$, meaningful only if $x = 0$ is near the data.
+		\item $\hat\beta_1$ estimates the change in mean response per unit increase in $x$. Interpreting $\hat\beta_0$ as a mean response requires the model to hold at $x=0$.
 		\item Both estimators are unbiased, with $\Var(\hat\beta_1) = \sigma^2/S_{xx}$, and by Gauss--Markov they are BLUE.
 		\item $\hat\sigma^2 = \MSRes = \SSRes/(n-2)$ is an unbiased estimator of $\sigma^2$.
 		\item The residuals sum to zero and are uncorrelated with $x$ and $\hat y$; the line passes through $(\bar x, \bar y)$.
@@ -961,7 +951,7 @@ sigma(fit)^2
 
 
 \begin{frame}{Properties of the Weights $c_i$}
-	Recall $\hat\beta_1 = \sum_i c_i y_i$ with $c_i = \dfrac{x_i - \bar x}{S_{xx}}$. We use $\sum_i(x_i-\bar x)=0$ below.
+	Recall $\hat\beta_1 = \sum_i c_i Y_i$ with $c_i = \dfrac{x_i - \bar x}{S_{xx}}$. We use $\sum_i(x_i-\bar x)=0$ below.
 	\[
 		\sum_i c_i = \frac{1}{S_{xx}}\sum_i(x_i - \bar x) = \frac{1}{S_{xx}}\left(\sum_i x_i - n\bar x\right) = 0
 	\]
@@ -976,9 +966,9 @@ sigma(fit)^2
 
 
 \begin{frame}{Unbiasedness of $\hat\beta_1$}
-	Treating the $x_i$ as fixed and using $y_i = \beta_0 + \beta_1 x_i + \varepsilon_i$:
+	Treating the $x_i$ as fixed and using $Y_i = \beta_0 + \beta_1 x_i + \varepsilon_i$:
 	\[
-		\E[\hat\beta_1] = \E\left[\sum_i c_i y_i\right] = \sum_i c_i \E[y_i] = \sum_i c_i(\beta_0 + \beta_1 x_i)
+		\E[\hat\beta_1] = \E\left[\sum_i c_i Y_i\right] = \sum_i c_i \E[Y_i] = \sum_i c_i(\beta_0 + \beta_1 x_i)
 	\]
 	\[
 		= \beta_0 \underbrace{\sum_i c_i}_{=0} + \beta_1 \underbrace{\sum_i c_i x_i}_{=1} = \beta_1
@@ -990,22 +980,22 @@ sigma(fit)^2
 \end{frame}
 
 
-\begin{frame}{A Preliminary Result: $\E[\bar y]$}
-	Since $y_i = \beta_0 + \beta_1 x_i + \varepsilon_i$ with $\E[\varepsilon_i] = 0$:
+\begin{frame}{A Preliminary Result: $\E[\bar Y]$}
+	Since $Y_i = \beta_0 + \beta_1 x_i + \varepsilon_i$ with $\E[\varepsilon_i] = 0$:
 	\[
-		\E[y_i] = \beta_0 + \beta_1 x_i
+		\E[Y_i] = \beta_0 + \beta_1 x_i
 	\]
 	Averaging over $i = 1, \dots, n$:
 	\[
-		\E[\bar y] = \frac{1}{n}\sum_i \E[y_i] = \frac{1}{n}\left(n\beta_0 + \beta_1\sum_i x_i\right) = \beta_0 + \beta_1\bar x
+		\E[\bar Y] = \frac{1}{n}\sum_i \E[Y_i] = \frac{1}{n}\left(n\beta_0 + \beta_1\sum_i x_i\right) = \beta_0 + \beta_1\bar x
 	\]
 \end{frame}
 
 
 \begin{frame}{Unbiasedness of $\hat\beta_0$}
-	Using $\hat\beta_0 = \bar y - \hat\beta_1 \bar x$ and $\E[\bar y] = \beta_0 + \beta_1 \bar x$:
+	Using $\hat\beta_0 = \bar Y - \hat\beta_1 \bar x$ and $\E[\bar Y] = \beta_0 + \beta_1 \bar x$:
 	\[
-		\E[\hat\beta_0] = \E[\bar y] - \bar x\, \E[\hat\beta_1] = (\beta_0 + \beta_1 \bar x) - \bar x \beta_1
+		\E[\hat\beta_0] = \E[\bar Y] - \bar x\, \E[\hat\beta_1] = (\beta_0 + \beta_1 \bar x) - \bar x \beta_1
 	\]
 	\[
 		\boxed{\E[\hat\beta_0] = \beta_0}
@@ -1015,26 +1005,26 @@ sigma(fit)^2
 
 
 \begin{frame}{Variance of $\hat\beta_1$}
-	Because the $\varepsilon_i$ are independent with common variance $\sigma^2$, and $\hat\beta_1 = \sum_i c_i y_i$ with $\Var(y_i) = \sigma^2$:
+	Because the $\varepsilon_i$ are independent with common variance $\sigma^2$, and $\hat\beta_1 = \sum_i c_i Y_i$ with $\Var(Y_i) = \sigma^2$:
 	\[
-		\Var(\hat\beta_1) = \sum_i c_i^2 \Var(y_i) = \sigma^2 \sum_i c_i^2 = \frac{\sigma^2}{S_{xx}}
+		\Var(\hat\beta_1) = \sum_i c_i^2 \Var(Y_i) = \sigma^2 \sum_i c_i^2 = \frac{\sigma^2}{S_{xx}}
 	\]
 \end{frame}
 
 
 \begin{frame}{Variance of $\hat\beta_0$}
-	Using $\hat\beta_0 = \bar y - \hat\beta_1\bar x$:
+	Using $\hat\beta_0 = \bar Y - \hat\beta_1\bar x$:
 	\begin{align*}
-		\Var(\hat\beta_0) &= \Var(\bar y) + \bar x^2\Var(\hat\beta_1) - 2\Cov(\bar y, \hat\beta_1 \bar x) \\
-		&= \frac{\sigma^2}{n} + \bar x^2\cdot\frac{\sigma^2}{S_{xx}} - 2\bar x\Cov\left(\bar y, \sum_{i=1}^n c_i y_i\right) \\
-		&= \sigma^2\left(\frac{1}{n} + \frac{\bar x^2}{S_{xx}}\right) - 2\bar x\sum_{i=1}^n c_i\Cov(\bar y, y_i)
+		\Var(\hat\beta_0) &= \Var(\bar Y) + \bar x^2\Var(\hat\beta_1) - 2\Cov(\bar Y, \hat\beta_1 \bar x) \\
+		&= \frac{\sigma^2}{n} + \bar x^2\cdot\frac{\sigma^2}{S_{xx}} - 2\bar x\Cov\left(\bar Y, \sum_{i=1}^n c_i Y_i\right) \\
+		&= \sigma^2\left(\frac{1}{n} + \frac{\bar x^2}{S_{xx}}\right) - 2\bar x\sum_{i=1}^n c_i\Cov(\bar Y, Y_i)
 	\end{align*}
 \end{frame}
 
 
 \begin{frame}{Variance of $\hat\beta_0$ (cont.)}
 	\begin{align*}
-		&= \sigma^2\left(\frac{1}{n} + \frac{\bar x^2}{S_{xx}}\right) - 2\bar x\sum_{i=1}^n c_i\Cov\left(\frac{1}{n}\sum_{j=1}^n y_j,\ y_i\right) \\
+		&= \sigma^2\left(\frac{1}{n} + \frac{\bar x^2}{S_{xx}}\right) - 2\bar x\sum_{i=1}^n c_i\Cov\left(\frac{1}{n}\sum_{j=1}^n Y_j,\ Y_i\right) \\
 		&= \sigma^2\left(\frac{1}{n} + \frac{\bar x^2}{S_{xx}}\right) - 2\bar x\sum_{i=1}^n c_i\cdot\frac{\sigma^2}{n} \\
 		&= \sigma^2\left(\frac{1}{n} + \frac{\bar x^2}{S_{xx}}\right) - 2\bar x\cdot 0\cdot\sigma^2
 	\end{align*}
@@ -1049,13 +1039,13 @@ sigma(fit)^2
 
 
 \begin{frame}{Why $\E[\SSRes] = (n-2)\sigma^2$: Rewriting the Residual}
-	Recall $\hat\beta_0 = \bar y - \hat\beta_1 \bar x$. Substituting into $\hat y_i = \hat\beta_0 + \hat\beta_1 x_i$:
+	Recall $\hat\beta_0 = \bar Y - \hat\beta_1 \bar x$. Substituting into $\hat Y_i = \hat\beta_0 + \hat\beta_1 x_i$:
 	\[
-		\hat y_i = (\bar y - \hat\beta_1\bar x) + \hat\beta_1 x_i = \bar y + \hat\beta_1(x_i - \bar x)
+		\hat Y_i = (\bar Y - \hat\beta_1\bar x) + \hat\beta_1 x_i = \bar Y + \hat\beta_1(x_i - \bar x)
 	\]
-	Subtract the fitted value from $y_i$. The residual is the observed departure from $\bar y$ minus the departure predicted by the line.
+	Subtract the fitted value from $Y_i$. The residual is the observed departure from $\bar Y$ minus the departure predicted by the line.
 	\[
-		y_i - \hat y_i = (y_i - \bar y) - \hat\beta_1(x_i - \bar x)
+		Y_i - \hat Y_i = (Y_i - \bar Y) - \hat\beta_1(x_i - \bar x)
 	\]
 \end{frame}
  
@@ -1063,8 +1053,8 @@ sigma(fit)^2
 \begin{frame}{Why $\E[\SSRes] = (n-2)\sigma^2$ (cont.)}
 	Squaring and summing over $i$:
 	\begin{align*}
-		\SSRes &= \sum_i\big[(y_i-\bar y) - \hat\beta_1(x_i-\bar x)\big]^2 \\
-		 &= \underbrace{\sum_i(y_i-\bar y)^2}_{S_{yy}} - 2\hat\beta_1\underbrace{\sum_i(x_i-\bar x)(y_i-\bar y)}_{S_{xy}} + \hat\beta_1^2\underbrace{\sum_i(x_i-\bar x)^2}_{S_{xx}} \\
+		\SSRes &= \sum_i\big[(Y_i-\bar Y) - \hat\beta_1(x_i-\bar x)\big]^2 \\
+		 &= \underbrace{\sum_i(Y_i-\bar Y)^2}_{S_{yy}} - 2\hat\beta_1\underbrace{\sum_i(x_i-\bar x)(Y_i-\bar Y)}_{S_{xy}} + \hat\beta_1^2\underbrace{\sum_i(x_i-\bar x)^2}_{S_{xx}} \\
 		 &= S_{yy} - 2\hat\beta_1 S_{xy} + \hat\beta_1^2 S_{xx}
 	\end{align*}
 \end{frame}
@@ -1090,9 +1080,9 @@ sigma(fit)^2
  
 
 \begin{frame}{Expectation of $S_{yy}$}
-	Subtracting $\bar y = \beta_0 + \beta_1\bar x + \bar\varepsilon$ from $y_i = \beta_0+\beta_1 x_i+\varepsilon_i$:
+	Subtracting $\bar Y = \beta_0 + \beta_1\bar x + \bar\varepsilon$ from $Y_i = \beta_0+\beta_1 x_i+\varepsilon_i$:
 	\[
-		y_i - \bar y = \beta_1(x_i-\bar x) + (\varepsilon_i - \bar\varepsilon)
+		Y_i - \bar Y = \beta_1(x_i-\bar x) + (\varepsilon_i - \bar\varepsilon)
 	\]
 	Squaring and summing:
 	\[
