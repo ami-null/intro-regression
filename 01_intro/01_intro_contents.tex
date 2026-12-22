@@ -742,6 +742,48 @@ sigma(fit)^2
 \end{frame}
 
 
+	What if we measure each $x_i$ from the mean $\bar x$? We call this \textbf{centring} the predictor.
+	\[
+		Y_i = \underbrace{(\beta_0+\beta_1\bar x)}_{\beta_0^*}
+		      + \beta_1(x_i-\bar x) + \varepsilon_i
+	\]
+	The new intercept $\beta_0^*$ is the mean response at $x=\bar x$. By the centroid property, its estimate is $\hat\beta_0^*=\hat\beta_0+\hat\beta_1\bar x=\bar y$.
+	\[
+		\boxed{\hat y_i=\bar y+\hat\beta_1(x_i-\bar x)}
+	\]
+	Centring leaves the slope and all fitted values unchanged, so the residuals and $\SSRes$ stay the same.
+\end{frame}
+
+\mode<article>{
+	To see why the slope stays the same, let $z_i=x_i-\bar x$. Since $\bar z=0$, the deviations $z_i-\bar z$ equal $x_i-\bar x$. Both sums in the slope formula are therefore unchanged, so $S_{zy}/S_{zz}=S_{xy}/S_{xx}$.
+	Expanding the centred equation gives
+	\[
+		\bar y+\hat\beta_1(x_i-\bar x)
+		=(\bar y-\hat\beta_1\bar x)+\hat\beta_1x_i
+		=\hat\beta_0+\hat\beta_1x_i.
+	\]
+	This identity holds for any predictor value. To make a prediction for a new observation, subtract the mean of the original sample from its predictor value.
+}
+
+
+\begin{frame}{Centring Batch Age: Rocket Propellant Revisited}
+	For the 20 batches, $\bar x=13.3625$ weeks. Compare the two ways of writing the fitted line.
+	\begin{align*}
+		\text{Age in weeks:}\qquad \hat y &\approx 2627.82236-37.15359x \\
+		\text{Centred age:}\qquad \hat y &\approx 2131.35750-37.15359(x-13.3625)
+	\end{align*}
+	\begin{itemize}
+		\item The original intercept estimates mean strength at \textbf{week 0}, outside the observed range of 2 to 25 weeks.
+		\item The centred intercept estimates mean strength at the \textbf{average age} of 13.3625 weeks, about 2131.36 psi.
+	\end{itemize}
+	At 10 weeks, both equations predict 2256.29 psi.
+\end{frame}
+
+\mode<article>{
+	A 10-week-old batch is $10-13.3625=-3.3625$ weeks from the mean age. The negative slope means that this younger batch has a higher predicted strength. The difference is about $(-37.15359)(-3.3625)=124.93$ psi above the sample mean. Adding this difference to 2131.36 psi gives the same prediction as using the original equation.
+}
+
+
 \begin{frame}{Property 4: Residuals Weighted by $x_i$ Sum to Zero}
 	\textbf{Claim:} $\sum_i x_i\hat\varepsilon_i = 0$.
 	\svspace{0.5em}
@@ -1059,6 +1101,23 @@ sigma(fit)^2
 	\[
 		\boxed{\Var(\hat\beta_0) = \sigma^2\left(\frac{1}{n} + \frac{\bar x^2}{S_{xx}}\right)}
 	\]
+\end{frame}
+
+
+\begin{frame}{The Centred Intercept and the Slope}
+	For fixed $x_i$, the centred intercept estimator is $\hat\beta_0^*=\bar Y$. The errors are uncorrelated with common variance $\sigma^2$, so
+	\[
+		\Var(\hat\beta_0^*)=\Var(\bar Y)
+		=\frac{1}{n^2}\sum_{i=1}^n\Var(Y_i)
+		=\boxed{\frac{\sigma^2}{n}}.
+	\]
+	Using $\hat\beta_1=\sum_i c_iY_i$, $\Cov(\bar Y,Y_i)=\sigma^2/n$ and $\sum_i c_i=0$ gives
+	\[
+		\Cov(\hat\beta_0^*,\hat\beta_1)
+		=\sum_i c_i\Cov(\bar Y,Y_i)
+		=\frac{\sigma^2}{n}\sum_i c_i=\boxed{0}.
+	\]
+	The centred intercept and slope estimators are uncorrelated.
 \end{frame}
 
 
