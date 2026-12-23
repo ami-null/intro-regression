@@ -64,6 +64,12 @@ stopifnot(isTRUE(all.equal(unname(fitted(fit)), unname(fitted(centred)))),
           abs(ten$mean_hi - ten$estimate -
                 qt(.975,df)*s*sqrt(1/n+(10-xb)^2/sxx)) < 1e-9)
 
+# Fitted line from Lecture 1, redrawn on a canvas close to its size on the slide
+fitted_line <- ggplot(rocket, aes(age, strength)) +
+  geom_point(colour = teal, size = 1.5) +
+  geom_line(aes(y = fitted(fit)), colour = orange, linewidth = .8) +
+  axes + theme_lecture()
+
 # Comparing nested models on identical scales
 models <- rbind(transform(rocket, model = "Mean only", estimate = yb),
                 transform(rocket, model = "With age", estimate = fitted(fit)))
@@ -110,7 +116,7 @@ bands_plot <- ggplot(bands, aes(age, estimate)) +
                 colour = orange, linewidth = 1.1) +
   scale_fill_manual("95% intervals", values = c("One new batch" = purple,
                                                 "Mean strength" = orange)) +
-  axes + theme_lecture() + theme(legend.position = "bottom")
+  axes + theme_lecture() + theme(legend.position = "right")
 
 # Same fitted line and physical range, with different choices of origin
 origin <- data.frame(label = c("Age", "Age minus mean age"), offset = c(0, xb),
@@ -175,13 +181,18 @@ significance <- ggplot(sample_data, aes(u, v)) +
   theme_lecture() +
   theme(strip.text = element_text(size = 15, face = "bold", lineheight = 1.05))
 
-plots <- list("fig-model-comparison" = comparison, "fig-decomposition" = decomposition,
+plots <- list("fig-fitted-line" = fitted_line,
+              "fig-model-comparison" = comparison, "fig-decomposition" = decomposition,
               "fig-ci-pi-band" = bands_plot, "fig-centring" = centres,
               "fig-slope-precision" = spread, "fig-significance" = significance)
+# Canvas sizes in inches. A smaller canvas gives larger text on the slide.
+sizes <- list("fig-fitted-line" = c(5, 2.2), "fig-centring" = c(5.6, 2.4),
+              "fig-ci-pi-band" = c(5.8, 2.5), "fig-model-comparison" = c(4.4, 2.4),
+              "fig-decomposition" = c(5, 3.6))
 for (key in names(plots)) {
-  w <- if(key %in% c("fig-ci-pi-band","fig-decomposition")) 5 else 6.6
+  size <- if(is.null(sizes[[key]])) c(6.6, 3.6) else sizes[[key]]
   ggsave(file.path(out,paste0(key,".pdf")), plots[[key]], device = cairo_pdf,
-         width = w, height = 3.6, bg = "transparent")
+         width = size[1], height = size[2], bg = "transparent")
 }
 
 # Numerical checks and slide-ready source values
