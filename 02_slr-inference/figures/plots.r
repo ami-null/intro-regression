@@ -172,7 +172,8 @@ significance <- ggplot(sample_data, aes(u, v)) +
   geom_line(aes(y = line), colour = orange, linewidth = .95) +
   facet_wrap(~panel) +
   labs(x = "Predictor", y = "Response", caption = "Simulated data") +
-  theme_lecture()
+  theme_lecture() +
+  theme(strip.text = element_text(size = 15, face = "bold", lineheight = 1.05))
 
 plots <- list("fig-model-comparison" = comparison, "fig-decomposition" = decomposition,
               "fig-ci-pi-band" = bands_plot, "fig-centring" = centres,
