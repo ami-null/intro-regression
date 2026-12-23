@@ -1,523 +1,167 @@
+\newcommand{\slrplot}[2][0.64]{%
+	\begin{center}
+		\mode<presentation>{\includegraphics[height=#1\textheight,width=\linewidth,keepaspectratio]{#2}}
+		\mode<article>{\includegraphics[width=.78\linewidth]{#2}}
+	\end{center}}
+
 \section{From Estimation to Inference}
 
-\begin{frame}{Where We Left Off}
-	\begin{itemize}
-		\item Fitted the simple linear regression model $\hat y = \hat\beta_0+\hat\beta_1 x$ by least squares
-		\item Estimated $\hat\beta_1 = S_{xy}/S_{xx}$ and $\hat\beta_0 = \bar y-\hat\beta_1\bar x$
-		\item Estimated $\hat\sigma^2 = \MSRes = \frac{\SSRes}{n-2} = \frac{\sum_{i=1}^n \hat\varepsilon_i^2}{n-2} = \frac{\sum_{i=1}^n (y_i - \hat y_i)^2}{n-2}$
-	\end{itemize}
-
-	\svspace{1em}
-
-	If we drew a different sample, would $\hat\beta_1$ come out the same?
-\end{frame}
-
-
-\begin{frame}{Why Do We Need Inference?}
-	Recall the rocket propellant example from the previous lecture.
-	\begin{itemize}
-		\item $\hat\beta_0$ and $\hat\beta_1$ are computed from \emph{one} particular sample of 20 propellant batches
-		\item A different sample of 20 batches would give slightly different numbers --- the estimates are random variables
-		\item Point estimates alone cannot answer questions like:
-		\begin{itemize}
-			\item Is the apparent age effect on shear strength \emph{real}, or could it be sampling noise?
-			\item How precisely do we know $\beta_1$ --- within 1 psi/week, or within 50?
-			\item How much should we trust a prediction made from this line?
-		\end{itemize}
-	\end{itemize}
-	\svspace{0.5em}
-	Inference (hypothesis tests and confidence intervals) turns a single fitted line into statements accompanied with some level of uncertainty.
-\end{frame}
-
-
-\begin{frame}{Rocket Propellant Data: Is the Age Effect Real?}
-	\begin{itemize}
-		\item Last time we fit $\hat\beta_1 = -37.15$ psi/week for the rocket-propellant data
-		\item[] \textbf{Question:} if propellant age (in weeks) truly had \emph{no} effect on shear strength (meaning that $\beta_1=0$), could a sample of 20 batches of propellant still produce a slope this negative just by chance?
-		% Answer: in principle yes -- with only n=20 batches, sampling
-		% variability alone could produce a nonzero hat-beta_1 even if the true
-		% beta_1 is exactly zero. We need a formal way to decide whether -37.15
-		% is "large" relative to that sampling variability -- that is exactly
-		% what a hypothesis test does.
-	\end{itemize}
-	\svspace{1em}
-	\begin{itemize}
-		\item Answering this requires knowing how $\hat\beta_1$ varies from sample to sample, which is called its \textbf{sampling distribution}.
-	\end{itemize}
-\end{frame}
-
-
-\section{Sampling Distribution of the OLS Estimators}
-
-
-\begin{frame}{Sampling Distribution of $\hat\beta_1$}
+\begin{frame}{The Propellant Data Revisited}
+	For 20 batches aged 2 to 25 weeks, Lecture~1 gave
 	\[
-		\hat\beta_1 = \frac{S_{xy}}{S_{xx}} = \sum_{i=1}^n c_i Y_i, \qquad c_i=\frac{x_i-\bar x}{S_{xx}}
+		\hat y=2627.82-37.15x,\qquad s=\sqrt{\MSRes}=96.11\text{ psi}.
 	\]
-
-	\begin{itemize}
-		\item $\hat\beta_1$ is a linear combination of independent normal random variables, therefore, $\hat\beta_1$ is normally distributed
-	\end{itemize}
-
-	\pause
-
-	Further,
-	\begin{align*}
-		\E[\hat\beta_1] &= \beta_1 \qquad\text{(unbiased)}\\
-		\Var(\hat\beta_1) &= \sigma^2\sum_i c_i^2 = \frac{\sigma^2}{S_{xx}}
-	\end{align*}
-
-	\pause
-	Therefore:
-	\[
-		\hat\beta_1 \sim N\!\left(\beta_1,\ \frac{\sigma^2}{S_{xx}}\right)
-	\]
+	\slrplot[0.53]{../01_intro/figures/propellant_fitted_line.pdf}
 \end{frame}
 
-
-\begin{frame}{Sampling Distribution $\hat\beta_0$}
-	Since \(\hat\beta_0 = \bar Y-\hat\beta_1\bar x\) and 
-	\begin{align*}
-		\E[\hat\beta_0] &= \beta_0 \qquad\text{(unbiased)}\\
-		\Var(\hat\beta_0) &= \sigma^2\left(\frac1n+\frac{\bar x^2}{S_{xx}}\right)
-	\end{align*}
-
-	Therefore:
-	
-	\[
-		\hat\beta_0 \sim N\!\left(\beta_0,\ \sigma^2\left(\frac1n+\frac{\bar x^2}{S_{xx}}\right)\right)
-	\]
-\end{frame}
-
-
-\section{Estimating the Error Variance}
-
-
-\begin{frame}{$\sigma^2$ Is Unknown --- Estimate It from the Residuals}
-	\[
-		\hat\sigma^2 = \MSRes = \frac{\SSRes}{n-2}, \qquad \SSRes=\sum_{i=1}^n(y_i-\hat y_i)^2
-	\]
-	\begin{itemize}
-		\item Two degrees of freedom are used up estimating $\beta_0,\beta_1$
-		\item $\MSRes$ is unbiased: $\E[\MSRes]=\sigma^2$
-		\item Key distributional result:
-	\end{itemize}
-	\[
-		\frac{(n-2)\MSRes}{\sigma^2} \sim \chi^2_{n-2}
-	\]
-\end{frame}
-
-
-\begin{frame}{Standard Errors}
-	\begin{itemize}
-		\item Replace the unknown $\sigma^2$ by $\MSRes$ in the variance formulas
-	\end{itemize}
-	\begin{align*}
-		\se(\hat\beta_1) &= \sqrt{\frac{\hat{\sigma}^2}{S_{xx}}} = \sqrt{\frac{\MSRes}{S_{xx}}}\\
-		\se(\hat\beta_0) &= \sqrt{\hat{\sigma}^2 \left(\frac1n+\frac{\bar x^2}{S_{xx}}\right)} = \sqrt{\MSRes\left(\frac1n+\frac{\bar x^2}{S_{xx}}\right)}
-	\end{align*}
-	\begin{itemize}
-		\item Because $\sigma^2$ is estimated, the reference distribution moves from normal to $t_{n-2}$
-	\end{itemize}
-\end{frame}
-
-
-\section{t-Test for the Slope}
-
-
-\begin{frame}{Test Statistic for $\beta_1$}
-	\[
-		T_0 = \frac{\hat\beta_1-\beta_{1,0}}{\se(\hat\beta_1)} = \frac{\hat\beta_1-\beta_{1,0}}{\sqrt{\MSRes/S_{xx}}} \sim t_{n-2} \quad\text{under } H_0
-	\]
-	\begin{itemize}
-		\item $H_0:\beta_1=\beta_{1,0}$ \quad vs.\quad $H_1:\beta_1\neq\beta_{1,0}$ (or one-sided)
-		\item $n-2$ degrees of freedom --- one for each parameter already estimated
-	\end{itemize}
-\end{frame}
-
-
-\begin{frame}{Decision Rule}
-	\begin{itemize}
-		\item Two-sided test at level $\alpha$: reject $H_0$ if $|t_0|>t_{\alpha/2,\,n-2}$
-		\item Equivalently, reject if the $p$-value $<\alpha$
-		\item Most common special case: $\beta_{1,0}=0$
-		\begin{itemize}
-			\item Tests whether $x$ has \emph{any} linear relationship with $y$
-			\item Called the \textbf{test for significance of regression}
-		\end{itemize}
-	\end{itemize}
-\end{frame}
-
-
-\begin{frame}{Running Example: The Rocket-Propellant Data}
-	\begin{itemize}
-		\item Recall the rocket-propellant data from last lecture: age of propellant $x$ (weeks) and shear strength $y$ (psi), $n=20$
-	\end{itemize}
-
-	\begin{table}
-		\small
-		\centering
-		\begin{tabular}{ccccc}
+\begin{frame}{What Can We Learn from 20 Batches?}
+	\begin{center}
+		\begin{tabular}{lrr}
 			\toprule
-			$\bar x$ & $\bar y$ & $S_{xx}$ & $S_{xy}$ & $\SST$\\
+			Coefficient & Estimate & Standard error\\
 			\midrule
-			13.3625 & 2131.36 & 1106.56 & $-41{,}112.65$ & $1{,}693{,}737.60$\\
+			Intercept (psi) &2627.82&44.18\\
+			Slope (psi/week)&$-37.15$&2.89\\
 			\bottomrule
 		\end{tabular}
-	\end{table}
-
-	\begin{align*}
-		\hat\beta_1 &= \frac{S_{xy}}{S_{xx}} = \frac{-41{,}112.65}{1106.56} = -37.1536\\
-		\hat\beta_0 &= \bar y-\hat\beta_1\bar x = 2131.36-(-37.1536)(13.3625) = 2627.82
-	\end{align*}
+	\end{center}
+	\begin{enumerate}
+		\item Is there evidence of a linear association between age and strength? Is a decline of 40 psi per week plausible?
+		\item How much variation in strength does age explain?
+		\item How precisely can we predict the strength of one 10-week-old batch?
+	\end{enumerate}
 \end{frame}
 
+\section{Sampling Distributions}
 
-\begin{frame}{Testing $H_0:\beta_1=0$ for the Example}
-	\begin{align*}
-		\SSR &= \hat\beta_1 S_{xy} = (-37.1536)(-41{,}112.65) = 1{,}527{,}482.95\\
-		\SSRes &= \SST-\SSR = 1{,}693{,}737.60-1{,}527{,}482.95 = 166{,}254.65\\
-		\MSRes &= \frac{\SSRes}{n-2} = \frac{166{,}254.65}{18} = 9236.37\\
-		\se(\hat\beta_1) &= \sqrt{\frac{9236.37}{1106.56}} = 2.889\\
-		t_0 &= \frac{-37.1536-0}{2.889} = -12.86
-	\end{align*}
-
-	\begin{itemize}
-		\item $t_{0.025,18}=2.101$; since $|t_0|=12.86 \gg 2.101$, reject $H_0$
-		\item Strong evidence that the age of the propellant is associated with shear strength
-	\end{itemize}
-\end{frame}
-
-
-\section{t-Test for the Intercept}
-
-
-\begin{frame}{Test Statistic for $\beta_0$}
-	\[
-		T_0 = \frac{\hat\beta_0-\beta_{0,0}}{\se(\hat\beta_0)} \sim t_{n-2} \quad\text{under } H_0:\beta_0=\beta_{0,0}
-	\]
-	\begin{itemize}
-		\item Same mechanics as the slope test, different standard error
-		\item[] \textbf{Question:} for the rocket-propellant data, is $\beta_0=0$ an interesting hypothesis?
-		% Answer: not quite the usual "uninteresting" case -- here x=0 means a
-		% brand-new, zero-week-old batch of propellant, which is a physically
-		% meaningful quantity (its shear strength right after production).
-		% But the youngest batch observed is x=2 weeks, so beta_0-hat is still
-		% a short extrapolation rather than an interpolated value.
-	\end{itemize}
-\end{frame}
-
-
-\section{Confidence Intervals for the Slope and Intercept}
-
-
-\begin{frame}{CI for $\beta_1$}
-	\[
-		\hat\beta_1 \pm t_{\alpha/2,\,n-2}\; \se(\hat\beta_1)
-	\]
-	
-	\begin{itemize}
-		\item A $100(1-\alpha)\%$ CI: the range of slopes plausible given the data
-		\item Narrower when $S_{xx}$ is large or $\MSRes$ is small
-	\end{itemize}
-\end{frame}
-
-
-\begin{frame}{CI for $\beta_1$ --- Example}
-	\begin{align*}
-		\hat\beta_1 &\pm t_{0.025,18}\,\se(\hat\beta_1)\\
-		-37.15 &\pm 2.101(2.889)\\
-		-37.15 &\pm 6.07
-	\end{align*}
-
-	\[
-		95\%\text{ CI}: \quad (-43.22,\ -31.08)
-	\]
-
-	\begin{itemize}
-		\item Zero is nowhere near this interval --- consistent with rejecting $H_0:\beta_1=0$
-		\item We are 95\% confident that, on average, shear strength drops somewhere between 31 and 43 psi per additional week of age
-	\end{itemize}
-\end{frame}
-
-
-\begin{frame}{CI for $\beta_0$}
-	\[
-		\hat\beta_0 \pm t_{\alpha/2,\,n-2}\; \se(\hat\beta_0)
-	\]
-
-	\begin{itemize}
-		\item Same construction, using $\se(\hat\beta_0)=\sqrt{\MSRes(1/n+\bar x^2/S_{xx})}$
-		\item Interpretation only meaningful if $x=0$ falls in or near the range of the data
-	\end{itemize}
-\end{frame}
-
-
-% \begin{frame}{Geometric Intuition: A Band of Plausible Lines}
-% 	\begin{columns}[T]
-% 		\begin{column}{0.45\textwidth}
-% 			\begin{itemize}
-% 				\item A CI for $\beta_1$ corresponds to a range of \emph{slopes} through $(\bar x,\bar y)$
-% 				\item Every line in the shaded wedge is compatible with the data at level $\alpha$
-% 				\item The fitted line is the single most plausible member of that family
-% 			\end{itemize}
-% 		\end{column}
-% 		\begin{column}{0.55\textwidth}
-% 			\centering
-% 			\mode<presentation>{\includegraphics[width=0.95\linewidth]{fig-plausible-lines.pdf}}
-% 			\mode<article>{\includegraphics[width=0.6\linewidth]{fig-plausible-lines.pdf}}
-% 		\end{column}
-% 	\end{columns}
-% \end{frame}
-
-
-\section{Partitioning Variability: The ANOVA Identity}
-
-
-\begin{frame}{Splitting Total Variation}
-	\[
-		\underbrace{\sum_i(y_i-\bar y)^2}_{\SST} \;=\; \underbrace{\sum_i(\hat y_i-\bar y)^2}_{\SSR} \;+\; \underbrace{\sum_i(y_i-\hat y_i)^2}_{\SSRes}
-	\]
-
-	\begin{itemize}
-		\item $\SST$: total variability in the response
-		\item $\SSR$: variability \emph{explained} by the regression on $x$
-		\item $\SSRes$: variability left \emph{unexplained} (residual)
-	\end{itemize}
-\end{frame}
-
-
-\begin{frame}{Degrees of Freedom Split the Same Way}
-	\[
-		\underbrace{n-1}_{\SST} \;=\; \underbrace{1}_{\SSR} \;+\; \underbrace{n-2}_{\SSRes}
-	\]
-
-	\begin{itemize}
-		\item One degree of freedom for the regression --- a single slope parameter
-		\item $n-2$ left for error, matching what was used for $\MSRes$
-	\end{itemize}
-\end{frame}
-
-
-\begin{frame}{The ANOVA Table}
-	\begin{table}
-		\small
-		\centering
-		\begin{tabular}{lcccc}
-			\toprule
-			Source & df & SS & MS & $F_0$\\
-			\midrule
-			Regression & $1$ & $\SSR$ & $\MSR=\SSR/1$ & $\MSR/\MSRes$\\
-			Residual (Error) & $n-2$ & $\SSRes$ & $\MSRes=\SSRes/(n-2)$ & \\
-			\midrule
-			Total & $n-1$ & $\SST$ & & \\
-			\bottomrule
-		\end{tabular}
-	\end{table}
-	\begin{itemize}
-		\item Rows sum: the $\df$'s add to $n-1$, the $\mathrm{SS}$'s add to $\SST$
-	\end{itemize}
-\end{frame}
-
-
-\begin{frame}{ANOVA Table for the Example}
-	\begin{table}
+\begin{frame}{Where Do We Use Each Regression Assumption?}
 	\small
-	\centering
-	\begin{tabular}{lcccc}
-		\toprule
-		Source & df & SS & MS & $F_0$\\
-		\midrule
-		Regression & $1$ & $1{,}527{,}482.95$ & $1{,}527{,}482.95$ & $165.38$\\
-		Residual & $18$ & $166{,}254.65$ & $9236.37$ & \\
-		\midrule
-		Total & $19$ & $1{,}693{,}737.60$ & & \\
-		\bottomrule
+	For $Y_i=\beta_0+\beta_1x_i+\varepsilon_i$, recall the assumptions from Lecture~1.
+	\begin{itemize}
+		\item \textbf{Fixed, accurately measured ages.} We treat the $x_i$ as known when deriving sampling distributions. We need $S_{xx}>0$ to estimate a slope.
+		\item \textbf{Linear mean.} At each age, $\E[\varepsilon_i]=0$. This makes the OLS estimators unbiased for $\beta_0$ and $\beta_1$.
+		\item \textbf{Independent errors.} When we calculate $\Var(\hat\beta_1)$, the covariance terms vanish. Uncorrelated errors suffice for this step.
+		\item \textbf{Constant variance.} With $\Var(\varepsilon_i)=\sigma^2$ at every age, the slope variance simplifies to $\sigma^2/S_{xx}$ and $\MSRes$ estimates $\sigma^2$.
+		\item \textbf{Normal errors.} With the assumptions above, normality gives us the exact $t$ and $F$ distributions for tests and the $t$ intervals for estimation and prediction.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Sampling Distributions of the Coefficients}
+	Both estimators are linear combinations of independent normal responses.
+	\begin{align*}
+		\hat\beta_1&=\sum_i\frac{x_i-\bar x}{S_{xx}}Y_i
+		\sim N\left(\beta_1,\frac{\sigma^2}{S_{xx}}\right),\\
+		\hat\beta_0&=\bar Y-\bar x\hat\beta_1
+		\sim N\left(\beta_0,\sigma^2\left[\frac1n+\frac{\bar x^2}{S_{xx}}\right]\right).
+	\end{align*}
+	What might happen to the precision of our slope estimate if we reduced the variation in batch age? For example, imagine moving each age halfway towards the mean.
+\end{frame}
+
+\begin{frame}{How the Spread of Ages Affects Precision}
+	\slrplot{figures/fig-slope-precision.pdf}
+	Halving every $x_i-\bar x$ divides $S_{xx}$ by four. At the same $\sigma$, the slope's standard deviation doubles from 2.89 to 5.78 psi/week in this example.
+\end{frame}
+
+\begin{frame}{The Distribution of the Residual Sum of Squares}
+	Fitting the intercept and slope imposes two constraints on $e_i=Y_i-\hat Y_i$,
+	\[
+		\sum_i e_i=0,\qquad \sum_i x_i e_i=0.
+	\]
+	Under normal errors, the remaining $n-2$ independent directions of variation give
+	\[
+		U=\frac{\SSRes}{\sigma^2}=\frac{(n-2)s^2}{\sigma^2}\sim\chi^2_{n-2}.
+	\]
+	Moreover, $U$ is independent of the pair $(\hat\beta_0,\hat\beta_1)$. The appendix shows why both results hold.
+\end{frame}
+
+\begin{frame}{Standardising with the Estimated Error SD}
+	For the slope, standardising with the true error SD gives
+	\[
+		Z=\frac{\hat\beta_1-\beta_1}{\sigma/\sqrt{S_{xx}}}\sim N(0,1).
+	\]
+	Since $Z$ and $U$ are independent,
+	\[
+		\frac{Z}{\sqrt{U/(n-2)}}=
+		\frac{\hat\beta_1-\beta_1}{s/\sqrt{S_{xx}}}\sim t_{n-2}.
+	\]
+	The same argument applies to the intercept with standard error
+	$s\sqrt{1/n+\bar x^2/S_{xx}}$.
+\end{frame}
+
+\section{Inference on Regression Coefficients}
+
+\begin{frame}{One Procedure for Both Coefficients}
+	For $j=0,1$, test $H_0:\beta_j=b$ against $H_1:\beta_j\ne b$.
+	\[
+		T_0=\frac{\hat\beta_j-b}{\se(\hat\beta_j)}\sim t_{n-2}\quad\text{under }H_0.
+	\]
+	Reject at level $\alpha$ if $|t_0|>t_{\alpha/2,n-2}$, the upper-tail critical value. Equivalently, reject when $b$ lies outside the $100(1-\alpha)\%$ confidence interval
+	\[
+		\hat\beta_j\pm t_{\alpha/2,n-2}\se(\hat\beta_j).
+	\]
+\end{frame}
+
+\begin{frame}{Does Mean Strength Vary Linearly with Age?}
+	If $\beta_1=0$, the model gives the same mean strength at every age.
+	\[
+		H_0:\beta_1=0\qquad H_1:\beta_1\ne0
+	\]
+	\[
+		t_0=\frac{-37.1536-0}{2.8891}\approx-12.86,\qquad \df=20-2=18.
+	\]
+	The two-sided $p$-value is $1.64\times10^{-10}$. We reject $H_0$ at 5\%. Older batches tend to have lower shear strength.
+
+	How large a decline is consistent with these data?
+\end{frame}
+
+\begin{frame}{Which Slopes Are Plausible?}
+	The 95\% confidence interval for $\beta_1$ in psi/week is
+	\[
+		-37.1536\pm 2.1009(2.8891)\approx(-43.22,-31.08).
+	\]
+	Which two-sided tests would we reject at 5\%?
+	\pause
+	\begin{center}
+		\begin{tabular}{lrrrrr}
+			\toprule
+			Null slope & $0$ & $-25$ & $-35$ & $-40$ & $-50$\\
+			Reject? & Yes & Yes & No & No & Yes\\
+			\bottomrule
 		\end{tabular}
-	\end{table}
-	\begin{itemize}
-		\item $\SSR=\hat\beta_1 S_{xy}=(-37.1536)(-41{,}112.65)=1{,}527{,}482.95$
-		\item $F_0 = 1{,}527{,}482.95/9236.37 = 165.38$
-	\end{itemize}
+	\end{center}
+	A decline of 40 psi per week is consistent with the data. A decline of 50 psi per week is outside the interval.
 \end{frame}
 
-
-\section{The F-Test for Significance of Regression}
-
-
-\begin{frame}{$F$-Test}
+\begin{frame}{What Does the Intercept Estimate?}
+	The intercept estimates mean strength at manufacture, when $x=0$ weeks. Its 95\% confidence interval in psi is
 	\[
-		F_0 = \frac{\MSR}{\MSRes} \sim F_{1,\,n-2} \quad\text{under } H_0:\beta_1=0
+		2627.82\pm 2.1009(44.18)\approx(2535.00,2720.65).
 	\]
-	\begin{itemize}
-	\item Reject $H_0$ if $F_0 > F_{\alpha,\,1,\,n-2}$
-	\item For the example: $F_{0.05,1,18}=4.41$; since $F_0=165.38 \gg 4.41$, reject $H_0$
-	\end{itemize}
+	The youngest observed batch was two weeks old. This interval assumes the trend continues back to manufacture.
+
+	How could we make the intercept describe a typical batch age instead?
 \end{frame}
 
-
-\begin{frame}{$F$-Test vs.\ $t$-Test}
-	\begin{itemize}
-	\item[] \textbf{Question:} in simple linear regression, how do the $t$-test and $F$-test for $H_0:\beta_1=0$ relate?
-	% Answer: they are algebraically equivalent. F_0 = t_0^2, and the critical
-	% values match too: F_{alpha,1,n-2} = t_{alpha/2,n-2}^2. In SLR the F-test
-	% gives no new information beyond the two-sided t-test on beta_1.
-	\end{itemize}
-
-	\svspace{1em}
-
-	\begin{itemize}
-		\item Check against the numbers above: $t_0^2=(-12.86)^2=165.38=F_0$
-	\end{itemize}
+\begin{frame}{Changing the Origin of Age}
+	\slrplot[0.56]{figures/fig-centring.pdf}
+	The mean batch age is $\bar x=13.3625$ weeks. With $x^*=x-\bar x$, the line is $\hat y=2131.36-37.15x^*$. The orange point on the right gives the fitted strength at the mean age.
 \end{frame}
 
-
-\section{Coefficient of Determination}
-
-
-\begin{frame}{$R^2$: How Much Variation Is Explained}
-	\[
-		R^2 = \frac{\SSR}{\SST} = 1-\frac{\SSRes}{\SST}, \qquad 0\le R^2\le 1
-	\]
-	\begin{itemize}
-		\item Proportion of the total variability in $y$ explained by the regression on $x$
-		\item For the example: $R^2=1{,}527{,}482.95/1{,}693{,}737.60=0.902$ --- about 90\% of the variability in shear strength is explained by the age of the propellant
-	\end{itemize}
+\begin{frame}{What Changes When We Centre Age?}
+	\begin{center}
+		\begin{tabular}{lrr}
+			\toprule
+			& Original age & Centred age\\
+			\midrule
+			Intercept (psi)&2627.82&2131.36\\
+			SE of intercept (psi)&44.18&21.49\\
+			Slope (psi/week)&$-37.15$&$-37.15$\\
+			SE of slope (psi/week)&2.89&2.89\\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+	The centred intercept estimates mean strength at $\bar x$, with SE $s/\sqrt n$. The intercept tests now address different ages. The slope test is unchanged because centring preserves every $x_i-\bar x$.
 \end{frame}
-
-
-\begin{frame}{$R^2$ and the Correlation Coefficient}
-	\begin{itemize}
-		\item In simple linear regression only:
-	\end{itemize}
-	\[
-		R^2 = r^2
-	\]
-	\begin{itemize}
-		\item $r= \sign(\hat{\beta}_1) \sqrt{R^2} = - \sqrt{0.902}= - 0.950$
-		\item This equivalence holds only for SLR --- it does \emph{not} hold once there is more than one predictor
-	\end{itemize}
-\end{frame}
-
-
-\section{Prediction}
-
-
-\begin{frame}{Two Different Questions}
-	\begin{itemize}
-		\item Fix a value $x_0$. Two distinct targets:
-		\begin{itemize}
-			\item the \emph{mean} response $\E[Y\mid x_0]=\beta_0+\beta_1 x_0$
-			\item a \emph{single new} observation $Y_0=\beta_0+\beta_1 x_0+\varepsilon_0$
-		\end{itemize}
-		\item Both are estimated by the same point, $\hat y_0=\hat\beta_0+\hat\beta_1 x_0$
-		\item But they do \emph{not} share the same uncertainty
-	\end{itemize}
-\end{frame}
-
-
-\begin{frame}{Mean Response vs.\ New Observation}
-	Suppose $x_0=10$ weeks.
-	\begin{itemize}
-		\item \textbf{Mean response:} the \emph{average} shear strength we would see if we could test an unlimited number of 10-week-old batches --- a single fixed (if unknown) number, $\beta_0+\beta_1(10)$
-		\item \textbf{New observation:} the shear strength of \emph{one specific} 10-week-old batch about to be tested --- it carries its own error term $\varepsilon_0$ on top of everything else
-	\end{itemize}
-	\svspace{0.5em}
-	\begin{itemize}
-		\item[] \textbf{Question:} which should be wider --- an interval for the average of many batches, or an interval for one particular batch?
-		% Answer: the interval for one particular batch (the prediction
-		% interval) must be wider. Estimating the mean only has to deal with
-		% the uncertainty in the fitted line; predicting one new batch also has
-		% to account for that batch's own random deviation epsilon_0, which
-		% never averages away no matter how much data we have.
-	\end{itemize}
-\end{frame}
-
-
-\begin{frame}{Why the Prediction Interval Is Wider}
-	The prediction error is $Y_0-\hat y_0$, and $Y_0$ is independent of the data used to fit $\hat y_0$:
-	\begin{align*}
-		\Var(Y_0-\hat y_0) &= \Var(Y_0) + \Var(\hat y_0)\\
-		&= \sigma^2 \;+\; \sigma^2\left(\frac1n+\frac{(x_0-\bar x)^2}{S_{xx}}\right)\\
-		&= \sigma^2\left(1+\frac1n+\frac{(x_0-\bar x)^2}{S_{xx}}\right)
-	\end{align*}
-	\begin{itemize}
-		\item The mean-response error is just $\hat y_0 - \E[Y\mid x_0]$, with variance $\sigma^2\!\left(\frac1n+\frac{(x_0-\bar x)^2}{S_{xx}}\right)$ --- no extra ``$1$''
-		\item That extra $\sigma^2$ is $\varepsilon_0$'s own variance, and it cannot be estimated away, no matter how large $n$ is
-	\end{itemize}
-\end{frame}
-
-
-\begin{frame}{The Two Interval Formulas}
-	\begin{columns}[T]
-		\begin{column}{0.46\textwidth}
-			\centering \small \textbf{Mean response}
-			\[
-				\boxed{\hat y_0 \pm t_{\alpha/2,\,n-2}\sqrt{\MSRes\left(\frac1n+\frac{(x_0-\bar x)^2}{S_{xx}}\right)}}
-			\]
-		\end{column}
-		\begin{column}{0.5\textwidth}
-			\centering \small \textbf{New observation}
-			\[
-				\boxed{\hat y_0 \pm t_{\alpha/2,\,n-2}\sqrt{\MSRes\left(1+\frac1n+\frac{(x_0-\bar x)^2}{S_{xx}}\right)}}
-			\]
-		\end{column}
-	\end{columns}
-	\svspace{1em}
-	\begin{itemize}
-		\item Same centre, same critical value --- only the ``$+1$'' inside the square root differs
-		\item Both are narrowest at $x_0=\bar x$ and widen as $x_0$ moves away from $\bar x$
-	\end{itemize}
-\end{frame}
-
-
-\begin{frame}{CI and PI at $x_0=10$ Weeks}
-	\begin{align*}
-		\hat y_0 &= 2627.82+(-37.1536)(10) = 2256.29\\
-		\se(\mathrm{mean}) &= \sqrt{9236.37\left(\tfrac{1}{20}+\tfrac{(10-13.3625)^2}{1106.56}\right)} = 23.58\\
-		\se(\mathrm{pred}) &= \sqrt{9236.37\left(1+\tfrac{1}{20}+\tfrac{(10-13.3625)^2}{1106.56}\right)} = 98.96
-	\end{align*}
-	\begin{itemize}
-		\item 95\% CI for the mean response: $2256.29\pm 2.101(23.58)=(2206.74,\ 2305.84)$
-		\item 95\% PI for a new observation: $2256.29\pm 2.101(98.96)=(2048.38,\ 2464.20)$
-	\end{itemize}
-\end{frame}
-
-
-\begin{frame}{CI Band vs.\ PI Band}
-	\begin{columns}[T]
-		\begin{column}{0.45\textwidth}
-			\begin{itemize}
-				\item Both bands are narrowest at $x=\bar x$ and flare outward
-				\item The PI band is always the wider of the two, everywhere
-				\item Neither band should be trusted far outside the range of the observed $x_i$
-			\end{itemize}
-		\end{column}
-		\begin{column}{0.55\textwidth}
-			\centering
-			\mode<presentation>{\includegraphics[width=0.95\linewidth]{figures/fig-ci-pi-band.pdf}}
-			\mode<article>{\includegraphics[width=0.6\linewidth]{figures/fig-ci-pi-band.pdf}}
-		\end{column}
-	\end{columns}
-\end{frame}
-
-
-\begin{frame}{Extrapolation Warning}
-	\begin{itemize}
-		\item Both intervals are derived under the model fit \emph{within} the observed range of $x$
-		\item Predicting far outside that range assumes the linear relationship continues to hold --- often unjustified
-		\item[] The rocket-propellant data covers ages $x$ from 2 to 25 weeks. How much would you trust a prediction at $x_0=100$ weeks?
-		% Answer: very little -- shear strength cannot keep dropping linearly
-		% forever (it is physically bounded below), and x0=100 weeks is far
-		% beyond anything observed. The formula still returns a number, but
-		% nothing in the data supports the straight-line assumption that far
-		% outside the range that was actually tested.
-	\end{itemize}
-\end{frame}
-
-
-\section{More Examples}
-
 
 \begin{frame}{Example 1: Testing a Slope and Building a CI}
 	A real-estate analyst fits an SLR model to $n = 22$ houses, relating selling price $y$ (in \$1000) to floor area $x$ (in square feet), and obtains
@@ -549,6 +193,322 @@
 \end{frame}
 
 
+\section{Analysis of Variance}
+
+\begin{frame}{How Much Does Adding Age Help?}
+	The \textbf{mean-only model} ignores age. Its horizontal line predicts the same strength for every batch, the sample mean $\bar y=2131.36$ psi.
+	\slrplot[0.50]{figures/fig-model-comparison.pdf}
+	How much does using age reduce the sum of squared vertical distances?
+\end{frame}
+
+\begin{frame}{Three Distances for One Batch}
+	\[
+		\underbrace{y_i-\bar y}_{\text{Total}}=
+		\underbrace{\hat y_i-\bar y}_{\text{Regression}}+
+		\underbrace{y_i-\hat y_i}_{\text{Residual}}
+	\]
+	\slrplot[0.58]{figures/fig-decomposition.pdf}
+\end{frame}
+
+\begin{frame}{Why Do the Sums of Squares Add?}
+	Squaring the identity for each batch and summing gives
+	\[
+		\sum_i(y_i-\bar y)^2=\sum_i(\hat y_i-\bar y)^2+\sum_i e_i^2
+		+2\sum_i(\hat y_i-\bar y)e_i.
+	\]
+	Properties 1 and 5 from Lecture~1 give
+	\[
+		\sum_i(\hat y_i-\bar y)e_i=\sum_i\hat y_i e_i-\bar y\sum_i e_i=0.
+	\]
+	Thus $\boxed{\SST=\SSR+\SSRes}$. The cross-products cancel across the sample, even though individual cross-products can be nonzero.
+\end{frame}
+
+\begin{frame}{Computing the Regression Sum of Squares}
+	The fitted line passes through $(\bar x,\bar y)$, so $\hat y_i-\bar y=\hat\beta_1(x_i-\bar x)$. Hence
+	\begin{align*}
+		\SSR&=\sum_i(\hat y_i-\bar y)^2=\hat\beta_1^2 S_{xx}\\
+		&=\hat\beta_1 S_{xy}=\frac{S_{xy}^2}{S_{xx}}.
+	\end{align*}
+	For the propellant data, $S_{xy}=-41{,}112.654375$ and $S_{xx}=1106.559375$. Adding age reduces the sum of squares by $1{,}527{,}482.74$ psi$^2$.
+\end{frame}
+
+\begin{frame}{The ANOVA Table}
+	The mean-only model uses one parameter. Adding a slope uses one more, leaving $n-2$ residual degrees of freedom.
+	\begin{center}
+		\begin{tabular}{lccc}
+			\toprule
+			Source & df & Sum of squares & Mean square\\
+			\midrule
+			Regression & 1 & $\SSR$ & $\MSR=\SSR/1$\\
+			Residual & $n-2$ & $\SSRes$ & $\MSRes=\SSRes/(n-2)$\\
+			\midrule
+			Total & $n-1$ & $\SST$ &\\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+	Both the degrees of freedom and the sums of squares add down their columns. Each mean square divides a sum of squares by its own df.
+\end{frame}
+
+\begin{frame}{ANOVA for the Propellant Data}
+	\begin{center}
+		\begin{tabular}{lrrr}
+			\toprule
+			Source & df & SS & MS\\
+			\midrule
+			Regression & 1 & 1,527,482.74 & 1,527,482.74\\
+			Residual & 18 & 166,254.86 & 9,236.38\\
+			\midrule
+			Total & 19 & 1,693,737.60 &\\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+	Dividing the mean squares gives $1{,}527{,}482.74/9236.38\approx165.38$.
+
+	How large would we expect the two mean squares to be if the population slope were zero?
+\end{frame}
+
+\begin{frame}{What Do the Mean Squares Estimate?}
+	Recall the expectations of $\hat\beta_1 S_{xy}$ and $\MSRes$ from the Lecture~1 appendix. Since $\MSR=\hat\beta_1 S_{xy}$,
+	\[
+		\E[\MSR]=\sigma^2+\beta_1^2 S_{xx},\qquad
+		\E[\MSRes]=\sigma^2.
+	\]
+	\begin{itemize}
+		\item Under $H_0:\beta_1=0$, both estimate the error variance.
+		\item A nonzero slope increases the expected regression mean square. Its contribution grows with the spread of the ages.
+	\end{itemize}
+	Large values of $\MSR/\MSRes$ therefore count against $H_0$.
+\end{frame}
+
+\section{Testing the Regression and Measuring Fit}
+
+\begin{frame}{The $F$-Test for Significance of Regression}
+	Under $H_0:\beta_1=0$,
+	\[
+		\frac{\SSR}{\sigma^2}=\left(\frac{\hat\beta_1}{\sigma/\sqrt{S_{xx}}}\right)^2
+		\sim\chi^2_1.
+	\]
+	This is independent of $\SSRes/\sigma^2\sim\chi^2_{n-2}$, so
+	\[
+		F_0=\frac{\SSR/1}{\SSRes/(n-2)}=\frac{\MSR}{\MSRes}\sim F_{1,n-2}.
+	\]
+	For the batches, $165.38>F_{0.05,1,18}=4.41$. We reject $H_0$.
+\end{frame}
+
+\begin{frame}{Why Do the Two Tests Agree?}
+	For the zero-slope hypothesis in simple linear regression,
+	\[
+		F_0=\frac{\hat\beta_1^2 S_{xx}}{\MSRes}
+		=\left(\frac{\hat\beta_1}{s/\sqrt{S_{xx}}}\right)^2=T_0^2.
+	\]
+	The upper tail of $F_{1,n-2}$ combines both tails of $t_{n-2}$. The $F$-test and the two-sided slope test give the same $p$-value.
+
+	For the propellant data, $(-12.85989)^2\approx165.38$. Squaring removes the sign, so we still need the slope to tell us the direction.
+\end{frame}
+
+\begin{frame}{What Fraction of Variation Does Age Explain?}
+	The coefficient of determination measures the proportional reduction in squared error compared with fitting the mean alone.
+	\[
+		R^2=\frac{\SSR}{\SST}=1-\frac{\SSRes}{\SST}
+		=1-\frac{166{,}254.86}{1{,}693{,}737.60}\approx0.90184.
+	\]
+	The fitted line explains about 90.2\% of the observed variation in shear strength. For OLS with an intercept and $\SST>0$, $0\le R^2\le1$.
+\end{frame}
+
+\begin{frame}{Recovering the Correlation}
+	In simple linear regression with an intercept, $\SST=S_{yy}$. Using the computational formula for $\SSR$,
+	\[
+		R^2=\frac{S_{xy}^2}{S_{xx}S_{yy}}
+		=\left(\frac{S_{xy}}{\sqrt{S_{xx}S_{yy}}}\right)^2=r^2.
+	\]
+	The slope and correlation have the same sign because both have numerator $S_{xy}$ and positive denominators.
+
+	For the propellant data, $r=-\sqrt{0.90184}\approx-0.950$.
+\end{frame}
+
+\begin{frame}{Connecting the Test Statistics to Goodness of Fit}
+	Divide both sums of squares by $\SST$ to obtain
+	\[
+		F_0=(n-2)\frac{\SSR/\SST}{\SSRes/\SST}
+		=(n-2)\frac{R^2}{1-R^2}.
+	\]
+	Since $F_0=T_0^2$ and the sign of $T_0$ matches that of $r$,
+	\[
+		T_0=r\sqrt{\frac{n-2}{1-r^2}}.
+	\]
+	If two samples both have $R^2=0.05$, must their slope tests give the same decision?
+\end{frame}
+
+\begin{frame}{Can a Significant Regression Explain Only 5\%?}
+	\slrplot{figures/fig-significance.pdf}
+	Both lines explain 5\% of the variation. At 5\% significance, we fail to reject the zero slope with 20 observations and reject it with 200.
+\end{frame}
+
+\section{Mean Response and Prediction}
+
+\begin{frame}{Two Questions at Ten Weeks}
+	\[
+		\hat y_0=\hat\beta_0+\hat\beta_1(10)\approx2256.29\text{ psi}.
+	\]
+	\begin{enumerate}
+		\item What is the \textbf{mean strength} of all 10-week-old batches? The target is $\mu_0=\beta_0+\beta_1x_0$.
+		\item What strength will we measure for \textbf{one new batch} aged ten weeks? The target is $Y_0=\mu_0+\varepsilon_0$.
+	\end{enumerate}
+	The point estimates coincide. Which interval should be wider?
+\end{frame}
+
+\begin{frame}{Variance of the Estimated Mean Response}
+	Use the centred equation from Lecture~1,
+	\[
+		\hat Y_0=\bar Y+\hat\beta_1(x_0-\bar x).
+	\]
+	Since $\Cov(\bar Y,\hat\beta_1)=0$,
+	\begin{align*}
+		\Var(\hat Y_0)&=\Var(\bar Y)+(x_0-\bar x)^2\Var(\hat\beta_1)\\
+		&=\sigma^2\underbrace{\left(\frac1n+\frac{(x_0-\bar x)^2}{S_{xx}}\right)}_{h(x_0)}.
+	\end{align*}
+	The factor $h(x_0)$ tells us how the variance depends on the chosen age. It is smallest at $x_0=\bar x$, where $h(\bar x)=1/n$.
+\end{frame}
+
+\begin{frame}{Confidence Interval for Mean Strength}
+	At a fixed age $x_0$, $\hat Y_0$ is normal with mean $\mu_0$ and variance $\sigma^2 h(x_0)$. It depends only on the fitted coefficients, so it is independent of $s^2$.
+	\[
+		\frac{\hat Y_0-\mu_0}{s\sqrt{h(x_0)}}\sim t_{n-2}
+		\quad\Longrightarrow\quad
+		\boxed{\hat y_0\pm t_{\alpha/2,n-2}s\sqrt{h(x_0)}}.
+	\]
+	At ten weeks, $h(10)=1/20+(10-13.3625)^2/1106.559375\approx0.06022$.
+\end{frame}
+
+\begin{frame}{Prediction Interval for One New Batch}
+	The new error is independent of the data used to fit the line.
+	\begin{align*}
+		\Var(Y_0-\hat Y_0)&=\Var(\varepsilon_0)+\Var(\hat Y_0)\\
+		&=\sigma^2+\sigma^2h(x_0)=\sigma^2(1+h(x_0)).
+	\end{align*}
+	The prediction error is normal with mean zero and independent of $s^2$. The $100(1-\alpha)\%$ prediction interval is
+	\[
+		\boxed{\hat y_0\pm t_{\alpha/2,n-2}s\sqrt{1+h(x_0)}}.
+	\]
+	The extra 1 accounts for variation between individual batches of the same age.
+\end{frame}
+
+\begin{frame}{Two Intervals at Ten Weeks}
+	Both intervals use $\hat y_0=2256.29$ psi and $t_{0.025,18}\approx2.1009$.
+	\begin{center}
+		\begin{tabular}{lcrr}
+			\toprule
+			Target & SE formula & SE (psi) & 95\% interval (psi)\\
+			\midrule
+			Mean & $s\sqrt{h(x_0)}$ & 23.58 & $(2206.74,2305.83)$\\
+			One batch & $s\sqrt{1+h(x_0)}$ & 98.96 & $(2048.38,2464.19)$\\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+	A strength of 2100 psi falls outside the interval for the mean. Would it be surprising for one new batch?
+	\pause
+
+	It lies inside the prediction interval for a single batch.
+\end{frame}
+
+\begin{frame}{How Precision Varies with Age}
+	\slrplot[0.63]{figures/fig-ci-pi-band.pdf}
+	The bars mark ten weeks. Both intervals are narrowest at the mean age. Each 95\% statement applies to one fixed age.
+\end{frame}
+
+\begin{frame}{Where Should We Predict?}
+	\[
+		h(x_0)=\frac1n+\frac{(x_0-\bar x)^2}{S_{xx}}.
+	\]
+	\begin{itemize}
+		\item At a fixed distance from $\bar x$, increasing $S_{xx}$ reduces the second term. More noise increases both interval widths through $s$.
+		\item Even a precisely estimated line leaves uncertainty about a new batch.
+		\item Our batches span 2 to 25 weeks. At 100 weeks the line predicts about $-1088$ psi. Neither interval accounts for a possible change in the trend beyond the observed range.
+	\end{itemize}
+\end{frame}
+
+\section{Regression Inference in R}
+
+\begin{frame}[fragile]{Reading the Regression Summary}
+	Use the age and strength vectors from Lecture~1. Here are selected results from the summary.
+	\begin{verbatim}
+fit <- lm(strength ~ age)
+summary(fit)
+	\end{verbatim}
+	\begin{center}
+		\small
+		\begin{tabular}{lrrrr}
+			\toprule
+			& Estimate & Std. Error & $t$ value & $\Pr(>|t|)$\\
+			\midrule
+			Intercept &2627.8224&44.1839&59.47&$<2.2\times10^{-16}$\\
+			age &$-37.1536$&2.8891&$-12.86$&$1.64\times10^{-10}$\\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+	Each row tests a zero coefficient. The residual standard error is $s=96.11$ psi on 18 df. Multiple R-squared is $0.90184$. We return to adjusted $R^2$ in multiple regression.
+\end{frame}
+
+\begin{frame}[fragile]{Checking the ANOVA Table and Coefficient Intervals}
+	\small
+	\begin{verbatim}
+anova(fit)
+##           Df  Sum Sq Mean Sq F value    Pr(>F)
+## age        1 1527483 1527483  165.38 1.643e-10
+## Residuals 18  166255    9236
+
+round(confint(fit), 2)
+##               2.5 %  97.5 %
+## (Intercept) 2535.00 2720.65
+## age          -43.22  -31.08
+	\end{verbatim}
+	The age row gives the reduction in the sum of squares. Compare its $p$-value with the slope test in the summary.
+\end{frame}
+
+\begin{frame}[fragile]{Which Interval Should R Compute?}
+	\small
+	\begin{verbatim}
+new <- data.frame(age = 10)
+round(predict(fit, new, interval = "confidence"), 2)
+##       fit     lwr     upr
+## 1 2256.29 2206.74 2305.83
+
+round(predict(fit, new, interval = "prediction"), 2)
+##       fit     lwr     upr
+## 1 2256.29 2048.38 2464.19
+	\end{verbatim}
+	The first call estimates the mean for all batches aged ten weeks. Use the second when reporting a range for the next batch tested.
+\end{frame}
+
+\begin{frame}{Reconstruct the Missing Output}
+	A colleague sends part of a simple regression summary with an intercept.
+	\begin{center}
+		\begin{tabular}{lrrr}
+			\toprule
+			& Estimate & Std. Error & $t$ value\\
+			\midrule
+			Predictor & $3.60$ & ? & $3.00$\\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+	Residual df $=21$. Recover the missing SE, $F_0$, $R^2$ and $r$.
+	\pause
+	\[
+		\se(\hat\beta_1)=\frac{3.6}{3}=1.2,\quad F_0=9,\quad
+		R^2=\frac{9}{9+21}=0.30.
+	\]
+	The positive slope gives $r\approx0.548$.
+\end{frame}
+
+\begin{frame}{Key Takeaways}
+	\begin{enumerate}
+		\item \textbf{Slope.} The estimated decline is 37.15 psi per week. The 95\% interval supports declines of about 31 to 43 psi per week.
+		\item \textbf{Fit.} Age explains 90.2\% of the observed variation. In SLR, the two-sided zero-slope test and the ANOVA test agree because $F_0=T_0^2$.
+		\item \textbf{Prediction.} At ten weeks, both estimates are 2256 psi. The 95\% half-width is about 50 psi for the mean and 208 psi for one new batch.
+	\end{enumerate}
+\end{frame}
+
+\section{More Examples}
 \begin{frame}{Example 2: Completing a Partial ANOVA Table}
 	An SLR fit to $n = 17$ observations with a positive slope ($\hat\beta_1 > 0$) has $\SSR = 120$ and $\SST = 160$. Complete the ANOVA table, test significance of regression at $\alpha = 0.05$ ($F_{0.05,1,15} = 4.54$), and find $R^2$ and $r$.
 	\pause
@@ -624,7 +584,7 @@
 		\text{CI half-width} &= 2.306\sqrt{36(0.1)} = 4.38 \quad (\text{vs.\ } 6.92 \text{ at } x_0 = 8)\\
 		\text{PI half-width} &= 2.306\sqrt{36(1.1)} = 14.51 \quad (\text{vs.\ } 15.47 \text{ at } x_0 = 8)
 	\end{align*}
-	Both intervals are narrowest at $\bar x$. As $n \to \infty$ (with the spread of $x$ kept fixed), the CI half-width shrinks to $0$, whereas the PI half-width approaches $1.96\hat\sigma \approx 11.76$ because the new observation's error $\varepsilon_0$ never disappears.
+	Both intervals are narrowest at $\bar x$. As $n \to \infty$ (with the spread of $x$ kept fixed), the CI half-width shrinks to $0$, whereas the PI half-width approaches $1.96\sigma \approx 11.76$ (taking $\sigma=6$) because the new observation's error $\varepsilon_0$ never disappears.
 \end{frame}
 
 
@@ -681,4 +641,76 @@
 		\item \textbf{2.33:} Find $\Var(e_i)$ for the least-squares residuals $e_i = y_i - \hat y_i$. Is the variance constant? Discuss.
 		\item \textbf{2.23(c, d), 2.24:} Using the 500 simulated samples from Lecture~1, compute 95\% CIs for $\beta_1$ and $\E[y \mid x = 5]$ and count how many contain the true values ($10$ and $100$). Repeat with $n = 10$ ($x = 1, 2, \dots, 10$) and compare CI lengths and histograms.
 	\end{itemize}
+\end{frame}
+
+\appendix
+\section*{Appendix}
+
+\begin{frame}{Joint Distribution of the Coefficients}
+	For fixed ages, every linear combination of $\hat\beta_0$ and $\hat\beta_1$ is a linear combination of the normal responses. Thus the pair is jointly normal with means $\beta_0,\beta_1$.
+
+	From Lecture~1, $\Cov(\bar Y,\hat\beta_1)=0$. Therefore
+	\[
+		\Cov(\hat\beta_0,\hat\beta_1)
+		=\Cov(\bar Y-\bar x\hat\beta_1,\hat\beta_1)
+		=-\bar x\frac{\sigma^2}{S_{xx}}.
+	\]
+	The centred intercept $\bar Y$ and slope are independent under normality.
+\end{frame}
+
+\begin{frame}{Two Directions Used by the Fitted Line}
+	Write $Z_i=\varepsilon_i/\sigma$. The $Z_i$ are independent standard normals. Define
+	\[
+		A=\sum_i\frac{1}{\sqrt n}Z_i,\qquad
+		B=\sum_i\frac{x_i-\bar x}{\sqrt{S_{xx}}}Z_i.
+	\]
+	Both sets of weights have squared sum one. Their cross-products sum to zero since $\sum_i(x_i-\bar x)=0$. Thus $A,B$ are independent standard normals.
+	\[
+		\bar Y=\beta_0+\beta_1\bar x+\sigma A/\sqrt n,\qquad
+		\hat\beta_1=\beta_1+\sigma B/\sqrt{S_{xx}}.
+	\]
+\end{frame}
+
+\begin{frame}{The Remaining $n-2$ Directions}
+	Complete the two weight vectors to an orthonormal basis. Call the remaining coordinates of the standardised errors $C_3,\ldots,C_n$.
+
+	An orthogonal change of coordinates preserves the sum of squares and has absolute Jacobian one. The joint density is therefore proportional to
+	\[
+		\exp\left[-\tfrac12\left(A^2+B^2+\sum_{j=3}^n C_j^2\right)\right].
+	\]
+	It factors into standard normal densities. All $n$ coordinates are independent.
+\end{frame}
+
+\begin{frame}{Why the Residual Sum of Squares Is Independent}
+	Subtracting the fitted line removes the first two directions,
+	\[
+		\frac{e_i}{\sigma}=Z_i-\frac{A}{\sqrt n}
+		-\frac{(x_i-\bar x)B}{\sqrt{S_{xx}}}.
+	\]
+	By orthogonality,
+	\[
+		\frac{\SSRes}{\sigma^2}=\sum_i Z_i^2-A^2-B^2
+		=\sum_{j=3}^n C_j^2\sim\chi^2_{n-2}.
+	\]
+	Both fitted coefficients depend only on $A,B$, so the residual sum of squares is independent of the coefficient pair.
+\end{frame}
+
+\begin{frame}{The Regression Sum of Squares Under the Null}
+	When $\beta_1=0$, $\hat\beta_1=\sigma B/\sqrt{S_{xx}}$. Therefore
+	\[
+		\frac{\SSR}{\sigma^2}
+		=\frac{\hat\beta_1^2 S_{xx}}{\sigma^2}=B^2\sim\chi^2_1.
+	\]
+	This uses only $B$, whereas the residual sum of squares uses only $C_3,\ldots,C_n$. Their independence justifies the $F$ reference distribution.
+\end{frame}
+
+\begin{frame}{An Alternative Derivation of Mean Response Variance}
+	Starting with $\hat Y_0=\hat\beta_0+x_0\hat\beta_1$ gives
+	\begin{align*}
+		\Var(\hat Y_0)&=\Var(\hat\beta_0)+x_0^2\Var(\hat\beta_1)
+		+2x_0\Cov(\hat\beta_0,\hat\beta_1)\\
+		&=\sigma^2\left(\frac1n+\frac{\bar x^2+x_0^2-2x_0\bar x}{S_{xx}}\right)\\
+		&=\sigma^2\left(\frac1n+\frac{(x_0-\bar x)^2}{S_{xx}}\right).
+	\end{align*}
+	The covariance term places the minimum at the sample mean age.
 \end{frame}
