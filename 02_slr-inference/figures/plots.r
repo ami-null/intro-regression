@@ -179,7 +179,10 @@ significance <- ggplot(sample_data, aes(u, v)) +
   facet_wrap(~panel) +
   labs(x = "Predictor", y = "Response", caption = "Simulated data") +
   theme_lecture() +
-  theme(strip.text = element_text(size = 15, face = "bold", lineheight = 1.05))
+  scale_x_continuous(breaks = c(0, 5, 10)) +
+  theme(strip.text = element_text(size = 15, face = "bold", lineheight = 1.05),
+        axis.text = element_text(size = 13), axis.title = element_text(size = 14),
+        plot.caption = element_text(size = 12))
 
 plots <- list("fig-fitted-line" = fitted_line,
               "fig-model-comparison" = comparison, "fig-decomposition" = decomposition,
@@ -188,7 +191,7 @@ plots <- list("fig-fitted-line" = fitted_line,
 # Canvas sizes in inches. A smaller canvas gives larger text on the slide.
 sizes <- list("fig-fitted-line" = c(5, 2.2), "fig-centring" = c(5.6, 2.4),
               "fig-ci-pi-band" = c(5.8, 2.5), "fig-model-comparison" = c(4.4, 2.4),
-              "fig-decomposition" = c(5, 3.6))
+              "fig-decomposition" = c(3.6, 2.6))
 for (key in names(plots)) {
   size <- if(is.null(sizes[[key]])) c(6.6, 3.6) else sizes[[key]]
   ggsave(file.path(out,paste0(key,".pdf")), plots[[key]], device = cairo_pdf,
