@@ -4,6 +4,36 @@
 		\mode<article>{\includegraphics[width=.78\linewidth]{#2}}
 	\end{center}}
 
+% Text links from the main slides to the proofs in the appendix
+% \linktarget{name} marks a proof and \prooflink{name} points to it.
+% Defined separately for each mode because \mode inside a sentence starts a new paragraph.
+% \proofnote{text} opens a proof by saying what it shows and where we use it.
+\newcommand{\proofnote}[1]{\begingroup\small\noindent #1\par\endgroup}
+\colorlet{linktext}{airforceblue!80!black}
+\newcommand{\textlink}[2]{\hyperlink{#1}{\textcolor{linktext}{#2}}}
+\mode<presentation>{
+	\newcommand{\linktarget}[1]{\hypertarget{#1}{}}
+	\newcommand{\prooflink}[2][proof in appendix]{(\textlink{#2}{#1})}
+}
+\mode<article>{
+	\newcommand{\linktarget}[1]{\hypertarget{#1}{}\label{#1}}
+	\newcommand{\prooflink}[2][proof in appendix]{(\textlink{#2}{#1}, page~\pageref*{#2})}
+}
+
+\begin{frame}{Learning Objectives}
+	By the end of this lecture you should be able to:
+	\begin{itemize}
+		\item state the sampling distributions of $\hat\beta_0$ and $\hat\beta_1$ under normal errors;
+		\item test hypotheses and construct confidence intervals for the slope and intercept;
+		\item construct the ANOVA table and use the $F$-test for significance of regression;
+		\item explain why $F_0=T_0^2$ in simple linear regression;
+		\item calculate and interpret $R^2$ and relate it to the correlation $r$;
+		\item distinguish a confidence interval for the mean response from a prediction interval for a new observation, and calculate both;
+		\item carry out these analyses in R and interpret the output.
+	\end{itemize}
+\end{frame}
+
+
 \section{From Estimation to Inference}
 
 \begin{frame}{The Propellant Data Revisited}
@@ -11,7 +41,7 @@
 	\[
 		\hat y=2627.82-37.15x,\qquad s=\sqrt{\MSRes}=96.11\text{ psi}.
 	\]
-	\slrplot[0.53]{../01_intro/figures/propellant_fitted_line.pdf}
+	\slrplot[0.53]{figures/fig-fitted-line.pdf}
 \end{frame}
 
 \begin{frame}{What Can We Learn from 20 Batches?}
@@ -61,14 +91,14 @@
 \end{frame}
 
 \begin{frame}{What Are the Sampling Distributions of the Estimators?}
-	If $\varepsilon_i\sim N(0,\sigma^2)$, both estimators are normal because each is a weighted sum of independent normal responses.
+	If $\varepsilon_i\sim N(0,\sigma^2)$, both estimators are normal because each is a weighted sum of independent normal responses \prooflink{app-normal}.
 	\begin{align*}
 		\hat\beta_0&=\bar Y-\bar x\hat\beta_1
 		\sim N\left(\beta_0,\sigma^2\left[\frac1n+\frac{\bar x^2}{S_{xx}}\right]\right),\\
 		\hat\beta_1&=\sum_i\frac{x_i-\bar x}{S_{xx}}Y_i
 		\sim N\left(\beta_1,\frac{\sigma^2}{S_{xx}}\right).
 	\end{align*}
-	We now know the sampling distributions of both estimators. How can we use them to test hypotheses and construct confidence intervals when $\sigma^2$ is unknown?
+	Both variances contain the unknown $\sigma^2$. We replace it with the Lecture~1 estimate $\hat\sigma^2=s^2=\MSRes=\SSRes/(n-2)$. How does this affect our tests and confidence intervals?
 \end{frame}
 
 % \begin{frame}{How the Spread of Ages Affects Precision}
@@ -130,10 +160,13 @@
 \section{Inference on Regression Coefficients}
 
 \begin{frame}{One Procedure for Both Coefficients}
-	Since $\sigma^2$ is unknown, use the Lecture~1 estimate $s^2=\MSRes=\SSRes/(n-2)$ in the standard errors. For either coefficient ($j=0,1$), test $H_0:\beta_j=b$ against $H_1:\beta_j\ne b$.
+	For either coefficient ($j=0,1$), test $H_0:\beta_j=b$ against $H_1:\beta_j\ne b$.
 	\[
 		T_0=\frac{\hat\beta_j-b}{\se(\hat\beta_j)}\sim t_{n-2}\quad\text{under }H_0.
 	\]
+	If we knew $\sigma^2$, this ratio would be standard normal. It follows a $t$ distribution because we estimate $\sigma^2$ with $\MSRes$ \prooflink{app-t}.
+	\svspace{0.35em}
+
 	Reject at level $\alpha$ if $|t_0|>t_{\alpha/2,n-2}$. Equivalently, reject if $b$ is outside the $100(1-\alpha)\%$ confidence interval
 	\[
 		\hat\beta_j\pm t_{\alpha/2,n-2}\se(\hat\beta_j).
@@ -160,6 +193,9 @@
 	\[
 		-37.15\pm 2.101(2.89)\approx(-43.22,-31.08).
 	\]
+	If we repeatedly sampled 20 batches at these ages, about 95\% of the intervals calculated this way would contain the true slope $\beta_1$.
+	\svspace{0.45em}
+
 	Using this interval, which of the five proposed slopes below would we reject at the 5\% level?
 	\begin{center}
 		\begin{tabular}{lrrrrr}
@@ -184,18 +220,18 @@
 	Our estimate extrapolates back from the youngest batch, aged two weeks.
 	\svspace{0.45em}
 
-	How could we make the intercept describe a typical batch age instead?
+	In Lecture~1, we centred age so that the intercept described a typical batch. How precisely do we estimate that intercept?
 \end{frame}
 
-\begin{frame}{Changing the Origin of Age}
+\begin{frame}{Recall: Centring Batch Age}
 	\slrplot[0.56]{figures/fig-centring.pdf}
-	The mean batch age is $\bar x\approx13.36$ weeks. With $x^*=x-\bar x$, the line is $\hat y=2131.36-37.15x^*$.
+	In Lecture~1, we measured age from its mean, $\bar x\approx13.36$ weeks. With $x^*=x-\bar x$, the line is $\hat y=2131.36-37.15x^*$.
 	\svspace{0.45em}
 
 	The orange point on the right gives the fitted strength at the mean age.
 \end{frame}
 
-\begin{frame}{What Changes When We Centre Age?}
+\begin{frame}{How Does Centring Affect the Standard Errors?}
 	\begin{center}
 		\begin{tabular}{lrr}
 			\toprule
@@ -228,11 +264,11 @@
 		\begin{minipage}{\comparisonwidth}
 			\scriptsize
 			% Leave room for the shared vertical axis to the left of the panels.
-			\noindent\hspace*{0.10\linewidth}%
+			\noindent\hspace*{0.12\linewidth}%
 			\makebox[0.44\linewidth]{$Y_i=\beta_0+\varepsilon_i$}%
 			\makebox[0.44\linewidth]{$Y_i=\beta_0+\beta_1x_i+\varepsilon_i$}\par
 			\noindent\includegraphics[width=\linewidth]{figures/fig-model-comparison.pdf}\par
-			\noindent\hspace*{0.10\linewidth}%
+			\noindent\hspace*{0.12\linewidth}%
 			\makebox[0.44\linewidth]{$\hat y_i=\bar y=2131.36$}%
 			\makebox[0.44\linewidth]{$\hat y_i=2627.82-37.15x_i$}
 		\end{minipage}
@@ -257,7 +293,7 @@
 			The line accounts for 422.16 psi of the 522.84 psi difference.
 			\svspace{0.35em}
 
-			The residual is 100.68 psi.
+			The residual $e_i$ (Lecture~1's $\hat\varepsilon_i$) is 100.68 psi.
 		\end{minipage}\hfill
 		\begin{minipage}{0.47\linewidth}
 			\includegraphics[width=\linewidth]{figures/fig-decomposition.pdf}
@@ -345,7 +381,7 @@
 \end{frame}
 
 \begin{frame}{Why Divide the Mean Squares?}
-	Recall from Lecture~1 that $\MSR=\hat\beta_1 S_{xy}$ in SLR and
+	In SLR, $\MSR=\SSR/1=\hat\beta_1 S_{xy}$. From the Lecture~1 appendix,
 	\[
 		\E[\MSR]=\sigma^2+\beta_1^2S_{xx},\qquad \E[\MSRes]=\sigma^2.
 	\]
@@ -371,7 +407,7 @@
 		\frac{\SSR}{\sigma^2}=\left(\frac{\hat\beta_1}{\sigma/\sqrt{S_{xx}}}\right)^2
 		\sim\chi^2_1.
 	\]
-	This is independent of $\SSRes/\sigma^2\sim\chi^2_{n-2}$ (see the appendix), so
+	This is independent of $\SSRes/\sigma^2\sim\chi^2_{n-2}$ \prooflink{app-ssr}, so
 	\[
 		F_0=\frac{\SSR/1}{\SSRes/(n-2)}=\frac{\MSR}{\MSRes}\sim F_{1,n-2}.
 	\]
@@ -406,7 +442,7 @@
 	This does not mean that individual predictions are 90.2\% accurate.
 	\svspace{0.45em}
 
-	With an intercept and $\SST>0$, $0\le R^2\le1$. How does $R^2$ relate to the correlation $r$ we used in Lecture~1 to measure strength and direction?
+	With an intercept and $\SST>0$, $0\le R^2\le1$. How does $R^2$ relate to the sample correlation $r$ from Lecture~1?
 \end{frame}
 
 \begin{frame}{Recovering the Correlation}
@@ -445,13 +481,13 @@
 \end{frame}
 
 \begin{frame}{What If We Fail to Reject a Zero Slope?}
-	With 20 observations, $p=0.3433$. We lack evidence of a linear association. Could we still have missed a nonzero slope?
+	In the simulated sample of 20 observations, $p=0.3433$. We lack evidence of a linear association. Could we still have missed a nonzero slope?
 	\[
 		\se(\hat\beta_1)=\frac{s}{\sqrt{S_{xx}}}
 	\]
 	\begin{itemize}
-		\item \textbf{Large $s$.} Batches of the same age may differ considerably in strength.
-		\item \textbf{Small $S_{xx}$.} We may have too few batches or too little variation in age to estimate the slope precisely.
+		\item \textbf{Large $s$.} Responses at the same predictor value may differ considerably.
+		\item \textbf{Small $S_{xx}$.} We may have too few observations or too little variation in the predictor to estimate the slope precisely.
 	\end{itemize}
 	The test can also miss a curve. If the mean first falls and then rises, the straight-line assumption fails.
 	\svspace{0.45em}
@@ -480,7 +516,7 @@
 		\Var(\hat Y_0)&=\Var(\bar Y)+(x_0-\bar x)^2\Var(\hat\beta_1)\\
 		&=\sigma^2h(x_0),\qquad h(x_0)=\frac1n+\frac{(x_0-\bar x)^2}{S_{xx}}.
 	\end{align*}
-	Only the observed ages and $x_0$ determine $h(x_0)$. It also gives both intercept variances.
+	Only the observed ages and $x_0$ determine $h(x_0)$ \prooflink[another proof in appendix]{app-meanvar}. It also gives both intercept variances.
 	\begin{align*}
 		\text{At manufacture:}\quad \Var(\hat\beta_0)&=\sigma^2h(0)=\sigma^2\left(\frac1n+\frac{\bar x^2}{S_{xx}}\right),\\
 		\text{At the mean age:}\quad \Var(\bar Y)&=\sigma^2h(\bar x)=\sigma^2/n.
@@ -490,7 +526,7 @@
 
 
 \begin{frame}{Confidence Interval for Mean Strength}
-	Use the same approach as for the coefficients. At a fixed age $x_0$, $\hat Y_0$ is normal with mean $\mu_0$ and variance $\sigma^2 h(x_0)$. Like the coefficients, it is independent of $s^2$.
+	Use the same approach as for the coefficients. At a fixed age $x_0$, $\hat Y_0$ is normal with mean $\mu_0$ and variance $\sigma^2 h(x_0)$. Like the coefficients, it is independent of $s^2$ \prooflink{app-ssres}.
 	\[
 		\frac{\hat Y_0-\mu_0}{s\sqrt{h(x_0)}}\sim t_{n-2}
 		\quad\Longrightarrow\quad
@@ -566,7 +602,7 @@
 	\begin{itemize}
 		\item Both intervals are narrowest at $\bar x$ and widen as we move away. At a fixed distance, larger $S_{xx}$ narrows them and larger $s$ widens them.
 		\item Even a precisely estimated line leaves uncertainty about a new batch.
-		\item Both intervals assume the trend continues beyond the observed ages of 2 to 25 weeks. We have no data to check that assumption at 100 weeks. The line predicts $-1088$ psi there, a physically impossible strength.
+		\item Predicting outside the observed ages of 2 to 25 weeks assumes that the linear trend continues there. We have no data to check that assumption at 100 weeks. The line predicts $-1088$ psi at that age, a physically impossible strength.
 	\end{itemize}
 \end{frame}
 
@@ -589,10 +625,14 @@ summary(fit)
 			\bottomrule
 		\end{tabular}
 	\end{center}
+	\small
 	Each row tests a zero coefficient. The residual standard error is $s=96.11$ psi on 18 df.
 	\svspace{0.45em}
 
 	Multiple R-squared is $0.902$. We return to adjusted $R^2$ in multiple regression.
+	\svspace{0.3em}
+
+	R prints the intercept's $t$ value as 59.48 because it rounds twice.
 \end{frame}
 
 \begin{frame}[fragile]{Checking the ANOVA Table and Coefficient Intervals}
@@ -817,7 +857,7 @@ round(predict(fit, new, interval = "prediction"), 2)
 \begin{frame}{Exercises: Theory and Simulation (MPV Chapter 2)}
 	\small
 	\begin{itemize}
-		\item \textbf{2.26(a):} Show that $\E[\MSR] = \sigma^2 + \beta_1^2 S_{xx}$. (In Lecture~1 you showed $\E[\MSRes] = \sigma^2$.)
+		\item \textbf{2.26(a):} Show that $\E[\MSR] = \sigma^2 + \beta_1^2 S_{xx}$. (Compare with the Lecture~1 appendix.)
 		\item \textbf{2.31:} Prove that the maximum value of $R^2$ is less than $1$ if the data contain repeated (different) observations on $y$ at the same value of $x$.
 		\item \textbf{2.32(c):} When the intercept $\beta_0$ is known, find a $100(1-\alpha)\%$ CI for $\beta_1$. Is it narrower than the interval when both parameters are unknown?
 		\item \textbf{2.33:} Find $\Var(e_i)$ for the least-squares residuals $e_i = y_i - \hat y_i$. Is the variance constant? Discuss.
@@ -845,7 +885,28 @@ round(predict(fit, new, interval = "prediction"), 2)
 	\end{center}
 \end{frame}
 
+\begin{frame}{Why Are the Estimators Normal?}
+	\linktarget{app-normal}\proofnote{We prove that both estimators are normal. We use this result in ``What Are the Sampling Distributions of the Estimators?''}
+	\svspace{0.35em}
+
+	Let $c_i=(x_i-\bar x)/S_{xx}$. From Lecture~1, $\sum_i c_i=0$ and $\sum_i c_i^2=1/S_{xx}$.
+	\[
+		\hat\beta_1=\sum_i c_iY_i,\qquad
+		\hat\beta_0=\bar Y-\bar x\hat\beta_1=\sum_i d_iY_i,\quad d_i=\frac1n-\bar xc_i.
+	\]
+	The $Y_i$ are independent and normal, so any weighted sum of them is normal. Lecture~1 gave both means. The variances are
+	\begin{align*}
+		\Var(\hat\beta_1)&=\sigma^2\sum_i c_i^2=\frac{\sigma^2}{S_{xx}},\\
+		\Var(\hat\beta_0)&=\sigma^2\sum_i d_i^2
+		=\sigma^2\Big(\frac1n-\frac{2\bar x}{n}\sum_i c_i+\bar x^2\sum_i c_i^2\Big)
+		=\sigma^2\left(\frac1n+\frac{\bar x^2}{S_{xx}}\right).
+	\end{align*}
+\end{frame}
+
 \begin{frame}{Joint Distribution of the Coefficients}
+	\proofnote{We find the covariance of the two coefficients. We use it in ``An Alternative Derivation of Mean Response Variance''.}
+	\svspace{0.35em}
+
 	For fixed ages, every linear combination of $\hat\beta_0$ and $\hat\beta_1$ is a linear combination of the normal responses. Thus the pair is jointly normal with means $\beta_0,\beta_1$.
 	\svspace{0.45em}
 
@@ -858,54 +919,153 @@ round(predict(fit, new, interval = "prediction"), 2)
 	The centred intercept $\bar Y$ and slope are independent under normality.
 \end{frame}
 
-\begin{frame}{Two Directions Used by the Fitted Line}
+\begin{frame}{Why Does the Test Statistic Follow a $t$ Distribution?}
+	\linktarget{app-t}\proofnote{We prove the $t$ distribution that we use in ``One Procedure for Both Coefficients''.}
+	\svspace{0.35em}
+
+	By definition, if $Z\sim N(0,1)$ and $U\sim\chi^2_\nu$ are independent, then
+	\[
+		\frac{Z}{\sqrt{U/\nu}}\sim t_\nu.
+	\]
+	For the slope, we take
+	\[
+		Z=\frac{\hat\beta_1-\beta_1}{\sigma/\sqrt{S_{xx}}},\qquad
+		U=\frac{\SSRes}{\sigma^2}=\frac{(n-2)s^2}{\sigma^2},\qquad \nu=n-2.
+	\]
+	We already know that $Z\sim N(0,1)$. We still need to prove two facts.
+	\begin{enumerate}
+		\item $U\sim\chi^2_{n-2}$.
+		\item $U$ is independent of $\hat\beta_0$ and $\hat\beta_1$.
+	\end{enumerate}
+	Steps 1 to 5 prove both. We then form each $t$ ratio.
+\end{frame}
+
+\begin{frame}{Step 1: Two Directions Used by the Fitted Line}
 	Write $Z_i=\varepsilon_i/\sigma$. The $Z_i$ are independent standard normals. Define
 	\[
-		A=\sum_i\frac{1}{\sqrt n}Z_i,\qquad
-		B=\sum_i\frac{x_i-\bar x}{\sqrt{S_{xx}}}Z_i.
+		A=\sum_i a_iZ_i,\quad a_i=\frac{1}{\sqrt n},\qquad
+		B=\sum_i b_iZ_i,\quad b_i=\frac{x_i-\bar x}{\sqrt{S_{xx}}}.
 	\]
-	Both sets of weights have squared sum one. Their cross-products sum to zero since $\sum_i(x_i-\bar x)=0$. Thus $A,B$ are independent standard normals.
+	Both sets of weights have squared sum one, and their cross-products sum to zero.
 	\[
-		\bar Y=\beta_0+\beta_1\bar x+\sigma A/\sqrt n,\qquad
-		\hat\beta_1=\beta_1+\sigma B/\sqrt{S_{xx}}.
+		\sum_i a_i^2=\frac nn=1,\qquad
+		\sum_i b_i^2=\frac{S_{xx}}{S_{xx}}=1,\qquad
+		\sum_i a_ib_i=\frac{\sum_i(x_i-\bar x)}{\sqrt{nS_{xx}}}=0.
+	\]
+	So $\Var(A)=\Var(B)=1$ and $\Cov(A,B)=0$. Since $A$ and $B$ are jointly normal, zero covariance makes them independent standard normals.
+\end{frame}
+
+\begin{frame}{Step 2: The Coefficients Depend Only on $A$ and $B$}
+	Averaging $Y_i=\beta_0+\beta_1x_i+\sigma Z_i$ gives
+	\[
+		\bar Y=\beta_0+\beta_1\bar x+\frac{\sigma}{n}\sum_i Z_i
+		=\beta_0+\beta_1\bar x+\frac{\sigma A}{\sqrt n}.
+	\]
+	Using $\sum_i(x_i-\bar x)=0$ and $\sum_i(x_i-\bar x)x_i=S_{xx}$,
+	\[
+		\hat\beta_1=\frac{\sum_i(x_i-\bar x)Y_i}{S_{xx}}
+		=\beta_1+\frac{\sigma}{S_{xx}}\sum_i(x_i-\bar x)Z_i
+		=\beta_1+\frac{\sigma B}{\sqrt{S_{xx}}}.
+	\]
+	Substituting both into $\hat\beta_0=\bar Y-\bar x\hat\beta_1$,
+	\[
+		\hat\beta_0=\beta_0+\sigma\left(\frac{A}{\sqrt n}-\frac{\bar xB}{\sqrt{S_{xx}}}\right).
 	\]
 \end{frame}
 
-\begin{frame}{The Remaining $n-2$ Directions}
-	Complete the two weight vectors to an orthonormal basis. Call the remaining coordinates of the standardised errors $C_3,\ldots,C_n$.
+\begin{frame}{Step 3: The Remaining $n-2$ Directions}
+	The weight vectors of $A$ and $B$ are orthogonal unit vectors. Add $n-2$ more vectors to get an orthonormal basis. Call the remaining coordinates of the standardised errors $C_3,\ldots,C_n$.
 	\svspace{0.45em}
 
-	An orthogonal change of coordinates preserves the sum of squares and has absolute Jacobian one. The joint density is therefore proportional to
+	An orthogonal change of coordinates preserves the sum of squares,
+	\[
+		\sum_i Z_i^2=A^2+B^2+\sum_{j=3}^n C_j^2,
+	\]
+	and has absolute Jacobian one, so the joint density is proportional to
 	\[
 		\exp\left[-\tfrac12\left(A^2+B^2+\sum_{j=3}^n C_j^2\right)\right].
 	\]
 	It factors into standard normal densities. All $n$ coordinates are independent.
 \end{frame}
 
-\begin{frame}{Why the Residual Sum of Squares Is Independent}
-	Subtracting the fitted line removes the first two directions,
+\begin{frame}{Step 4: Writing the Residuals in Terms of $A$ and $B$}
+	The fitted line passes through $(\bar x,\bar Y)$, so $e_i=(Y_i-\bar Y)-\hat\beta_1(x_i-\bar x)$. From Step~2,
 	\[
-		\frac{e_i}{\sigma}=Z_i-\frac{A}{\sqrt n}
-		-\frac{(x_i-\bar x)B}{\sqrt{S_{xx}}}.
+		Y_i-\bar Y=\beta_1(x_i-\bar x)+\sigma Z_i-\frac{\sigma A}{\sqrt n},\qquad
+		\hat\beta_1=\beta_1+\frac{\sigma B}{\sqrt{S_{xx}}}.
 	\]
-	By orthogonality,
+	Substitute both. The terms in $\beta_1$ cancel.
 	\[
-		\frac{\SSRes}{\sigma^2}=\sum_i Z_i^2-A^2-B^2
-		=\sum_{j=3}^n C_j^2\sim\chi^2_{n-2}.
+		\frac{e_i}{\sigma}=Z_i-\frac{A}{\sqrt n}-\frac{(x_i-\bar x)B}{\sqrt{S_{xx}}}
+		=Z_i-a_iA-b_iB.
 	\]
-	Both fitted coefficients depend only on $A,B$, so the residual sum of squares is independent of the coefficient pair.
+	Subtracting the fitted line removes the first two directions from the errors.
+\end{frame}
+
+\begin{frame}{Step 5: The Residual Sum of Squares}
+	\linktarget{app-ssres}Square and sum, using $\sum_i a_iZ_i=A$, $\sum_i b_iZ_i=B$, $\sum_i a_i^2=\sum_i b_i^2=1$ and $\sum_i a_ib_i=0$.
+	\begin{align*}
+		U=\frac{\SSRes}{\sigma^2}&=\sum_i(Z_i-a_iA-b_iB)^2\\
+		&=\sum_i Z_i^2-2A^2-2B^2+A^2+B^2\\
+		&=\sum_i Z_i^2-A^2-B^2=\sum_{j=3}^n C_j^2\sim\chi^2_{n-2}.
+	\end{align*}
+	The last line uses Step~3. This proves the first fact.
+	\svspace{0.45em}
+
+	By Step~2, both coefficients depend only on $A$ and $B$. These are independent of $C_3,\ldots,C_n$ and hence of $U$. This proves the second fact.
+\end{frame}
+
+\begin{frame}{The $t$ Ratio for the Slope}
+	\proofnote{We complete the proof for the slope test and interval in ``One Procedure for Both Coefficients''.}
+	\svspace{0.35em}
+
+	From Step~2, $Z=(\hat\beta_1-\beta_1)/(\sigma/\sqrt{S_{xx}})=B\sim N(0,1)$, independent of $U$. Since $U/(n-2)=s^2/\sigma^2$,
+	\[
+		\frac{Z}{\sqrt{U/(n-2)}}
+		=\frac{\hat\beta_1-\beta_1}{\sigma/\sqrt{S_{xx}}}\cdot\frac{\sigma}{s}
+		=\frac{\hat\beta_1-\beta_1}{s/\sqrt{S_{xx}}}
+		=\frac{\hat\beta_1-\beta_1}{\se(\hat\beta_1)}\sim t_{n-2}.
+	\]
+	The unknown $\sigma$ cancels. Under $H_0:\beta_1=b$, replacing $\beta_1$ with $b$ gives $T_0\sim t_{n-2}$.
+	\svspace{0.45em}
+
+	With $\sigma$ in the denominator, the ratio would be standard normal. The estimate $s$ varies from sample to sample, which gives the $t$ distribution its heavier tails.
+\end{frame}
+
+\begin{frame}{The $t$ Ratio for the Intercept}
+	\proofnote{We complete the proof for the intercept test and interval in ``One Procedure for Both Coefficients''.}
+	\svspace{0.35em}
+
+	Let $h_0=1/n+\bar x^2/S_{xx}$, so $\Var(\hat\beta_0)=\sigma^2h_0$. From Step~2,
+	\[
+		Z=\frac{\hat\beta_0-\beta_0}{\sigma\sqrt{h_0}}
+		=\frac{1}{\sqrt{h_0}}\left(\frac{A}{\sqrt n}-\frac{\bar xB}{\sqrt{S_{xx}}}\right).
+	\]
+	This is normal with mean zero and variance $(1/n+\bar x^2/S_{xx})/h_0=1$. It depends only on $A$ and $B$, so it is independent of $U$. Therefore
+	\[
+		\frac{Z}{\sqrt{U/(n-2)}}
+		=\frac{\hat\beta_0-\beta_0}{s\sqrt{h_0}}
+		=\frac{\hat\beta_0-\beta_0}{\se(\hat\beta_0)}\sim t_{n-2}.
+	\]
+	Under $H_0:\beta_0=b$, replacing $\beta_0$ with $b$ gives $T_0\sim t_{n-2}$.
 \end{frame}
 
 \begin{frame}{The Regression Sum of Squares Under the Null}
-	When $\beta_1=0$, $\hat\beta_1=\sigma B/\sqrt{S_{xx}}$. Therefore
+	\linktarget{app-ssr}\proofnote{We prove that $F_0\sim F_{1,n-2}$ under $H_0$. We use this result in ``The $F$-Test for Significance of Regression''.}
+	\svspace{0.35em}
+
+	From Step~2, $\hat\beta_1=\sigma B/\sqrt{S_{xx}}$ when $\beta_1=0$. Therefore
 	\[
 		\frac{\SSR}{\sigma^2}
 		=\frac{\hat\beta_1^2 S_{xx}}{\sigma^2}=B^2\sim\chi^2_1.
 	\]
-	This uses only $B$, whereas the residual sum of squares uses only $C_3,\ldots,C_n$. Their independence justifies the $F$ reference distribution.
+	This uses only $B$, whereas the residual sum of squares uses only $C_3,\ldots,C_n$ (Step~5). Their independence justifies the $F$ reference distribution.
 \end{frame}
 
 \begin{frame}{An Alternative Derivation of Mean Response Variance}
+	\linktarget{app-meanvar}\proofnote{We derive $\Var(\hat Y_0)$ in a second way. We use this variance in ``Variance of the Estimated Mean Response''.}
+	\svspace{0.35em}
+
 	Starting with $\hat Y_0=\hat\beta_0+x_0\hat\beta_1$ gives
 	\begin{align*}
 		\Var(\hat Y_0)&=\Var(\hat\beta_0)+x_0^2\Var(\hat\beta_1)
