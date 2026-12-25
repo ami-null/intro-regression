@@ -1,3 +1,20 @@
+% Text links from the main slides to the proofs in the appendix
+% \linktarget{name} marks a proof and \prooflink{name} points to it.
+% Defined separately for each mode because \mode inside a sentence starts a new paragraph.
+% \proofnote{text} opens a proof by saying what it shows and where we use it.
+\newcommand{\proofnote}[1]{\begingroup\small\noindent #1\par\endgroup}
+\colorlet{linktext}{airforceblue!80!black}
+\newcommand{\textlink}[2]{\hyperlink{#1}{\textcolor{linktext}{#2}}}
+\mode<presentation>{
+	\newcommand{\linktarget}[1]{\hypertarget{#1}{}}
+	\newcommand{\prooflink}[2][proof in appendix]{(\textlink{#2}{#1})}
+}
+\mode<article>{
+	\newcommand{\linktarget}[1]{\hypertarget{#1}{}\label{#1}}
+	\newcommand{\prooflink}[2][proof in appendix]{(\textlink{#2}{#1}, page~\pageref*{#2})}
+}
+
+
 \begin{frame}{Learning Objectives}
 	By the end of this lecture you should be able to:
 	\begin{itemize}
@@ -99,7 +116,7 @@
 \end{frame}
 
 
-\begin{frame}{Interpretation of the Parameters}
+\begin{frame}{Interpretation of the Estimates}
 	\begin{center}
 		% Schematic diagram of the regression line
 		\begin{tikzpicture}[scale=1]
@@ -302,17 +319,17 @@
 	\mode<presentation>{\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}}
 	Recall the sample covariance and the sample variance of $x$.
 	\[
-		s_{xy}=\frac{S_{xy}}{n-1},\qquad s_x^2=\frac{S_{xx}}{n-1}
+		\widehat{\Cov}(X,Y)=\frac{S_{xy}}{n-1},\qquad \widehat{\Var}(X)=\frac{S_{xx}}{n-1}
 	\]
 	\pause
 	The common factor $1/(n-1)$ cancels in the ratio.
 	\[
-		\boxed{\hat\beta_1=\frac{S_{xy}}{S_{xx}}=\frac{s_{xy}}{s_x^2}}
+		\boxed{\hat\beta_1=\frac{S_{xy}}{S_{xx}}=\frac{\widehat{\Cov}(X,Y)}{\widehat{\Var}(X)}}
 	\]
 	\pause
-	For $s_x,s_y>0$, we can also use the sample correlation.
+	For sample SDs $s_x,s_y>0$, we can also use the sample correlation.
 	\[
-		r=\frac{s_{xy}}{s_xs_y}
+		r=\frac{\widehat{\Cov}(X,Y)}{s_xs_y}
 		\quad\Longrightarrow\quad
 		\boxed{\hat\beta_1=r\frac{s_y}{s_x}}
 	\]
@@ -434,6 +451,8 @@
 \end{frame}
 
 
+% Keep the heading with its table in the article
+\mode<article>{\Needspace{18\baselineskip}}
 \begin{frame}{Fitted Values and Residuals}
 	\begin{center}
 		\begin{columns}[T]
@@ -513,6 +532,8 @@ sigma(fit)^2
 \end{frame}
 
 
+% Keep the section heading with its text in the article
+\mode<article>{\Needspace{12\baselineskip}}
 \section{Properties of the OLS Estimators}
 
 
@@ -521,12 +542,12 @@ sigma(fit)^2
 	\[
 		\hat\beta_1 = \frac{\sum_i (x_i - \bar x)(Y_i - \bar Y)}{S_{xx}} = \frac{\sum_i (x_i - \bar x) Y_i}{S_{xx}} = \sum_{i=1}^n c_i Y_i, \qquad c_i = \frac{x_i - \bar x}{S_{xx}}
 	\]
-	The weights $c_i$ depend only on the $x_i$. When we keep the $x_i$ fixed and collect new responses, the weights stay the same. So $\hat\beta_1$ is a \textbf{linear} estimator, and $\hat\beta_0 = \bar Y - \hat\beta_1\bar x$ is linear in the $Y_i$ too. This is the starting point for the mean and variance results below (proofs in the appendix).
+	The weights $c_i$ depend only on the $x_i$. When we keep the $x_i$ fixed and collect new responses, the weights stay the same. So $\hat\beta_1$ is a \textbf{linear} estimator, and $\hat\beta_0 = \bar Y - \hat\beta_1\bar x$ is linear in the $Y_i$ too. This is the starting point for the mean and variance results below \prooflink[proofs in appendix]{app-weights}.
 \end{frame}
 
 
 \begin{frame}{Mean and Variance of the OLS Estimators}
-	Treating the $x_i$ as fixed, under the SLR assumptions (proofs in the appendix):
+	Treating the $x_i$ as fixed, under the SLR assumptions the estimators have these means \prooflink{app-mean} and variances \prooflink{app-variance}:
 	\[
 		\boxed{\E[\hat\beta_0] = \beta_0, \qquad \E[\hat\beta_1] = \beta_1}
 	\]
@@ -563,7 +584,7 @@ sigma(fit)^2
 	\[
 		\SSRes = \sum_{i=1}^n \hat\varepsilon_i^2 = \sum_{i=1}^n (y_i - \hat y_i)^2
 	\]
-	The appendix shows that $\E[\SSRes]=(n-2)\sigma^2$.
+	We can show that $\E[\SSRes]=(n-2)\sigma^2$ \prooflink{app-ssres}.
 	\pause
 
 	Dividing by $n-2$ therefore gives an unbiased estimator of $\sigma^2$.
@@ -839,8 +860,13 @@ sigma(fit)^2
 	\[
 		\hat\beta_1 = \frac{160}{60} = \frac{8}{3} \approx 2.67, \qquad \hat\beta_0 = 70 - \frac{8}{3}(5) \approx 56.67
 	\]
+	The fitted line is
 	\[
-		\hat y = 56.67 + \frac{8}{3}(8) = 78.0
+		\boxed{\hat y = 56.67 + 2.67x}
+	\]
+	For a student who studies 8 hours, the predicted score is
+	\[
+		\hat y = 56.67 + \frac{8}{3}(8) = 78.0.
 	\]
 	Each extra hour of study is associated with about 2.7 more points on average; a student who does not study at all is predicted to score about 57 (meaningful only if some students in the sample studied close to 0 hours).
 \end{frame}
@@ -942,8 +968,8 @@ sigma(fit)^2
 	\small
 	\begin{itemize}
 		\item \textbf{2.23(a, b):} Simulate 500 samples from $Y = 50 + 10x + \varepsilon$, $\varepsilon \sim N(0, 16)$, with one observation at each $x = 1, 1.5, \dots, 10$. Plot histograms of $\hat\beta_0$, $\hat\beta_1$ and the estimate of $\E[Y \mid X = 5]$. Where are they centred, and why?
-		\item \textbf{2.25:} Show that $\Cov(\hat\beta_0, \hat\beta_1) = -\bar x\sigma^2/S_{xx}$ and that $\Cov(\bar Y, \hat\beta_1) = 0$. See \emph{The Centred Intercept and the Slope} in the appendix for the second result.
-		\item \textbf{2.26(b):} Show that $\E[\MSRes] = \sigma^2$ (compare with the derivation in the appendix).
+		\item \textbf{2.25:} Show that $\Cov(\hat\beta_0, \hat\beta_1) = -\bar x\sigma^2/S_{xx}$ and that $\Cov(\bar Y, \hat\beta_1) = 0$. See \emph{The Centred Intercept and the Slope} \prooflink[proof in appendix]{app-centred} for the second result.
+		\item \textbf{2.26(b):} Show that $\E[\MSRes] = \sigma^2$ \prooflink[compare with the derivation in appendix]{app-ssres}.
 	\end{itemize}
 \end{frame}
 
@@ -967,6 +993,9 @@ sigma(fit)^2
 
 
 \begin{frame}{Properties of the Weights $c_i$}
+	\linktarget{app-weights}\proofnote{The proofs that follow need three facts about the weights in ``$\hat\beta_1$ Is a Linear Combination of the $Y_i$''.}
+	\svspace{0.3em}
+
 	Recall $\hat\beta_1 = \sum_i c_i Y_i$ with $c_i = \dfrac{x_i - \bar x}{S_{xx}}$. We use $\sum_i(x_i-\bar x)=0$ below.
 	\[
 		\sum_i c_i = \frac{1}{S_{xx}}\sum_i(x_i - \bar x) = \frac{1}{S_{xx}}\left(\sum_i x_i - n\bar x\right) = 0
@@ -982,6 +1011,9 @@ sigma(fit)^2
 
 
 \begin{frame}{Unbiasedness of $\hat\beta_1$}
+	\linktarget{app-mean}\proofnote{Why is the slope estimator unbiased? This proof gives the result stated in ``Mean and Variance of the OLS Estimators''.}
+	\svspace{0.3em}
+
 	Treating the $x_i$ as fixed and using $Y_i = \beta_0 + \beta_1 x_i + \varepsilon_i$:
 	\[
 		\E[\hat\beta_1] = \E\left[\sum_i c_i Y_i\right] = \sum_i c_i \E[Y_i] = \sum_i c_i(\beta_0 + \beta_1 x_i)
@@ -997,6 +1029,9 @@ sigma(fit)^2
 
 
 \begin{frame}{A Preliminary Result: $\E[\bar Y]$}
+	\proofnote{Before we show that $\hat\beta_0$ is unbiased, we need the mean of $\bar Y$.}
+	\svspace{0.3em}
+
 	Since $Y_i = \beta_0 + \beta_1 x_i + \varepsilon_i$ with $\E[\varepsilon_i] = 0$:
 	\[
 		\E[Y_i] = \beta_0 + \beta_1 x_i
@@ -1009,6 +1044,9 @@ sigma(fit)^2
 
 
 \begin{frame}{Unbiasedness of $\hat\beta_0$}
+	\proofnote{``Mean and Variance of the OLS Estimators'' also states that the intercept estimator is unbiased. The proof combines the two previous results.}
+	\svspace{0.3em}
+
 	Using $\hat\beta_0 = \bar Y - \hat\beta_1 \bar x$ and $\E[\bar Y] = \beta_0 + \beta_1 \bar x$:
 	\[
 		\E[\hat\beta_0] = \E[\bar Y] - \bar x\, \E[\hat\beta_1] = (\beta_0 + \beta_1 \bar x) - \bar x \beta_1
@@ -1021,6 +1059,9 @@ sigma(fit)^2
 
 
 \begin{frame}{Variance of $\hat\beta_1$}
+	\linktarget{app-variance}\proofnote{The sum of the squared weights gives the slope variance in ``Mean and Variance of the OLS Estimators''.}
+	\svspace{0.3em}
+
 	Because the $\varepsilon_i$ are independent with common variance $\sigma^2$, and $\hat\beta_1 = \sum_i c_i Y_i$ with $\Var(Y_i) = \sigma^2$:
 	\[
 		\Var(\hat\beta_1) = \sum_i c_i^2 \Var(Y_i) = \sigma^2 \sum_i c_i^2 = \frac{\sigma^2}{S_{xx}}
@@ -1029,6 +1070,9 @@ sigma(fit)^2
 
 
 \begin{frame}{Variance of $\hat\beta_0$}
+	\proofnote{Next is the intercept variance from ``Mean and Variance of the OLS Estimators''. The derivation has two parts, and this is the first.}
+	\svspace{0.3em}
+
 	Using $\hat\beta_0 = \bar Y - \hat\beta_1\bar x$:
 	\begin{align*}
 		\Var(\hat\beta_0) &= \Var(\bar Y) + \bar x^2\Var(\hat\beta_1) - 2\Cov(\bar Y, \hat\beta_1 \bar x) \\
@@ -1039,6 +1083,9 @@ sigma(fit)^2
 
 
 \begin{frame}{Variance of $\hat\beta_0$ (cont.)}
+	\proofnote{In this second part, the covariance term turns out to be zero.}
+	\svspace{0.3em}
+
 	\begin{align*}
 		&= \sigma^2\left(\frac{1}{n} + \frac{\bar x^2}{S_{xx}}\right) - 2\bar x\sum_{i=1}^n c_i\Cov\left(\frac{1}{n}\sum_{j=1}^n Y_j,\ Y_i\right) \\
 		&= \sigma^2\left(\frac{1}{n} + \frac{\bar x^2}{S_{xx}}\right) - 2\bar x\sum_{i=1}^n c_i\cdot\frac{\sigma^2}{n} \\
@@ -1052,6 +1099,9 @@ sigma(fit)^2
 
 
 \begin{frame}{The Centred Intercept and the Slope}
+	\linktarget{app-centred}\proofnote{Centring makes the intercept and slope estimators uncorrelated. Exercise 2.25 in ``Exercises: Theory and Simulation'' refers to this result.}
+	\svspace{0.3em}
+
 	For fixed $x_i$, the centred intercept estimator is $\hat\beta_0^*=\bar Y$. The errors are uncorrelated with common variance $\sigma^2$, so
 	\[
 		\Var(\hat\beta_0^*)=\Var(\bar Y)
@@ -1072,6 +1122,9 @@ sigma(fit)^2
 
 
 \begin{frame}{Why $\E[\SSRes] = (n-2)\sigma^2$: Rewriting the Residual}
+	\linktarget{app-ssres}\proofnote{We divide by $n-2$ in ``Estimating the Error Variance $\sigma^2$'' because of this result. The proof starts here by rewriting the residual, and it ends with ``The Final Result''.}
+	\svspace{0.3em}
+
 	Recall $\hat\beta_0 = \bar Y - \hat\beta_1 \bar x$. Substituting into $\hat Y_i = \hat\beta_0 + \hat\beta_1 x_i$:
 	\[
 		\hat Y_i = (\bar Y - \hat\beta_1\bar x) + \hat\beta_1 x_i = \bar Y + \hat\beta_1(x_i - \bar x)
@@ -1149,6 +1202,9 @@ sigma(fit)^2
 
 
 \begin{frame}{The Final Result}
+	\proofnote{This last step completes the proof for ``Estimating the Error Variance $\sigma^2$''.}
+	\svspace{0.3em}
+
 	Substitute the expectations of $S_{yy}$ and $\hat\beta_1 S_{xy}$ into the residual sum of squares.
 	\[
 		\E[\SSRes] = \E[S_{yy}] - \E[\hat\beta_1 S_{xy}] = \big[\beta_1^2 S_{xx} + (n-1)\sigma^2\big] - \big[\sigma^2 + \beta_1^2 S_{xx}\big]
