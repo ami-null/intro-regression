@@ -91,8 +91,8 @@
 
 \begin{frame}{The Log-Likelihood for Different Slopes}
 	Fix the intercept at 2627.82 and $\sigma^2$ at 8312.74 for the propellant data. How does $\ell$ change with the slope $\beta_1$?
-	\slrplot[0.46]{figures/fig-slope-loglik.pdf}
-	The curve peaks at $-37.15$, the least-squares slope \prooflink[two of these lines in appendix]{app-slopes}. The highest point is still there when the intercept can change too \prooflink[contour plot in appendix]{app-contour}. Is this a coincidence?
+	\slrplot[0.52]{figures/fig-slope-loglik.pdf}
+	The curve peaks at $-37.15$, the least-squares slope \prooflink[two of these lines in appendix]{app-slopes}. Is this a coincidence?
 \end{frame}
 
 
@@ -114,7 +114,7 @@
 		\boxed{\hat\beta_{1,\ML}=\hat\beta_1=\frac{S_{xy}}{S_{xx}},\qquad
 		\hat\beta_{0,\ML}=\hat\beta_0=\bar y-\hat\beta_1\bar x}
 	\]
-	The same line is best for every value of $\sigma^2$, and its algebraic properties from Lecture~1 still hold. If the errors are not normal, the ML line can differ \prooflink[example in appendix]{app-laplace}.
+	The same line is best for every value of $\sigma^2$ \prooflink[contour plot in appendix]{app-contour}, and its algebraic properties from Lecture~1 still hold. If the errors are not normal, the ML line can differ \prooflink[example in appendix]{app-laplace}.
 \end{frame}
 
 
@@ -186,7 +186,7 @@
 			\bottomrule
 		\end{tabular}
 	\end{center}
-	The ML estimator is biased, yet its MSE is smaller.
+	The ML estimator is biased, yet its MSE is smaller. Many books and programs write MSE for $\MSRes$. Here, MSE always means mean squared error.
 \end{frame}
 
 
@@ -264,7 +264,7 @@
 			\bottomrule
 		\end{tabular}
 	\end{center}
-	Adding a predictor cannot lower $\ell_{\max}$. Least squares searches over all lines, including the horizontal line at $\bar y$, so adding a predictor cannot increase $\SSRes$. A smaller $\SSRes$ gives a larger $\ell_{\max}$.
+	Adding a predictor cannot lower $\ell_{\max}$. Least squares searches over all lines, including the horizontal line at $\bar y$, so adding a predictor cannot increase $\SSRes$. A smaller $\SSRes$ gives a larger $\ell_{\max}$. Compare $\ell_{\max}$ only for models of the same response, not for a model of $y$ and a model of $\ln y$.
 	\svspace{0.4em}
 
 	Is an increase of 23.2 large enough to matter? In SLR, the $F$-test already answers this, and a test based on $\ell_{\max}$ uses the same information \prooflink[derivation in appendix]{app-lr}.
@@ -388,7 +388,7 @@ logLik(fit)
 
 
 \begin{frame}{The Log-Likelihood for Different Lines}
-	\linktarget{app-contour}\proofnote{In ``The Log-Likelihood for Different Slopes'', the intercept was fixed at 2627.82 (dashed line). Here both coefficients can change, and $\sigma^2$ is still 8312.74.}
+	\linktarget{app-contour}\proofnote{In ``The Log-Likelihood for Different Slopes'', the intercept was fixed at 2627.82 (dashed line). Here both coefficients can change, as in ``Maximizing over $\beta_0$ and $\beta_1$''. We keep $\sigma^2$ at 8312.74.}
 	\begin{columns}[c]
 		\begin{column}{.62\textwidth}
 			\centering
