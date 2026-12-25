@@ -87,6 +87,35 @@ slope_curve <- ggplot(g, aes(slope, ll)) +
   scale_y_continuous(expand = expansion(mult = c(.05, .12))) +
   labs(x = expression(paste("Slope ", beta[1], " (psi per week)")), y = "Log-likelihood") + theme_lecture()
 
+# Contours of the log-likelihood in the intercept and slope, variance held fixed
+paper <- "#fafafa"  # slide background, behind the labels
+sxx <- sum((x - mean(x))^2)
+llmax <- loglik(b0, b1, s2_ml)
+ellipse <- function(level, th = seq(0, 2*pi, length.out = 361)) {
+  k <- 2*s2_ml*(llmax - level)
+  db <- sqrt(k/sxx)*sin(th)
+  data.frame(level, slope = b1 + db, int = b0 + sqrt(k/n)*cos(th) - mean(x)*db)
+}
+levels <- seq(-120, -140, by = -5)
+rings <- do.call(rbind, lapply(levels, ellipse))
+tips <- do.call(rbind, lapply(levels, ellipse, th = -pi/2))
+stopifnot(max(abs(mapply(loglik, rings$int, rings$slope, s2_ml) - rings$level)) < 1e-6)
+marks <- data.frame(slope = c(b1, -30), int = b0)
+marks$ll <- mapply(loglik, marks$int, marks$slope, s2_ml)
+contours <- ggplot(rings, aes(slope, int)) +
+  geom_hline(yintercept = b0, colour = grey, linetype = 2, linewidth = .4) +
+  geom_path(aes(group = level, alpha = level), colour = blue, linewidth = .7) +
+  scale_alpha(range = c(.4, 1), guide = "none") +
+  geom_label(data = tips, aes(label = level), size = 2.9, colour = blue, fill = paper,
+             linewidth = 0, label.padding = unit(.08, "lines")) +
+  geom_point(data = marks, colour = orange, size = 2.4) +
+  geom_segment(data = marks, aes(xend = slope + c(3.6, 5), yend = int + c(170, 130)), colour = orange, linewidth = .35) +
+  geom_label(data = marks, aes(x = slope + c(3.6, 5), y = int + c(170, 130), label = sprintf("%.1f", ll)),
+             size = 3.4, colour = orange, fill = paper, linewidth = 0, label.padding = unit(.1, "lines")) +
+  scale_y_continuous(labels = function(z) format(z, big.mark = ",")) +
+  labs(x = expression(paste("Slope ", beta[1], " (psi per week)")),
+       y = expression(paste("Intercept ", beta[0], " (psi)"))) + theme_lecture()
+
 # What a residual costs under normal and Laplace errors
 r <- seq(-4, 4, length.out = 401)
 pen <- rbind(data.frame(r, cost = r^2/2, errors = "Normal"),
@@ -116,6 +145,7 @@ save <- function(name, plot, w, h) ggsave(file.path(out, name), plot, width = w,
 save("fig-normal-model.pdf", normal_model, 5.4, 2.9)
 save("fig-candidate-lines.pdf", candidates, 5.6, 2.7)
 save("fig-slope-loglik.pdf", slope_curve, 5.2, 2.7)
+save("fig-contour-loglik.pdf", contours, 5.2, 3.2)
 save("fig-penalty.pdf", penalty, 3.3, 2.8)
 save("fig-variance-loglik.pdf", variance_curve, 5.2, 2.8)
 
@@ -129,7 +159,6 @@ null <- lm(strength ~ 1, rocket)
 f0 <- anova(fit)[1,4]
 lr <- 2*as.numeric(logLik(fit) - logLik(null))
 stopifnot(abs(lr - n*log(1 + f0/(n-2))) < 1e-9)
-sxx <- sum((x-mean(x))^2)
 tc <- qt(.975, n-2)
 res <- c(ss_res = ss, s2_ml = s2_ml, ms_res = ss/(n-2), sigma_ml = sdml,
   ll_max = loglik(b0, b1, s2_ml), ll_slope30 = loglik(b0, -30, s2_ml), ss_slope30 = sum((y-b0+30*x)^2),

@@ -91,8 +91,8 @@
 
 \begin{frame}{The Log-Likelihood for Different Slopes}
 	Fix the intercept at 2627.82 and $\sigma^2$ at 8312.74 for the propellant data. How does $\ell$ change with the slope $\beta_1$?
-	\slrplot[0.52]{figures/fig-slope-loglik.pdf}
-	The curve peaks at $-37.15$, the least-squares slope \prooflink[two of these lines in appendix]{app-slopes}. Is this a coincidence?
+	\slrplot[0.46]{figures/fig-slope-loglik.pdf}
+	The curve peaks at $-37.15$, the least-squares slope \prooflink[two of these lines in appendix]{app-slopes}. The highest point is still there when the intercept can change too \prooflink[contour plot in appendix]{app-contour}. Is this a coincidence?
 \end{frame}
 
 
@@ -384,6 +384,24 @@ logLik(fit)
 		\end{tabular}
 	\end{center}
 	\small The line with slope $-30$ misses the older batches by more.
+\end{frame}
+
+
+\begin{frame}{The Log-Likelihood for Different Lines}
+	\linktarget{app-contour}\proofnote{In ``The Log-Likelihood for Different Slopes'', the intercept was fixed at 2627.82 (dashed line). Here both coefficients can change, and $\sigma^2$ is still 8312.74.}
+	\begin{columns}[c]
+		\begin{column}{.62\textwidth}
+			\centering
+			\mode<presentation>{\includegraphics[width=\linewidth]{figures/fig-contour-loglik.pdf}}\mode<article>{\includegraphics[width=.78\linewidth]{figures/fig-contour-loglik.pdf}}
+		\end{column}
+		\begin{column}{.36\textwidth}
+			\mode<presentation>{\small}
+			All lines on one contour have the same log-likelihood. The least-squares line has the highest value, $-118.6$.
+			\svspace{0.5em}
+
+			A flatter line needs a lower intercept to stay close to the data. For slope $-30$, lowering the intercept to 2532.23 raises the log-likelihood from $-133.0$ to $-122.0$.
+		\end{column}
+	\end{columns}
 \end{frame}
 
 
