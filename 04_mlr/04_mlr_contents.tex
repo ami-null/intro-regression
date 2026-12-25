@@ -1,7 +1,24 @@
+% Text links from the main slides to the proofs in the appendix
+% \linktarget{name} marks a proof and \prooflink{name} points to it.
+% Defined separately for each mode because \mode inside a sentence starts a new paragraph.
+% \proofnote{text} opens a proof by saying what it shows and where we use it.
+\newcommand{\proofnote}[1]{\begingroup\small\noindent #1\par\endgroup}
+\colorlet{linktext}{airforceblue!80!black}
+\newcommand{\textlink}[2]{\hyperlink{#1}{\textcolor{linktext}{#2}}}
+\mode<presentation>{
+	\newcommand{\linktarget}[1]{\hypertarget{#1}{}}
+	\newcommand{\prooflink}[2][proof in appendix]{(\textlink{#2}{#1})}
+}
+\mode<article>{
+	\newcommand{\linktarget}[1]{\hypertarget{#1}{}\label{#1}}
+	\newcommand{\prooflink}[2][proof in appendix]{(\textlink{#2}{#1}, page~\pageref*{#2})}
+}
+
+
 \section{From SLR to MLR}
 
 
-\begin{frame}{Recap: simple linear regression}
+\begin{frame}{Recap: Simple Linear Regression}
     The model with one regressor:
     \[
     y_i = \beta_0 + \beta_1 x_i + \varepsilon_i, \quad i=1,\dots,n.
@@ -15,7 +32,7 @@
 \end{frame}
 
 
-\begin{frame}{Question: is one regressor enough?}
+\begin{frame}{Question: Is One Regressor Enough?}
     Delivery time of a soft-drink route driver depends on the number of cases loaded ($x_1$) and the walking distance ($x_2$).
 
     Why not simply fit two separate SLRs, $y$ on $x_1$ and $y$ on $x_2$?
@@ -29,7 +46,7 @@
 \end{frame}
 
 
-\begin{frame}{Example: delivery time data}
+\begin{frame}{Example: Delivery Time Data}
     Montgomery, Peck \& Vining, Example 3.1 ($n=25$).
     \begin{itemize}
         \item $y$: delivery time (minutes)
@@ -53,7 +70,7 @@
 \end{frame}
 
 
-\begin{frame}{From a line to a plane}
+\begin{frame}{From a Line to a Plane}
     \begin{columns}[T]
         \begin{column}{0.48\textwidth}
             \begin{itemize}
@@ -90,10 +107,10 @@
 \end{frame}
 
 
-\section{The MLR model}
+\section{The MLR Model}
 
 
-\begin{frame}{The MLR equation}
+\begin{frame}{The MLR Equation}
     With $k$ regressors and $n$ observations:
     \begin{align}
         y_i = \beta_0 + \beta_1 x_{i1} + \beta_2 x_{i2} + \cdots + \beta_k x_{ik} + \varepsilon_i, \quad i=1,\dots,n. \label{eq:mlr-scalar}
@@ -106,7 +123,7 @@
 \end{frame}
 
 
-\begin{frame}{Meaning of the coefficients}
+\begin{frame}{Meaning of the Coefficients}
     \[
     \frac{\partial \E[y\mid x_1,\dots,x_k]}{\partial x_j} = \beta_j, \quad j=1,\dots,k.
     \]
@@ -118,17 +135,22 @@
 \end{frame}
 
 
-\begin{frame}{Question: interpreting the coefficients}
+\begin{frame}{Question: Interpreting the Coefficients}
     In the delivery time model $y_i = \beta_0 + \beta_1 x_{i1} + \beta_2 x_{i2} + \varepsilon_i$, interpret $\beta_1$, $\beta_2$ and $\beta_0$ in words, with units.
 
-    % Answer:
-    % - beta_1: expected change in delivery time (minutes) for one additional case, for a fixed distance.
-    % - beta_2: expected change in delivery time (minutes) for one additional foot of walking distance, for a fixed number of cases.
-    % - beta_0: expected delivery time for zero cases and zero distance; an extrapolation with no practical meaning here.
+    \svspace{0.4em}
+
+    \pause
+
+    \begin{itemize}
+        \item $\beta_1$: change in mean delivery time (minutes) for one additional case, for a fixed distance.
+        \item $\beta_2$: change in mean delivery time (minutes) for one additional foot of walking distance, for a fixed number of cases.
+        \item $\beta_0$: mean delivery time (minutes) for zero cases and zero distance. Every delivery in the data has at least 2 cases and 36 feet, so this is an extrapolation with no practical meaning here.
+    \end{itemize}
 \end{frame}
 
 
-\begin{frame}{From $n$ equations to one matrix equation}
+\begin{frame}{From $n$ Equations to One Matrix Equation}
     Writing \eqref{eq:mlr-scalar} out for every observation:
     \begin{align*}
         y_1 &= \beta_0 + \beta_1 x_{11} + \cdots + \beta_k x_{1k} + \varepsilon_1 \\
@@ -140,17 +162,18 @@
 \end{frame}
 
 
-\begin{frame}{The MLR model in matrix form}
+\begin{frame}{The MLR Model in Matrix Form}
     \begin{align}
         \by = \bX\bbeta + \bvarepsilon \label{eq:mlr-matrix}
     \end{align}
     \[
     \underbrace{\by}_{n\times 1}, \qquad \underbrace{\bX}_{n\times p}, \qquad \underbrace{\bbeta}_{p\times 1}, \qquad \underbrace{\bvarepsilon}_{n\times 1}.
     \]
+    Lecture~1 used $Y_i$ for the random response and $y_i$ for its observed value. In this lecture, $y_i$ and $\by$ stand for both. They are random when we discuss the mean and variance of an estimator, and observed when we compute estimates from data.
 \end{frame}
 
 
-\begin{frame}{The vectors $\by$, $\bbeta$, $\bvarepsilon$}
+\begin{frame}{The Vectors $\by$, $\bbeta$, $\bvarepsilon$}
     \[
     \by = \begin{pmatrix} y_1 \\ y_2 \\ \vdots \\ y_n \end{pmatrix}, \qquad
     \bbeta = \begin{pmatrix} \beta_0 \\ \beta_1 \\ \vdots \\ \beta_k \end{pmatrix}, \qquad
@@ -159,7 +182,7 @@
 \end{frame}
 
 
-\begin{frame}{The design matrix $\bX$}
+\begin{frame}{The Design Matrix $\bX$}
     \[
     \bX = \begin{pmatrix}
         1 & x_{11} & x_{12} & \cdots & x_{1k} \\
@@ -175,7 +198,7 @@
 \end{frame}
 
 
-\begin{frame}{Model assumptions}
+\begin{frame}{Model Assumptions}
     \begin{align}
         \E[\bvarepsilon] &= \bzero, \label{eq:assump-mean}\\
         \Var(\bvarepsilon) &= \sigma^2\bI_n. \label{eq:assump-var}
@@ -189,7 +212,7 @@
 \end{frame}
 
 
-\begin{frame}{What does $\Var(\bvarepsilon)=\sigma^2\bI_n$ say?}
+\begin{frame}{What Does $\Var(\bvarepsilon)=\sigma^2\bI_n$ Say?}
     \[
     \Var(\bvarepsilon) = \E[(\bvarepsilon - \bzero) (\bvarepsilon - \bzero)'] = \E[\bvarepsilon\bvarepsilon'] =
     \begin{pmatrix}
@@ -207,7 +230,7 @@
 \end{frame}
 
 
-\begin{frame}{``Linear'' means linear in the parameters}
+\begin{frame}{``Linear'' Means Linear in the Parameters}
     Each of these is an MLR model:
     \begin{align*}
         y &= \beta_0 + \beta_1 x + \beta_2 x^2 + \varepsilon, \\
@@ -221,11 +244,11 @@
 \end{frame}
 
 
-\section{OLS estimation in matrix form}
+\section{OLS Estimation in Matrix Form}
 
 
-\begin{frame}{The least-squares criterion}
-    Choose $\bbeta$ to minimise the sum of squared errors
+\begin{frame}{The Least-Squares Criterion}
+    Choose $\bbeta$ to minimize the sum of squared errors
     \begin{align}
         S(\bbeta) = \sum_{i=1}^n \varepsilon_i^2 = \bvarepsilon'\bvarepsilon = (\by - \bX\bbeta)'(\by - \bX\bbeta). \label{eq:ls-crit}
     \end{align}
@@ -243,13 +266,15 @@
 
     Why is $\by'\bX\bbeta = \bbeta'\bX'\by$?
 
-    % Answer:
-    % - y'X beta is a 1x1 matrix, i.e. a scalar.
-    % - A scalar equals its own transpose: (y'X beta)' = beta'X'y.
+    \svspace{0.4em}
+
+    \pause
+
+    It is a $1\times 1$ matrix, i.e.\ a scalar, so it equals its own transpose: $(\by'\bX\bbeta)' = \bbeta'\bX'\by$.
 \end{frame}
 
 
-\begin{frame}{Two rules for differentiating with respect to a vector}
+\begin{frame}{Two Rules for Differentiating with Respect to a Vector}
     For a constant vector $\mathbf{a}$ and a constant symmetric matrix $\mathbf{A}$:
     \[
     \frac{\partial\, \mathbf{a}'\bbeta}{\partial\bbeta} = \mathbf{a},
@@ -260,7 +285,7 @@
 \end{frame}
 
 
-\begin{frame}{The normal equations}
+\begin{frame}{The Normal Equations}
     \begin{align}
         \frac{\partial S}{\partial\bbeta} &= -2\bX'\by + 2\bX'\bX\bbeta, \notag\\
         \left.\frac{\partial S}{\partial\bbeta}\right|_{\bbeta = \hat{\bbeta}} &= -2\bX'\by + 2\bX'\bX\hat{\bbeta} =  \bzero, \notag\\
@@ -270,7 +295,7 @@
 \end{frame}
 
 
-\begin{frame}{The OLS estimator}
+\begin{frame}{The OLS Estimator}
     If $\bX'\bX$ is invertible, the normal equations \eqref{eq:normal} have the unique solution
     \begin{align}
         \hat{\bbeta} = (\bX'\bX)^{-1}\bX'\by. \label{eq:ols}
@@ -278,7 +303,7 @@
 \end{frame}
 
 
-\begin{frame}{When is $\bX'\bX$ invertible?}
+\begin{frame}{When Is $\bX'\bX$ Invertible?}
     \begin{itemize}
         \item $\bX'\bX$ ($p\times p$) is invertible if and only if $\bX$ has full column rank.
         \item That requires $n\ge p$ and no column of $\bX$ being a linear combination of the other columns.
@@ -287,21 +312,21 @@
 \end{frame}
 
 
-\begin{frame}{Is $\hat{\bbeta}$ a minimum?}
+\begin{frame}{Is $\hat{\bbeta}$ a Minimum?}
     \[
     \frac{\partial^2 S}{\partial\bbeta\,\partial\bbeta'} = 2\bX'\bX.
     \]
     \begin{itemize}
         \item For any $\mathbf{a}\neq\bzero$: $\mathbf{a}'\bX'\bX\mathbf{a} = (\bX\mathbf{a})'(\bX\mathbf{a}) = \|\bX\mathbf{a}\|^2 > 0$, because full column rank gives $\bX\mathbf{a}\neq\bzero$.
-        \item So $\bX'\bX$ is positive definite and $\hat{\bbeta}$ is the unique minimiser of \eqref{eq:ls-crit}.
+        \item So $\bX'\bX$ is positive definite and $\hat{\bbeta}$ is the unique minimizer of \eqref{eq:ls-crit}.
     \end{itemize}
 \end{frame}
 
 
-\section{Fitted values, residuals and the hat matrix}
+\section{Fitted Values, Residuals and the Hat Matrix}
 
 
-\begin{frame}{Fitted values and residuals}
+\begin{frame}{Fitted Values and Residuals}
     \begin{align}
         \hat{\bbeta} &= (\bX'\bX)^{-1}\bX' \by \notag\\ 
         \hat{\by} &= \bX\hat{\bbeta} = \bX (\bX'\bX)^{-1}\bX' \by = \bH\by, \notag\\
@@ -312,7 +337,7 @@
 \end{frame}
 
 
-\begin{frame}{Properties of the hat matrix}
+\begin{frame}{Properties of the Hat Matrix}
     \begin{align}
         \bH' &= \bH, \label{eq:H-sym}\\
         \bH^2 &= \bH, \label{eq:H-idem}\\
@@ -324,8 +349,15 @@
 
     Prove \eqref{eq:H-idem} and \eqref{eq:HX} from the definition \eqref{eq:H-def}.
 
-    % Answer:
-    % H^2 = X(X'X)^{-1}X' X(X'X)^{-1}X' = X(X'X)^{-1}[X'X(X'X)^{-1}]X' = X(X'X)^{-1}X' = H.
+    \svspace{0.4em}
+
+    \pause
+
+    In both proofs, $\bX'\bX$ cancels with its inverse:
+    \begin{align*}
+        \bH^2 &= \bX(\bX'\bX)^{-1}\bX'\bX(\bX'\bX)^{-1}\bX' = \bX(\bX'\bX)^{-1}\bX' = \bH, \\
+        \bH\bX &= \bX(\bX'\bX)^{-1}\bX'\bX = \bX.
+    \end{align*}
 \end{frame}
 
 
@@ -339,14 +371,14 @@
 \end{frame}
 
 
-\begin{frame}{Geometry of least squares}
+\begin{frame}{Geometry of Least Squares}
     \(\bH\) is symmetric and idempotent and \(\hat{\by} = \bH\by\), therefore, \(\hat{\by}\) is the orthogonal projection of \(\by\) onto \(\col(\bX)\).
     \begin{columns}[T]
         \begin{column}{0.48\textwidth}
             \begin{itemize}
                 \item The columns of $\bX$ span a $p$-dimensional subspace $\col(\bX)$ of $\mathbb R^n$.
                 \item $\be$ is perpendicular to $\col(\bX)$.
-                \item $\hat{\by}$ is the point of $\col(\bX)$ closest to $\by$, so $\hat{\bbeta}$ minimises $\|\by-\bX\bbeta\|^2$.
+                \item $\hat{\by}$ is the point of $\col(\bX)$ closest to $\by$, so $\hat{\bbeta}$ minimizes $\|\by-\bX\bbeta\|^2$.
             \end{itemize}
         \end{column}
         \begin{column}{0.48\textwidth}
@@ -370,7 +402,7 @@
 \end{frame}
 
 
-\begin{frame}{Orthogonality of residuals and regressors}
+\begin{frame}{Orthogonality of Residuals and Regressors}
     \begin{align}
         \bX'\be = \bX'(\by-\bX\hat{\bbeta}) = \bX'\by - \bX'\bX\hat{\bbeta} = \bzero, \label{eq:orth}
     \end{align}
@@ -383,7 +415,7 @@
 \end{frame}
 
 
-\section{Delivery time example: OLS fit}
+\section{Delivery Time Example: OLS Fit}
 
 
 \begin{frame}{Computing $\bX'\bX$ and $\bX'\by$}
@@ -394,7 +426,7 @@
 \end{frame}
 
 
-\begin{frame}{The inverse}
+\begin{frame}{The Inverse}
     \small
     \setlength{\arraycolsep}{4pt}
     \[
@@ -408,7 +440,7 @@
 \end{frame}
 
 
-\begin{frame}{The fitted equation}
+\begin{frame}{The Fitted Equation}
     \[
     \hat{\bbeta} = (\bX'\bX)^{-1}\bX'\by =
     \begin{pmatrix} 2.3412 \\ 1.6159 \\ 0.01438 \end{pmatrix}
@@ -419,24 +451,30 @@
 \end{frame}
 
 
-\begin{frame}{Interpreting the fit}
+\begin{frame}{Interpreting the Fit}
     \begin{itemize}
-        \item Each additional case adds about $1.62$ minutes to the delivery time, for a fixed distance.
-        \item Each additional foot adds about $0.0144$ minutes (about $1.4$ minutes per $100$ ft), for a fixed number of cases.
+        \item For a fixed distance, each additional case is associated with about $1.62$ more minutes of delivery time, on average.
+        \item For a fixed number of cases, each additional foot is associated with about $0.0144$ more minutes, on average (about $1.4$ minutes per $100$~ft).
+        \item The intercept, $2.34$ minutes, is the fitted mean time for zero cases and zero distance. The data cover $2$ to $30$ cases and $36$ to $1460$ feet, so this is an extrapolation.
         \item The SLR of $y$ on $x_1$ alone gives a slope of $2.18$, not $1.62$: cases and distance are correlated ($r=0.82$), and the SLR slope absorbs part of the distance effect.
     \end{itemize}
 \end{frame}
 
 
 \begin{frame}[fragile]{Verifying in R}
+    \small
+    The data are in the \texttt{MPV} package under the name \texttt{softdrink}.
     \begin{verbatim}
+library(MPV)
+delivery <- softdrink
+names(delivery) <- c("time", "cases", "distance")
 y <- delivery$time
 X <- cbind(1, delivery$cases, delivery$distance)
-
-solve(t(X) %*% X, t(X) %*% y)
-
-coef(lm(time ~ cases + distance,
-        data = delivery))
+drop(solve(t(X) %*% X, t(X) %*% y))
+## [1] 2.34123115 1.61590721 0.01438483
+coef(lm(time ~ cases + distance, data = delivery))
+## (Intercept)       cases    distance
+##  2.34123115  1.61590721  0.01438483
 \end{verbatim}
     \begin{itemize}
         \item \texttt{solve(A, b)} solves $\mathbf{A}\bx=\bb$ directly; it is numerically preferable to forming $\mathbf{A}^{-1}$ explicitly.
@@ -444,7 +482,7 @@ coef(lm(time ~ cases + distance,
 \end{frame}
 
 
-\section{Properties of the OLS estimators}
+\section{Properties of the OLS Estimators}
 
 
 \begin{frame}{Linearity}
@@ -475,7 +513,7 @@ coef(lm(time ~ cases + distance,
 \end{frame}
 
 
-\begin{frame}{The covariance matrix of a random vector}
+\begin{frame}{The Covariance Matrix of a Random Vector}
     % \[
     % \Var(\hat{\bbeta}) = E\big[(\hat{\bbeta}-E[\hat{\bbeta}])(\hat{\bbeta}-E[\hat{\bbeta}])'\big]
     % \]
@@ -495,7 +533,7 @@ coef(lm(time ~ cases + distance,
 \end{frame}
 
 
-\begin{frame}{Covariance matrix of $\hat{\bbeta}$}
+\begin{frame}{Covariance Matrix of $\hat{\bbeta}$}
     \begin{align}
         \Var(\hat{\bbeta}) &= \Var\big(\bbeta + (\bX'\bX)^{-1}\bX'\bvarepsilon\big) \notag\\
          &= \Var\big((\bX'\bX)^{-1}\bX'\bvarepsilon\big) \notag\\
@@ -507,7 +545,7 @@ coef(lm(time ~ cases + distance,
 \end{frame}
 
 
-\begin{frame}{Reading the covariance matrix}
+\begin{frame}{Reading the Covariance Matrix}
     Let $\bC = (\bX'\bX)^{-1}$, with entries $C_{ij}$, $i,j=0,\dots,k$.
     \begin{align}
         \Var(\hat\beta_j) &= \sigma^2 C_{jj}, \label{eq:var-bj}\\
@@ -516,7 +554,7 @@ coef(lm(time ~ cases + distance,
 \end{frame}
 
 
-\begin{frame}{Question: what makes $\Var(\hat\beta_j)$ large?}
+\begin{frame}{Question: What Makes $\Var(\hat\beta_j)$ Large?}
     Using \eqref{eq:var-bj}, which features of the data and the design make the variance of $\hat\beta_j$ large?
 
     \svspace{1em}
@@ -532,7 +570,7 @@ coef(lm(time ~ cases + distance,
 \end{frame}
 
 
-\subsection{Distribution of the estimates under normal errors}
+\subsection{Distribution of the Estimates Under Normal Errors}
 
 
 \begin{frame}{Distribution of $\hat{\bbeta}$}
@@ -544,11 +582,11 @@ coef(lm(time ~ cases + distance,
 \end{frame}
 
 
-\section{The Gauss--Markov theorem}
+\section{The Gauss--Markov Theorem}
 
 
-\begin{frame}{Gauss--Markov theorem}
-    Under \eqref{eq:assump-mean} and \eqref{eq:assump-var} (no normality needed), the OLS estimator $\hat{\bbeta}$ is the best linear unbiased estimator (BLUE) of $\bbeta$.
+\begin{frame}{Gauss--Markov Theorem}
+    Under \eqref{eq:assump-mean} and \eqref{eq:assump-var} (no normality needed), the OLS estimator $\hat{\bbeta}$ is the best linear unbiased estimator (BLUE) of $\bbeta$ \prooflink{app-gm}.
     \begin{itemize}
         \item Linear: a linear function of $\by$.
         \item Unbiased: $\E[\hat{\bbeta}]=\bbeta$.
@@ -560,7 +598,7 @@ coef(lm(time ~ cases + distance,
 \section{Maximum Likelihood Estimation of MLR Parameters}
 
 
-\begin{frame}{Maximum likelihood under normal errors}
+\begin{frame}{Maximum Likelihood Under Normal Errors}
     The likelihood function is given by:
     \begin{align*}
         L(\bbeta,\sigma^2) &= \prod_{i=1}^{n} \frac{1}{\sqrt{2\pi\sigma^2}} \exp\!\left(-\frac{(y_i-\bx_i'\bbeta)^2}{2\sigma^2}\right) \\
@@ -571,11 +609,11 @@ coef(lm(time ~ cases + distance,
     \begin{align}
         \ell(\bbeta,\sigma^2) = -\frac n2\ln(2\pi\sigma^2) - \frac{1}{2\sigma^2}(\by-\bX\bbeta)'(\by-\bX\bbeta). \label{eq:loglik}
     \end{align}
-    For any fixed $\sigma^2$, maximising over $\bbeta$ is the same as minimising $S(\bbeta)$ in \eqref{eq:ls-crit}, so the ML estimator of $\bbeta$ equals the OLS estimator.
+    For any fixed $\sigma^2$, maximizing over $\bbeta$ is the same as minimizing $S(\bbeta)$ in \eqref{eq:ls-crit}, so the ML estimator of $\bbeta$ equals the OLS estimator.
 \end{frame}
 
 
-\begin{frame}{Maximum likelihood estimator of $\sigma^2$}
+\begin{frame}{Maximum Likelihood Estimator of $\sigma^2$}
     Setting $\partial\ell/\partial\sigma^2=0$ at $\bbeta=\hat{\bbeta}$ gives
     \begin{align}
         \hat\sigma^2_{\ML} = \frac{(\by-\bX\hat{\bbeta})'(\by-\bX\hat{\bbeta})}{n} = \frac{\SSRes}{n}. \label{eq:mle-s2}
@@ -584,7 +622,7 @@ coef(lm(time ~ cases + distance,
 \end{frame}
 
 
-\section{Estimating the variance parameter \texorpdfstring{$\sigma^2$}{sigma squared}}
+\section{Estimating the Variance Parameter \texorpdfstring{$\sigma^2$}{sigma squared}}
 
 
 % \begin{frame}{Residual sum of squares in matrix form}
@@ -598,7 +636,7 @@ coef(lm(time ~ cases + distance,
 % \end{frame}
 
 
-\begin{frame}{Residuals as a function of the errors}
+\begin{frame}{Residuals as a Function of the Errors}
     The residual vector can also be written as:
     \begin{align}
         \be = \by - \hat{\by} = \by - \bH \by &= (\bI-\bH)\by \notag \\
@@ -614,7 +652,7 @@ coef(lm(time ~ cases + distance,
 \end{frame}
 
 
-\begin{frame}{Expectation of a quadratic form}
+\begin{frame}{Expectation of a Quadratic Form}
     For a constant symmetric matrix $\mathbf{B}$:
     \begin{align}
         \E[\bvarepsilon'\mathbf{B}\bvarepsilon] &= \E\big[\tr(\bvarepsilon'\mathbf{B}\bvarepsilon)\big] = \E\big[\tr(\mathbf{B}\bvarepsilon\bvarepsilon')\big] \notag\\
@@ -628,7 +666,7 @@ coef(lm(time ~ cases + distance,
 \end{frame}
 
 
-\begin{frame}{The trace of $\bI-\bH$}
+\begin{frame}{The Trace of $\bI-\bH$}
     \begin{align}
         \tr(\bH) &= \tr\big(\bX(\bX'\bX)^{-1}\bX'\big) = \tr\big((\bX'\bX)^{-1}\bX'\bX\big) \notag\\
         &= \tr(\bI_p) = p, \notag\\
@@ -637,7 +675,7 @@ coef(lm(time ~ cases + distance,
 \end{frame}
 
 
-\begin{frame}{$\E[\SSRes]$ and an unbiased estimator of $\sigma^2$}
+\begin{frame}{$\E[\SSRes]$ and an Unbiased Estimator of $\sigma^2$}
     Applying \eqref{eq:quad-form} with $\mathbf{B}=\bI-\bH$ to \eqref{eq:sse-eps}, and using \eqref{eq:tr-IH}:
     \begin{align}
         \E[\SSRes] &= \sigma^2(n-p), \label{eq:E-sse}\\
@@ -647,7 +685,7 @@ coef(lm(time ~ cases + distance,
 \end{frame}
 
 
-\begin{frame}{Question: why divide by $n-p$?}
+\begin{frame}{Question: Why Divide by $n-p$?}
     The $n$ residuals are $e_i=y_i-\hat y_i$. Looking at \eqref{eq:E-sse}, why is the divisor of $\SSRes$ $n-p$ and not $n$?
     What is the bias of $\hat\sigma^2_{\ML}$ in \eqref{eq:mle-s2}?
 
@@ -667,7 +705,7 @@ coef(lm(time ~ cases + distance,
 \end{frame}
 
 
-\begin{frame}{Standard errors of the coefficients}
+\begin{frame}{Standard Errors of the Coefficients}
     Replace $\sigma^2$ by $\hat\sigma^2$ in \eqref{eq:cov-beta} and \eqref{eq:var-bj}:
     \begin{align}
         \widehat{\Var}(\hat{\bbeta}) &= \hat\sigma^2(\bX'\bX)^{-1}, \notag\\
@@ -676,7 +714,7 @@ coef(lm(time ~ cases + distance,
 \end{frame}
 
 
-\begin{frame}{Delivery time data: $\hat\sigma^2$}
+\begin{frame}{Delivery Time Data: $\hat\sigma^2$}
     \begin{itemize}
         \item $\SSRes = 233.73$, with $n-p = 25-3 = 22$ degrees of freedom.
         \item $\hat\sigma^2 = \MSRes = 233.73/22 = 10.62$.
@@ -685,7 +723,7 @@ coef(lm(time ~ cases + distance,
 \end{frame}
 
 
-\begin{frame}{Delivery time data: covariance matrix of $\hat{\bbeta}$}
+\begin{frame}{Delivery Time Data: Covariance Matrix of $\hat{\bbeta}$}
     From \eqref{eq:cov-beta} with $\sigma^2$ replaced by $\hat\sigma^2=10.62$ and $(\bX'\bX)^{-1}$ from before (multiplied before rounding):
     \footnotesize
     \setlength{\arraycolsep}{3pt}
@@ -713,7 +751,7 @@ coef(lm(time ~ cases + distance,
 \end{frame}
 
 
-\begin{frame}{Delivery time data: standard errors}
+\begin{frame}{Delivery Time Data: Standard Errors}
     Using \eqref{eq:se}:
     \begin{center}
         \mode<presentation>{\small}
@@ -730,10 +768,10 @@ coef(lm(time ~ cases + distance,
 \end{frame}
 
 
-\section{Coefficient of determination and adjusted \texorpdfstring{$R^2$}{R squared}}
+\section{Coefficient of Determination and Adjusted \texorpdfstring{$R^2$}{R squared}}
 
 
-\begin{frame}{Sums of squares}
+\begin{frame}{Sums of Squares}
     \begin{align}
         \SST &= \sum_{i=1}^n (y_i-\bar y)^2 = \by'\by - n\bar y^2, \notag\\
         \SSRes &= \by'\by - \hat{\bbeta}'\bX'\by, \notag\\
@@ -744,27 +782,29 @@ coef(lm(time ~ cases + distance,
 \end{frame}
 
 
-\begin{frame}{The coefficient of determination}
+\begin{frame}{The Coefficient of Determination}
     \begin{align}
         R^2 = \frac{\SSR}{\SST} = 1 - \frac{\SSRes}{\SST}. \label{eq:r2}
     \end{align}
     \begin{itemize}
         \item The proportion of the variability in $y$ explained by the regressors. With an intercept and $\SST>0$, $0\le R^2\le 1$.
-        \item Delivery time data: $R^2 = 0.9596$.
+        \item Delivery time data: $R^2 = 1 - 233.73/5784.54 = 0.9596$. Cases and distance together explain about $96\%$ of the observed variation in delivery time.
     \end{itemize}
 \end{frame}
 
 
-\begin{frame}{Adding an irrelevant regressor}
+\begin{frame}{Adding an Irrelevant Regressor}
     What happens to $R^2$ when a regressor is added to the model? Does it depend on whether the regressor is relevant?
 
-    % Answer:
-    % - R^2 never decreases, even for a regressor that is pure noise.
-    % - Adding a column enlarges col(X), and the projection of y onto a larger subspace cannot be farther from y, so SSE cannot increase while SST is unchanged.
+    \svspace{0.2em}
 
-    \svspace{1em}
+    \pause
 
-    Add $z$, 25 independent $N(0,1)$ draws unrelated to the delivery time.
+    $R^2$ never decreases, even if the new regressor is pure noise. Least squares could always set the new coefficient to zero, so $\SSRes$ cannot increase, while $\SST$ stays the same.
+
+    \svspace{0.2em}
+
+    As an example, add $z$, 25 independent $N(0,1)$ draws unrelated to the delivery time.
     \begin{center}
         \small
         \begin{tabular}{lccc}
@@ -790,7 +830,7 @@ coef(lm(time ~ cases + distance,
 \end{frame}
 
 
-\begin{frame}{Why adjusted $R^2$ penalises useless regressors}
+\begin{frame}{Why Adjusted $R^2$ Penalizes Useless Regressors}
     \begin{itemize}
         \item $\MST$ does not depend on the model, so by \eqref{eq:adj-r2} $\Radj$ increases if and only if $\MSRes$ decreases.
         \item Adding a regressor lowers $\SSRes$ but also lowers the degrees of freedom $n-p$ in \eqref{eq:mse}.
@@ -799,7 +839,7 @@ coef(lm(time ~ cases + distance,
 \end{frame}
 
 
-\begin{frame}{Adjusted $R^2$ in the example}
+\begin{frame}{Adjusted $R^2$ in the Example}
     \begin{center}
         \mode<presentation>{\small}
         \begin{tabular}{lccc}
@@ -816,7 +856,7 @@ coef(lm(time ~ cases + distance,
 \end{frame}
 
 
-\begin{frame}{Properties of adjusted $R^2$}
+\begin{frame}{Properties of Adjusted $R^2$}
     From \eqref{eq:adj-r2-alt}:
     \begin{itemize}
         \item For $p>1$, $\Radj < R^2$ unless $R^2=1$.
@@ -859,7 +899,7 @@ coef(lm(time ~ cases + distance,
 \end{frame}
 
 
-\begin{frame}{SLR variance from the MLR covariance matrix}
+\begin{frame}{SLR Variance from the MLR Covariance Matrix}
     In equation (\ref{eq:cov-beta}) we found that \(\Var(\hat{\bbeta}) = \sigma^2(\bX'\bX)^{-1}\).
 
     \svspace{0.5em}
@@ -883,12 +923,12 @@ coef(lm(time ~ cases + distance,
         \item OLS: $\hat{\bbeta}=(\bX'\bX)^{-1}\bX'\by$ \eqref{eq:ols}; $\hat{\by}=\bH\by$ is a projection onto $\col(\bX)$.
         \item $\hat{\bbeta}$ is unbiased with $\Var(\hat{\bbeta})=\sigma^2(\bX'\bX)^{-1}$ \eqref{eq:cov-beta}, and is BLUE.
         \item $\hat\sigma^2=\SSRes/(n-p)$ is unbiased for $\sigma^2$ \eqref{eq:mse}.
-        \item $R^2$ never decreases when regressors are added; $\Radj$ \eqref{eq:adj-r2} penalises the loss of degrees of freedom.
+        \item $R^2$ never decreases when regressors are added; $\Radj$ \eqref{eq:adj-r2} penalizes the loss of degrees of freedom.
     \end{itemize}
 \end{frame}
 
 
-\begin{frame}{Next lecture}
+\begin{frame}{Next Lecture}
     \begin{itemize}
         \item Inference on the regression coefficients: $t$-tests and confidence intervals.
         \item Test for significance of regression (F-test).
@@ -903,7 +943,10 @@ coef(lm(time ~ cases + distance,
 \section{Proof of the Gauss--Markov Theorem}
 
 
-\begin{frame}{Gauss--Markov: setup of the proof}
+\begin{frame}{Gauss--Markov: Setup of the Proof}
+    \linktarget{app-gm}\proofnote{``Gauss--Markov Theorem'' says that no linear unbiased estimator has a smaller variance than OLS. The proof has three parts. The first finds the form that every linear unbiased estimator must take.}
+    \svspace{0.35em}
+
     Any linear estimator can be written
     \[
     \tilde{\bbeta} = \big[(\bX'\bX)^{-1}\bX' + \mathbf{D}\big]\by
@@ -915,7 +958,10 @@ coef(lm(time ~ cases + distance,
 \end{frame}
 
 
-\begin{frame}{Gauss--Markov: the variance comparison}
+\begin{frame}{Gauss--Markov: The Variance Comparison}
+    \proofnote{How does the covariance matrix of such an estimator compare with that of $\hat{\bbeta}$? This second part of the proof finds the difference between them.}
+    \svspace{0.35em}
+
     \begin{align*}
         \Var(\tilde{\bbeta}) &= \sigma^2\big[(\bX'\bX)^{-1}\bX' + \mathbf{D}\big]\big[\bX(\bX'\bX)^{-1} + \mathbf{D}'\big] \\
         &= \sigma^2\big[(\bX'\bX)^{-1} + (\bX'\bX)^{-1}(\mathbf{D}\bX)' \\
@@ -926,7 +972,10 @@ coef(lm(time ~ cases + distance,
 \end{frame}
 
 
-\begin{frame}{Gauss--Markov: conclusion}
+\begin{frame}{Gauss--Markov: Conclusion}
+    \proofnote{The difference found in the second part can only add variance, which completes the proof for ``Gauss--Markov Theorem''.}
+    \svspace{0.35em}
+
     \begin{itemize}
         \item $\mathbf{a}'\mathbf{D}\mathbf{D}'\mathbf{a} = \|\mathbf{D}'\mathbf{a}\|^2\ge 0$ for every $\mathbf{a}$, so $\mathbf{D}\mathbf{D}'$ is positive semidefinite.
         \item Hence $\Var(\tilde{\bbeta}) - \Var(\hat{\bbeta})$ is positive semidefinite, and $\Var(\mathbf{c}'\tilde{\bbeta})\ge\Var(\mathbf{c}'\hat{\bbeta})$ for every $\mathbf{c}$.
