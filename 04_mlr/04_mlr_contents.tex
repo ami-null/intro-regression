@@ -199,8 +199,9 @@
     \]
     \begin{itemize}
         \item Row $i$ of the design matrix $\bX$ is observation $i$.
-        \item The first column of ones corresponds to the intercept $\beta_0$, and column $j+1$ holds regressor $j$.
+        \item The first column is for the intercept $\beta_0$. Column $j+1$ holds regressor $j$.
     \end{itemize}
+    The rest of the lecture uses a few standard matrix rules \prooflink[review in appendix]{app-matrix}.
 \end{frame}
 
 
@@ -366,37 +367,6 @@
 \end{frame}
 
 
-\begin{frame}{Geometry of Least Squares}
-    \(\bH\) is symmetric and idempotent and \(\hat{\by} = \bH\by\), therefore, \(\hat{\by}\) is the orthogonal projection of \(\by\) onto \(\col(\bX)\).
-    \begin{columns}[T]
-        \begin{column}{0.48\textwidth}
-            \begin{itemize}
-                \item The columns of $\bX$ span a $p$-dimensional subspace $\col(\bX)$ of $\mathbb R^n$.
-                \item $\be$ is perpendicular to $\col(\bX)$.
-                \item $\hat{\by}$ is the point of $\col(\bX)$ closest to $\by$, so $\hat{\bbeta}$ minimizes $\|\by-\bX\bbeta\|^2$.
-            \end{itemize}
-        \end{column}
-        \begin{column}{0.48\textwidth}
-            \begin{center}
-                \mode<presentation>{\def\tikzscale{0.9}\def\tikzrbw{\linewidth}}
-                \mode<article>{\def\tikzscale{0.95}\def\tikzrbw{0.5\linewidth}}
-                \resizebox{\tikzrbw}{!}{%
-                \begin{tikzpicture}[scale=\tikzscale]
-                    \fill[gray!25] (0,0) -- (4.4,0) -- (5.6,1.5) -- (1.2,1.5) -- cycle;
-                    \draw[gray] (0,0) -- (4.4,0) -- (5.6,1.5) -- (1.2,1.5) -- cycle;
-                    \node[gray] at (2.9,0.15) {$\col(\bX)$};
-                    \draw[->,thick] (1.4,0.35) -- (3.6,2.9) node[above] {$\by$};
-                    \draw[->,thick] (1.4,0.35) -- (3.6,0.9) node[below right] {$\hat{\by}$};
-                    \draw[dashed,thick] (3.6,0.9) -- (3.6,2.9) node[midway,right] {$\be$};
-                    \draw (3.3,0.825) -- (3.3,1.125) -- (3.6,1.2);
-                \end{tikzpicture}%
-                }
-            \end{center}
-        \end{column}
-    \end{columns}
-\end{frame}
-
-
 \begin{frame}{Orthogonality of Residuals and Regressors}
     \begin{align}
         \bX'\be = \bX'(\by-\bX\hat{\bbeta}) = \bX'\by - \bX'\bX\hat{\bbeta} = \bzero, \label{eq:orth}
@@ -407,6 +377,7 @@
         \item Row $j+1$ of $\bX'$ gives $\sum_i x_{ij}e_i = 0$ for regressor $j$.
         \item $\hat{\by}'\be = \hat{\bbeta}'\bX'\be = 0$.
     \end{itemize}
+    These results can also be shown as a picture \prooflink[geometry in appendix]{app-geom}.
 \end{frame}
 
 
@@ -738,7 +709,7 @@ coef(lm(time ~ cases + distance, data = delivery))
         \SSR &= \sum_{i=1}^n (\hat y_i-\bar y)^2 = \hat{\bbeta}'\bX'\by - n\bar y^2, \notag\\
         \SST &= \SSR + \SSRes. \label{eq:ss-decomp}
     \end{align}
-    The decomposition follows from the orthogonality \eqref{eq:orth} and needs an intercept in the model.
+    The decomposition follows from the orthogonality \eqref{eq:orth} and needs an intercept in the model \prooflink{app-ss}.
 \end{frame}
 
 
@@ -861,7 +832,7 @@ coef(lm(time ~ cases + distance, data = delivery))
 \begin{frame}{Key Takeaways}
     \begin{itemize}
         \item Model: $\by=\bX\bbeta+\bvarepsilon$, with $\E[\bvarepsilon]=\bzero$ and $\Var(\bvarepsilon)=\sigma^2\bI_n$ \eqref{eq:mlr-matrix}.
-        \item OLS: $\hat{\bbeta}=(\bX'\bX)^{-1}\bX'\by$ \eqref{eq:ols}; $\hat{\by}=\bH\by$ is a projection onto $\col(\bX)$.
+        \item OLS: $\hat{\bbeta}=(\bX'\bX)^{-1}\bX'\by$ \eqref{eq:ols}; the fitted values are $\hat{\by}=\bH\by$, with $\bH$ in \eqref{eq:H-def}.
         \item $\hat{\bbeta}$ is unbiased with $\Var(\hat{\bbeta})=\sigma^2(\bX'\bX)^{-1}$ \eqref{eq:cov-beta}, and is BLUE.
         \item $\hat\sigma^2=\SSRes/(n-p)$ is unbiased for $\sigma^2$ \eqref{eq:mse}.
         \item $R^2$ never decreases when regressors are added; $\Radj$ \eqref{eq:adj-r2} penalizes the loss of degrees of freedom.
@@ -1016,6 +987,71 @@ coef(lm(time ~ cases + distance, data = delivery))
 \appendix
 
 
+\section{Matrix Review}
+
+
+\begin{frame}{Matrix Review}
+    \linktarget{app-matrix}\proofnote{These are the matrix terms and rules that this lecture uses. $\mathbf{A}$ and $\mathbf{B}$ stand for any matrices whose sizes allow the products.}
+    \svspace{0.35em}
+
+    \begin{center}
+        \mode<presentation>{\footnotesize}
+        \mode<article>{\small}
+        \begin{tabular}{@{}lp{0.49\textwidth}l@{}}
+            \toprule
+            Term & Meaning & In this lecture \\
+            \midrule
+            Transpose $\mathbf{A}'$ & Rows become columns; $(\mathbf{A}\mathbf{B})' = \mathbf{B}'\mathbf{A}'$ & $(\bX\bbeta)' = \bbeta'\bX'$ \\
+            Symmetric & $\mathbf{A}' = \mathbf{A}$ & $\bX'\bX$, $(\bX'\bX)^{-1}$, $\bH$ \\
+            Inverse $\mathbf{A}^{-1}$ & $\mathbf{A}^{-1}\mathbf{A} = \mathbf{A}\mathbf{A}^{-1} = \bI$, for a square $\mathbf{A}$ & $(\bX'\bX)^{-1}$ \\
+            Full column rank & \raggedright No column is a linear combination of the others & $\bX$, so $(\bX'\bX)^{-1}$ exists \\
+            Idempotent & \raggedright $\mathbf{A}\mathbf{A} = \mathbf{A}$: multiplying twice is the same as multiplying once & $\bH$, $\bI-\bH$ \\
+            Trace $\tr(\mathbf{A})$ & \raggedright Sum of the diagonal entries of a square matrix; $\tr(\mathbf{A}\mathbf{B}) = \tr(\mathbf{B}\mathbf{A})$ & $\tr(\bH) = p$ \\
+            Positive definite & Symmetric, and $\mathbf{a}'\mathbf{A}\mathbf{a} > 0$ for every $\mathbf{a}\neq\bzero$ & $\bX'\bX$ \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+\end{frame}
+
+
+\section{Geometry of Least Squares}
+
+
+\begin{frame}{Geometry of Least Squares}
+    \linktarget{app-geom}\proofnote{Least squares can also be shown as a picture, and the main part of the lecture does not depend on it. The set $\col(\bX)$ contains every vector $\bX\mathbf{b}$, that is, all the fitted values the model could produce.}
+    \svspace{0.35em}
+    \mode<presentation>{\small}
+
+    \(\bH\) is symmetric and idempotent and \(\hat{\by} = \bH\by\), therefore, \(\hat{\by}\) is the orthogonal projection of \(\by\) onto \(\col(\bX)\).
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{itemize}
+                \item The columns of $\bX$ span a $p$-dimensional subspace $\col(\bX)$ of $\mathbb R^n$.
+                \item $\be$ is perpendicular to $\col(\bX)$.
+                \item $\hat{\by}$ is the point of $\col(\bX)$ closest to $\by$, so $\hat{\bbeta}$ minimizes $\|\by-\bX\bbeta\|^2$.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{center}
+                \mode<presentation>{\def\tikzscale{0.9}\def\tikzrbw{0.82\linewidth}}
+                \mode<article>{\def\tikzscale{0.95}\def\tikzrbw{0.5\linewidth}}
+                \resizebox{\tikzrbw}{!}{%
+                \begin{tikzpicture}[scale=\tikzscale]
+                    \fill[gray!25] (0,0) -- (4.4,0) -- (5.6,1.5) -- (1.2,1.5) -- cycle;
+                    \draw[gray] (0,0) -- (4.4,0) -- (5.6,1.5) -- (1.2,1.5) -- cycle;
+                    \node[gray] at (2.9,0.15) {$\col(\bX)$};
+                    \draw[->,thick] (1.4,0.35) -- (3.6,2.9) node[above] {$\by$};
+                    \draw[->,thick] (1.4,0.35) -- (3.6,0.9) node[below right] {$\hat{\by}$};
+                    \draw[dashed,thick] (3.6,0.9) -- (3.6,2.9) node[midway,right] {$\be$};
+                    \draw (3.3,0.825) -- (3.3,1.125) -- (3.6,1.2);
+                \end{tikzpicture}%
+                }
+            \end{center}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+
 \section{Proof of the Gauss--Markov Theorem}
 
 
@@ -1057,4 +1093,24 @@ coef(lm(time ~ cases + distance, data = delivery))
         \item Hence $\Var(\tilde{\bbeta}) - \Var(\hat{\bbeta})$ is positive semidefinite, and $\Var(\mathbf{c}'\tilde{\bbeta})\ge\Var(\mathbf{c}'\hat{\bbeta})$ for every $\mathbf{c}$.
         \item Equality holds for every $\mathbf{c}$ only if $\mathbf{D}=\bzero$, i.e.\ $\tilde{\bbeta}=\hat{\bbeta}$.
     \end{itemize}
+\end{frame}
+
+
+\section{Proof of the Sum of Squares Decomposition}
+
+
+\begin{frame}{Splitting the Total Sum of Squares}
+    \linktarget{app-ss}\proofnote{``Sums of Squares'' uses $\SST = \SSR + \SSRes$ to define $R^2$. As for SLR in Lecture~2, we write each deviation from $\bar y$ as two parts, square, and show that the cross term is zero.}
+    \svspace{0.35em}
+
+    Let $\bone$ be the $n\times 1$ vector of ones, so $\by - \bar y\bone = (\hat{\by} - \bar y\bone) + \be$. Then
+    \begin{align*}
+        \SST &= (\by - \bar y\bone)'(\by - \bar y\bone) \\
+        &= \underbrace{(\hat{\by} - \bar y\bone)'(\hat{\by} - \bar y\bone)}_{\SSR} {}+ 2(\hat{\by} - \bar y\bone)'\be + \underbrace{\be'\be}_{\SSRes}.
+    \end{align*}
+    By \eqref{eq:orth}, both parts of the cross term are zero:
+    \[
+    (\hat{\by} - \bar y\bone)'\be = \hat{\by}'\be - \bar y\sum_{i=1}^n e_i = 0 - 0 = 0.
+    \]
+    $\sum_i e_i = 0$ needs the column of ones in $\bX$, so the decomposition can fail in a model without an intercept.
 \end{frame}
