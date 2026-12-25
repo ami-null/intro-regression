@@ -62,8 +62,20 @@
 \end{frame}
 
 
+\begin{frame}{From the Likelihood to the Log-Likelihood}
+	As before, we maximize $\ell=\ln L$ instead of $L$. The logarithm is increasing, so both are maximized by the same parameter values. It turns the product into a sum.
+	\[
+		\ell(\beta_0,\beta_1,\sigma^2)=\sum_{i=1}^n\left[-\frac12\ln(2\pi\sigma^2)-\frac{(y_i-\beta_0-\beta_1x_i)^2}{2\sigma^2}\right]
+	\]
+	\begin{itemize}
+		\item The first term in the brackets is the same for all $n$ observations, so its sum is $-\frac n2\ln(2\pi\sigma^2)$. We split it using $\ln(2\pi\sigma^2)=\ln(2\pi)+\ln(\sigma^2)$.
+		\item In the second term, $1/(2\sigma^2)$ does not depend on $i$, so we take it out of the sum.
+	\end{itemize}
+\end{frame}
+
+
 \begin{frame}{The Log-Likelihood}
-	As before, we maximize $\ell=\ln L$ instead of $L$.
+	Collecting the terms gives
 	\begin{equation}
 		\boxed{\ell(\beta_0,\beta_1,\sigma^2)=-\frac n2\ln(2\pi)-\frac n2\ln(\sigma^2)-\frac{1}{2\sigma^2}\,S(\beta_0,\beta_1)}
 		\label{eq:loglik}
@@ -107,13 +119,18 @@
 
 
 \begin{frame}{Maximizing over $\sigma^2$}
-	Substitute $\hat\beta_0$ and $\hat\beta_1$ into Equation~\eqref{eq:loglik}, so that $S(\hat\beta_0,\hat\beta_1)=\SSRes$. Then differentiate with respect to $\sigma^2$.
+	\mode<presentation>{\small\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}}
+	Substitute $\hat\beta_0$ and $\hat\beta_1$ into Equation~\eqref{eq:loglik}, so that $S(\hat\beta_0,\hat\beta_1)=\SSRes$. Then differentiate with respect to $\sigma^2$. The parameter is $\sigma^2$, not $\sigma$, so we treat $\sigma^2$ as a single variable.
+	\[
+		\frac{\partial}{\partial\sigma^2}\ln(\sigma^2)=\frac{1}{\sigma^2},\qquad
+		\frac{\partial}{\partial\sigma^2}\left(\frac{1}{\sigma^2}\right)=-\frac{1}{(\sigma^2)^2}=-\frac{1}{\sigma^4}
+	\]
+	\pause
 	\[
 		\frac{\partial}{\partial\sigma^2}\,\ell(\hat\beta_0,\hat\beta_1,\sigma^2)
 		=-\frac{n}{2\sigma^2}+\frac{\SSRes}{2\sigma^4}
 		=\frac{n}{2\sigma^4}\left(\frac{\SSRes}{n}-\sigma^2\right)
 	\]
-	\pause
 	The derivative is zero at
 	\begin{equation}
 		\boxed{\hat\sigma^2_{\ML}=\frac{\SSRes}{n}}
@@ -134,14 +151,31 @@
 \end{frame}
 
 
-\begin{frame}{Bias and Mean Squared Error}
-	\mode<presentation>{\small\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}}
-	Lecture~1 showed that $\E[\SSRes]=(n-2)\sigma^2$. Is $\hat\sigma^2_{\ML}$ unbiased?
+\begin{frame}{Is the ML Estimator of $\sigma^2$ Biased?}
+	Lecture~1 showed that $\E[\SSRes]=(n-2)\sigma^2$. What does this say about $\hat\sigma^2_{\ML}$?
 	\pause
 	\[
 		\E[\hat\sigma^2_{\ML}]=\frac{\E[\SSRes]}{n}=\frac{n-2}{n}\,\sigma^2
 	\]
-	No, it is too small on average. Does that make it the less accurate estimator? Under normal errors \prooflink{app-mse},
+	The \textbf{bias} is the mean of the estimator minus the true value.
+	\[
+		\E[\hat\sigma^2_{\ML}]-\sigma^2=\frac{n-2}{n}\,\sigma^2-\sigma^2=-\frac{2\sigma^2}{n}
+	\]
+	The ML estimator is too small on average. The bias is $-10\%$ of $\sigma^2$ for $n=20$ and $-2\%$ for $n=100$.
+	\svspace{0.4em}
+
+	Does this make it less accurate than $\MSRes$?
+\end{frame}
+
+
+\begin{frame}{Comparing Mean Squared Errors}
+	\mode<presentation>{\small\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}}
+	An estimator can miss $\sigma^2$ because it is biased or because it varies from sample to sample. The \textbf{mean squared error} (MSE) is the average squared distance from the true value. It counts both \prooflink{app-msedef}.
+	\[
+		\MSE(\hat\theta)=\E\big[(\hat\theta-\theta)^2\big]=\Var(\hat\theta)+\text{bias}^2
+	\]
+	\pause
+	Under normal errors \prooflink{app-mse},
 	\begin{center}
 		\begin{tabular}{lccc}
 			\toprule
@@ -152,7 +186,7 @@
 			\bottomrule
 		\end{tabular}
 	\end{center}
-	The ML estimator is biased, yet its MSE is smaller. The bias is $-10\%$ of $\sigma^2$ for $n=20$ and $-2\%$ for $n=100$.
+	The ML estimator is biased, yet its MSE is smaller.
 \end{frame}
 
 
@@ -204,13 +238,22 @@
 \section{The Maximized Log-Likelihood}
 
 
-\begin{frame}{The Maximized Log-Likelihood}
-	\mode<presentation>{\small\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}}
-	Substitute $\hat\sigma^2_{\ML}=\SSRes/n$ into the log-likelihood. The last term becomes $-n/2$.
+\begin{frame}{How Large Is the Log-Likelihood at Its Maximum?}
+	Substitute $\hat\sigma^2_{\ML}=\SSRes/n$ for $\sigma^2$. The last term of the log-likelihood becomes
+	\[
+		-\frac{\SSRes}{2\hat\sigma^2_{\ML}}=-\frac{\SSRes}{2\,\SSRes/n}=-\frac n2.
+	\]
+	The first two terms combine to $-\frac n2\ln(2\pi\,\SSRes/n)$. Add the two parts and take out $-n/2$.
 	\begin{equation}
 		\boxed{\ell_{\max}=-\frac n2\left[\ln\left(\frac{2\pi\,\SSRes}{n}\right)+1\right]}
 		\label{eq:llmax}
 	\end{equation}
+	For the propellant data, $\ell_{\max}=-\frac{20}{2}\left[\ln(2\pi\times8312.74)+1\right]\approx-118.63$.
+\end{frame}
+
+
+\begin{frame}{Comparing Models by Their Log-Likelihoods}
+	\mode<presentation>{\small}
 	\begin{center}
 		\begin{tabular}{lrr}
 			\toprule
@@ -221,7 +264,10 @@
 			\bottomrule
 		\end{tabular}
 	\end{center}
-	Adding a predictor cannot lower $\ell_{\max}$. Is an increase of 23.2 large enough to matter? In SLR, the $F$-test already answers this, and a test based on $\ell_{\max}$ uses the same information \prooflink[derivation in appendix]{app-lr}.
+	Adding a predictor cannot lower $\ell_{\max}$. Least squares searches over all lines, including the horizontal line at $\bar y$, so adding a predictor cannot increase $\SSRes$. A smaller $\SSRes$ gives a larger $\ell_{\max}$.
+	\svspace{0.4em}
+
+	Is an increase of 23.2 large enough to matter? In SLR, the $F$-test already answers this, and a test based on $\ell_{\max}$ uses the same information \prooflink[derivation in appendix]{app-lr}.
 	\svspace{0.4em}
 
 	We will use $\ell_{\max}$ again for Box--Cox transformations and for model selection with AIC and BIC.
@@ -292,7 +338,7 @@ logLik(fit)
 	\[
 		\hat\sigma^2_{\ML}=\frac1n\sum_i(y_i-\hat\beta_{\ML}x_i)^2
 	\]
-	This model has one coefficient, so the unbiased estimator divides the residual sum of squares by $n-1$.
+	This model has one coefficient, so the unbiased estimator divides the residual sum of squares by $n-1$ \prooflink{app-origin}.
 \end{frame}
 
 
@@ -324,7 +370,7 @@ logLik(fit)
 
 
 \begin{frame}{Comparing Two Candidate Lines}
-	\linktarget{app-slopes}\proofnote{We draw the lines for two points on the curve in ``The Log-Likelihood for Different Slopes''. The intercept and $\sigma^2$ are the same for both.}
+	\linktarget{app-slopes}\proofnote{Two points on the curve in ``The Log-Likelihood for Different Slopes'' correspond to the two lines below. The intercept and $\sigma^2$ are the same for both.}
 	\slrplot[0.37]{figures/fig-candidate-lines.pdf}
 	\begin{center}
 		\small
@@ -342,7 +388,7 @@ logLik(fit)
 
 
 \begin{frame}{Why the Estimates Give the Overall Maximum}
-	\linktarget{app-joint}\proofnote{We prove that maximizing over the line first and $\sigma^2$ second gives the maximum over all three parameters. We use this result in ``Maximizing over $\sigma^2$''.}
+	\linktarget{app-joint}\proofnote{In ``Maximizing over $\sigma^2$'', we maximized over the line first and $\sigma^2$ second. This proof shows that the result is the maximum over all three parameters.}
 	\svspace{0.35em}
 
 	Take any line and any $\sigma^2>0$. The least-squares line minimizes $S$, so
@@ -362,7 +408,7 @@ logLik(fit)
 
 \begin{frame}{Where Did the Squares Come From?}
 	\mode<presentation>{\small\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}}
-	\linktarget{app-laplace}\proofnote{We show that the ML line can differ from the least-squares line when the errors are not normal. We refer to this example in ``Maximizing over $\beta_0$ and $\beta_1$''.}
+	\linktarget{app-laplace}\proofnote{When the errors are not normal, the ML line can differ from the least-squares line. Here is the example mentioned in ``Maximizing over $\beta_0$ and $\beta_1$''.}
 	\svspace{0.3em}
 
 	The \textbf{Laplace} distribution has heavier tails, with density $\dfrac{1}{2b}\exp\left(-\dfrac{|\varepsilon|}{b}\right)$ for $b>0$. Its log-likelihood is
@@ -385,7 +431,7 @@ logLik(fit)
 
 
 \begin{frame}{How the Error Distribution Treats Large Residuals}
-	\proofnote{We compare what a residual costs under normal and Laplace errors. We refer to this comparison in ``Where Did the Squares Come From?''}
+	\proofnote{How much does a residual cost under normal and Laplace errors? The figure explains the difference between the two lines in ``Where Did the Squares Come From?''}
 	\begin{columns}[c]
 		\begin{column}{0.48\textwidth}
 			\centering
@@ -404,8 +450,25 @@ logLik(fit)
 \end{frame}
 
 
+\begin{frame}{Mean Squared Error, Variance and Bias}
+	\linktarget{app-msedef}\proofnote{``Comparing Mean Squared Errors'' splits the MSE into the variance and the squared bias. This proof shows why the split is exact.}
+	\svspace{0.35em}
+
+	Let $\hat\theta$ be an estimator of $\theta$. Add and subtract $\E[\hat\theta]$ inside the square, then expand.
+	\begin{align*}
+		\MSE(\hat\theta)
+		&=\E\Big[\big((\hat\theta-\E[\hat\theta])+(\E[\hat\theta]-\theta)\big)^2\Big]\\
+		&=\E\big[(\hat\theta-\E[\hat\theta])^2\big]+2\big(\E[\hat\theta]-\theta\big)\E\big[\hat\theta-\E[\hat\theta]\big]+\big(\E[\hat\theta]-\theta\big)^2
+	\end{align*}
+	We can take $\E[\hat\theta]-\theta$ out of the middle expectation because it is a constant. The remaining factor $\E\big[\hat\theta-\E[\hat\theta]\big]$ is zero, so the middle term vanishes.
+	\[
+		\MSE(\hat\theta)=\Var(\hat\theta)+\big(\E[\hat\theta]-\theta\big)^2=\Var(\hat\theta)+\text{bias}^2
+	\]
+\end{frame}
+
+
 \begin{frame}{MSE of the Two Variance Estimators}
-	\linktarget{app-mse}\proofnote{We find the variance and MSE of $\MSRes$ and $\hat\sigma^2_{\ML}$ under normal errors. We use these results in ``Bias and Mean Squared Error''.}
+	\linktarget{app-mse}\proofnote{The table in ``Comparing Mean Squared Errors'' gives the variance and MSE of $\MSRes$ and $\hat\sigma^2_{\ML}$ under normal errors. Both follow from the distribution of $\SSRes$.}
 	\svspace{0.35em}
 
 	The Lecture~2 appendix shows that $U=\SSRes/\sigma^2\sim\chi^2_{n-2}$. A $\chi^2_\nu$ variable has mean $\nu$ and variance $2\nu$, so $\Var(\SSRes)=2(n-2)\sigma^4$.
@@ -426,7 +489,7 @@ logLik(fit)
 
 \begin{frame}{Coverage of the Interval Based on the ML Variance}
 	\mode<presentation>{\small\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}}
-	\linktarget{app-coverage}\proofnote{We find how often the slope interval contains $\beta_1$ if we replace $\MSRes$ with $\hat\sigma^2_{\ML}$. We use this result in ``Why Do We Still Use $\MSRes$?''}
+	\linktarget{app-coverage}\proofnote{Replacing $\MSRes$ with $\hat\sigma^2_{\ML}$ makes the slope interval too short, as stated in ``Why Do We Still Use $\MSRes$?'' Here we calculate how often it contains $\beta_1$.}
 	\svspace{0.35em}
 
 	Since $\hat\sigma^2_{\ML}=\frac{n-2}{n}\MSRes$, we get a multiple of the usual $t$ ratio $T$.
@@ -451,7 +514,7 @@ logLik(fit)
 
 \begin{frame}{Fisher Information for the Centred Model}
 	\mode<presentation>{\small\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}}
-	\linktarget{app-info}\proofnote{In this proof and the next, we show that $\hat\beta_0$ and $\hat\beta_1$ have the smallest variance among all unbiased estimators when the errors are normal. We use this result in ``Which Results Need Normal Errors?''}
+	\linktarget{app-info}\proofnote{According to ``Which Results Need Normal Errors?'', $\hat\beta_0$ and $\hat\beta_1$ have the smallest variance among all unbiased estimators when the errors are normal. The proof has two parts, and this is the first.}
 	\svspace{0.35em}
 
 	Write the mean as $\beta_0^*+\beta_1(x_i-\bar x)$, as in Lecture~1. The Fisher information is the expected value of minus the second derivatives of $\ell$. For the two coefficients,
@@ -470,7 +533,7 @@ logLik(fit)
 
 
 \begin{frame}{Comparing the Variances with the Cram\'er--Rao Bound}
-	\proofnote{We complete the proof for ``Which Results Need Normal Errors?''}
+	\proofnote{This second part completes the proof for ``Which Results Need Normal Errors?''}
 	\svspace{0.35em}
 
 	The Cram\'er--Rao inequality says that no unbiased estimator can have a variance below the corresponding diagonal entry of the inverse information matrix. For any unbiased estimators $\tilde\beta_0^*$ and $\tilde\beta_1$,
@@ -488,7 +551,7 @@ logLik(fit)
 
 
 \begin{frame}{The Likelihood-Ratio Statistic}
-	\linktarget{app-lr}\proofnote{In this derivation and the next, we show that the likelihood-ratio test of $H_0:\beta_1=0$ uses the same information as the $F$-test. We refer to this result in ``The Maximized Log-Likelihood''.}
+	\linktarget{app-lr}\proofnote{Does the likelihood-ratio test of $H_0:\beta_1=0$ tell us more than the $F$-test? ``Comparing Models by Their Log-Likelihoods'' says that it does not. The derivation has two parts, and this is the first.}
 	\svspace{0.35em}
 
 	Let $\ell_0$ and $\ell_1$ be the maximized log-likelihoods without and with the slope. The mean-only model has residual sum of squares $\SST$. By Equation~\eqref{eq:llmax},
@@ -505,7 +568,7 @@ logLik(fit)
 
 
 \begin{frame}{The Likelihood-Ratio Test and the $F$-Test}
-	\proofnote{We complete the derivation for ``The Maximized Log-Likelihood''.}
+	\proofnote{To finish the derivation for ``Comparing Models by Their Log-Likelihoods'', we write LR in terms of $F_0$.}
 	\svspace{0.35em}
 
 	Since $\SST=\SSR+\SSRes$ and $F_0=(n-2)\,\SSR/\SSRes$,
@@ -520,7 +583,7 @@ logLik(fit)
 
 
 \begin{frame}[fragile]{Maximizing the Likelihood Numerically}
-	\linktarget{app-optim}\proofnote{We check the formulas by maximizing the log-likelihood directly. We refer to this check in ``Checking the Results in R''.}
+	\linktarget{app-optim}\proofnote{A numerical search gives the same estimates as the formulas in ``Checking the Results in R''. This is the code for that search.}
 	\svspace{0.3em}
 
 	\small
@@ -536,4 +599,19 @@ round(c(opt$par[1:2], exp(2*opt$par[3])), 2)
 ## [1] 2131.36  -37.15 8312.75
 \end{verbatim}
 	These estimate the centred intercept, the slope and $\sigma^2$. They agree with our formulas up to numerical error.
+\end{frame}
+
+
+\begin{frame}{The Divisor for Regression Through the Origin}
+	\linktarget{app-origin}\proofnote{Why is the divisor $n-1$ in ``Example 2: Regression Through the Origin''? The proof shows that it makes the estimator of $\sigma^2$ unbiased.}
+	\svspace{0.35em}
+
+	Write $\hat\beta$ for $\hat\beta_{\ML}$ and split each error into two parts, $Y_i-\beta x_i=(Y_i-\hat\beta x_i)+(\hat\beta-\beta)x_i$. Square both sides and sum over $i$. The cross-product is zero because $\sum_ix_i(Y_i-\hat\beta x_i)=0$, so
+	\[
+		\sum_i(Y_i-\hat\beta x_i)^2=\sum_i(Y_i-\beta x_i)^2-(\hat\beta-\beta)^2\sum_ix_i^2.
+	\]
+	The first sum on the right has mean $n\sigma^2$. The estimator $\hat\beta$ is unbiased with variance $\sigma^2/\sum_ix_i^2$, so the last term has mean $\sigma^2$. Therefore
+	\[
+		\E\Big[\sum_i(Y_i-\hat\beta x_i)^2\Big]=n\sigma^2-\sigma^2=(n-1)\sigma^2.
+	\]
 \end{frame}
