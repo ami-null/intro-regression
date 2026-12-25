@@ -9,7 +9,21 @@
 
 
 \begin{document}
-    \input{../slides-frontmatter.tex}
+    % \input{../slides-frontmatter.tex}
+	{
+        \setbeamertemplate{footline}{}
+        \addtocounter{framenumber}{-2}
+
+        \begin{frame}
+            \titlepage
+        \end{frame}
+
+        \begin{frame}{Table of Contents}
+            \vfill
+            \tableofcontents[hideallsubsections]
+            \vfill
+        \end{frame}
+    }
 	\input{03_slr-mle_contents.tex}
 	\mode<presentation>{\section*{Questions?}}
 \end{document}

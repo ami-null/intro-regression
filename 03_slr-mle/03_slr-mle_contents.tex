@@ -1,115 +1,539 @@
-\section{Estimating the SLR Parameters}
+\newcommand{\slrplot}[2][0.64]{%
+	\begin{center}
+		\mode<presentation>{\includegraphics[height=#1\textheight,width=\linewidth,keepaspectratio]{#2}}
+		\mode<article>{\includegraphics[width=.78\linewidth]{#2}}
+	\end{center}}
+
+% Text links from the main slides to the proofs in the appendix
+% \linktarget{name} marks a proof and \prooflink{name} points to it.
+% Defined separately for each mode because \mode inside a sentence starts a new paragraph.
+% \proofnote{text} opens a proof by saying what it shows and where we use it.
+\newcommand{\proofnote}[1]{\begingroup\small\noindent #1\par\endgroup}
+\colorlet{linktext}{airforceblue!80!black}
+\newcommand{\textlink}[2]{\hyperlink{#1}{\textcolor{linktext}{#2}}}
+\mode<presentation>{
+	\newcommand{\linktarget}[1]{\hypertarget{#1}{}}
+	\newcommand{\prooflink}[2][proof in appendix]{(\textlink{#2}{#1})}
+}
+\mode<article>{
+	\newcommand{\linktarget}[1]{\hypertarget{#1}{}\label{#1}}
+	\newcommand{\prooflink}[2][proof in appendix]{(\textlink{#2}{#1}, page~\pageref*{#2})}
+}
 
 
-\begin{frame}{Introduction}
+\begin{frame}{Learning Objectives}
+	By the end of this lecture you should be able to:
 	\begin{itemize}
-		\item OLS: choose $\beta_0,\beta_1$ to minimize $\sum_i(y_i-\beta_0-\beta_1 x_i)^2$
-		\item MLE: given a full distributional assumption on the errors, choose parameter values that make the observed data most probable
+		\item write down the log-likelihood of the SLR model with normal errors;
+		\item show that maximum likelihood and least squares give the same $\hat\beta_0$ and $\hat\beta_1$ when the errors are normal;
+		\item derive the maximum likelihood estimator of $\sigma^2$ and compare its bias and MSE with those of $\MSRes$;
+		\item state what the normal assumption adds to the Gauss--Markov theorem;
+		\item calculate a maximized log-likelihood by hand and in R.
 	\end{itemize}
 \end{frame}
 
 
-\begin{frame}{The Likelihood Function}
-	The likelihood function is the joint density of the observed data, viewed as a function of the parameters rather than the data.
+\section{The Likelihood of a Regression Line}
 
+
+\begin{frame}{From a Mean to a Regression Line}
+	In your inference course, you found the maximum likelihood estimators for a sample from $N(\mu,\sigma^2)$.
+	\[
+		\hat\mu_{\ML}=\bar y,\qquad \hat\sigma^2_{\ML}=\frac1n\sum_i(y_i-\bar y)^2
+	\]
+	In regression with normal errors, each observation has its own mean.
+	\[
+		Y_i\sim N(\beta_0+\beta_1x_i,\ \sigma^2),\qquad\text{independently for } i=1,\ldots,n
+	\]
+	We now have three parameters, $\beta_0$, $\beta_1$ and $\sigma^2$.
+	\begin{itemize}
+		\item Does maximum likelihood give the least-squares line from Lecture~1?
+		\item Does it give $\MSRes$ as the estimate of $\sigma^2$?
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}{The Likelihood for Simple Linear Regression}
+	\slrplot[0.44]{figures/fig-normal-model.pdf}
+	The line gives the mean of the normal density at each age. The observations are independent, so we multiply the $n$ densities.
+	\[
+		L(\beta_0,\beta_1,\sigma^2)=\prod_{i=1}^n\frac{1}{\sqrt{2\pi\sigma^2}}\exp\left(-\frac{(y_i-\beta_0-\beta_1x_i)^2}{2\sigma^2}\right)
+	\]
+\end{frame}
+
+
+\begin{frame}{The Log-Likelihood}
+	As before, we maximize $\ell=\ln L$ instead of $L$.
+	\begin{equation}
+		\boxed{\ell(\beta_0,\beta_1,\sigma^2)=-\frac n2\ln(2\pi)-\frac n2\ln(\sigma^2)-\frac{1}{2\sigma^2}\,S(\beta_0,\beta_1)}
+		\label{eq:loglik}
+	\end{equation}
+	Here $S(\beta_0,\beta_1)=\sum_i(y_i-\beta_0-\beta_1x_i)^2$ is the least-squares criterion from Lecture~1.
+	\begin{itemize}
+		\item The first term does not depend on the parameters.
+		\item The second term depends only on $\sigma^2$.
+		\item The line enters only through $S(\beta_0,\beta_1)$.
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}{The Log-Likelihood for Different Slopes}
+	Fix the intercept at 2627.82 and $\sigma^2$ at 8312.74 for the propellant data. How does $\ell$ change with the slope $\beta_1$?
+	\slrplot[0.52]{figures/fig-slope-loglik.pdf}
+	The curve peaks at $-37.15$, the least-squares slope \prooflink[two of these lines in appendix]{app-slopes}. Is this a coincidence?
+\end{frame}
+
+
+\section{The Maximum Likelihood Estimators}
+
+
+\begin{frame}{Maximizing over $\beta_0$ and $\beta_1$}
+	Fix any $\sigma^2>0$. In Equation~\eqref{eq:loglik}, only the last term depends on the line.
+	\[
+		\ell(\beta_0,\beta_1,\sigma^2)=\text{constant}-\frac{1}{2\sigma^2}\,S(\beta_0,\beta_1),\quad
+		S(\beta_0,\beta_1)=\sum_i(y_i-\beta_0-\beta_1x_i)^2
+	\]
+	What must we do to $S(\beta_0,\beta_1)$ to make $\ell$ as large as possible?
+	\pause
 	\svspace{0.5em}
 
-	Since $Y_i \sim N(\beta_0+\beta_1 x_i,\ \sigma^2)$, and due to the observations being independent, the likelihood function is:
-	\begin{align}
-		L(\beta_0,\beta_1,\sigma^2;\ \by,\bx) &= \prod_{i=1}^n \frac{1}{\sqrt{2\pi\sigma^2}}\exp\!\left(-\frac{(y_i-\beta_0-\beta_1 x_i)^2}{2\sigma^2}\right) \notag
-	\end{align}
+	The multiplier $-1/(2\sigma^2)$ is negative, so maximizing $\ell$ means minimizing $S$. This is the least-squares problem from Lecture~1.
+	\[
+		\boxed{\hat\beta_{1,\ML}=\hat\beta_1=\frac{S_{xy}}{S_{xx}},\qquad
+		\hat\beta_{0,\ML}=\hat\beta_0=\bar y-\hat\beta_1\bar x}
+	\]
+	The same line is best for every value of $\sigma^2$, and its algebraic properties from Lecture~1 still hold. If the errors are not normal, the ML line can differ \prooflink[example in appendix]{app-laplace}.
+\end{frame}
 
+
+\begin{frame}{Maximizing over $\sigma^2$}
+	Substitute $\hat\beta_0$ and $\hat\beta_1$ into Equation~\eqref{eq:loglik}, so that $S(\hat\beta_0,\hat\beta_1)=\SSRes$. Then differentiate with respect to $\sigma^2$.
+	\[
+		\frac{\partial}{\partial\sigma^2}\,\ell(\hat\beta_0,\hat\beta_1,\sigma^2)
+		=-\frac{n}{2\sigma^2}+\frac{\SSRes}{2\sigma^4}
+		=\frac{n}{2\sigma^4}\left(\frac{\SSRes}{n}-\sigma^2\right)
+	\]
 	\pause
-	
-	Since $\ln$ is monotonically increasing, maximizing $L$ is equivalent to maximizing the log-likelihood:
-	\begin{align}
-		\ell(\beta_0,\beta_1,\sigma^2;\ \by,\bx) &= -\frac n2\ln(2\pi) - \frac n2\ln(\sigma^2) - \frac{1}{2\sigma^2}\sum_i(y_i-\beta_0-\beta_1 x_i)^2 \label{eq:loglik}
-	\end{align}
+	The derivative is zero at
+	\begin{equation}
+		\boxed{\hat\sigma^2_{\ML}=\frac{\SSRes}{n}}
+		\label{eq:mle-sigma2}
+	\end{equation}
+	It is positive for $\sigma^2<\SSRes/n$ and negative for $\sigma^2>\SSRes/n$. The log-likelihood rises up to $\SSRes/n$ and falls afterwards, so this is the maximum \prooflink{app-joint}.
 \end{frame}
 
 
-\begin{frame}{Maximizing Over $\beta_0$ and $\beta_1$}
-	\begin{itemize}
-		\item For fixed $\sigma^2$, only the last term of $\ell$ in Equation~\eqref{eq:loglik} depends on $\beta_0,\beta_1$
-		\item Maximizing $\ell$ over $\beta_0,\beta_1$ $\iff$ minimizing $\sum_i(y_i-\beta_0-\beta_1 x_i)^2$, which is the same as the OLS criterion
-	\end{itemize}
-	\svspace{1em}
-	\begin{itemize}
-		\item[] \textbf{Question:} what does this imply about $\hat\beta_{0,\ML},\hat\beta_{1,\ML}$ versus the OLS estimates?
-	\end{itemize}
-	\svspace{1em}
-	\begin{itemize}
-		\item They are identical --- under the normal-error model, the the maximum likelihood estimates of \(\beta_0\) and \(\beta_1\) coincide exactly with the least-squares estimates
-	\end{itemize}
+\begin{frame}{Two Estimates for the Propellant Data}
+	With $n=20$ and $\SSRes=166{,}254.86$,
+	\[
+		\hat\sigma^2_{\ML}=\frac{166{,}254.86}{20}=8312.74,\qquad
+		\MSRes=\frac{166{,}254.86}{18}=9236.38.
+	\]
+	\slrplot[0.39]{figures/fig-variance-loglik.pdf}
+	The ML estimate is 10\% smaller than $\MSRes$ because $18/20=0.9$. We do not know the true $\sigma^2$, so we cannot say which estimate is closer to it in this sample.
 \end{frame}
 
 
-\section{Estimating the Error Variance}
-
-
-\begin{frame}{MLE of $\sigma^2$}
-	Differentiating $\ell$ (Equation~\eqref{eq:loglik}) with respect to $\sigma^2$ and solving:
-	\begin{align}
-		\frac{\partial \ell}{\partial \sigma^2} &= -\frac{n}{2\sigma^2} + \frac{\SSRes}{2\sigma^4} = 0 \notag\\
-		\hat\sigma^2_{\ML} &= \frac{\SSRes}{n} \label{eq:mle-sigma2}
-	\end{align}
-	\begin{itemize}
-		\item Compare to the OLS/unbiased estimator: $\MSRes = \SSRes/(n-2)$
-		\item $\hat\sigma^2_{\ML}$ divides by $n$, not $n-2$ --- it is \emph{biased}: $\E[\hat\sigma^2_{\ML}] = \frac{n-2}{n}\sigma^2$
-		\item $\MSRes$ is the bias-corrected version of $\hat\sigma^2_{\ML}$
-	\end{itemize}
-\end{frame}
-
-
-\begin{frame}{The Difference, in Our Example}
-	Rocket-propellant data: $n=20$, $\SSRes=166{,}254.65$
-	\begin{align*}
-		\hat\sigma^2_{\ML} &= \frac{\SSRes}{n} = \frac{166{,}254.65}{20} = 8312.73 &&\text{by Equation~\eqref{eq:mle-sigma2}}\\
-		\MSRes &= \frac{\SSRes}{n-2} = \frac{166{,}254.65}{18} = 9236.37
-	\end{align*}
-	\begin{itemize}
-		\item The MLE underestimates $\sigma^2$ by about 10\% here --- $n=20$ is small enough for the bias to matter
-		\item The two converge as $n$ grows
-	\end{itemize}
-\end{frame}
-
-
-\begin{frame}{Where MLE and OLS Diverge, in General}
+\begin{frame}{Bias and Mean Squared Error}
+	\mode<presentation>{\small\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}}
+	Lecture~1 showed that $\E[\SSRes]=(n-2)\sigma^2$. Is $\hat\sigma^2_{\ML}$ unbiased?
+	\pause
+	\[
+		\E[\hat\sigma^2_{\ML}]=\frac{\E[\SSRes]}{n}=\frac{n-2}{n}\,\sigma^2
+	\]
+	No, it is too small on average. Does that make it the less accurate estimator? Under normal errors \prooflink{app-mse},
 	\begin{center}
-		\mode<presentation>{\small}
-		\centering
+		\begin{tabular}{lccc}
+			\toprule
+			Estimator & Bias & Variance & MSE\\
+			\midrule
+			$\MSRes=\SSRes/(n-2)$ & $0$ & $\dfrac{2\sigma^4}{n-2}$ & $\dfrac{2\sigma^4}{n-2}$\\[0.9em]
+			$\hat\sigma^2_{\ML}=\SSRes/n$ & $-\dfrac{2\sigma^2}{n}$ & $\dfrac{2(n-2)\sigma^4}{n^2}$ & $\dfrac{2\sigma^4}{n}$\\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+	The ML estimator is biased, yet its MSE is smaller. The bias is $-10\%$ of $\sigma^2$ for $n=20$ and $-2\%$ for $n=100$.
+\end{frame}
+
+
+\begin{frame}{Why Do We Still Use $\MSRes$?}
+	The tests and intervals from Lecture~2 use $\MSRes$. For example,
+	\[
+		\frac{\hat\beta_1-\beta_1}{\sqrt{\MSRes/S_{xx}}}\sim t_{n-2}.
+	\]
+	What happens if we use $\hat\sigma^2_{\ML}$ and keep the same critical value?
+	\pause
+	\begin{center}
+		\begin{tabular}{lrr}
+			\toprule
+			Propellant slope & With $\MSRes$ & With $\hat\sigma^2_{\ML}$\\
+			\midrule
+			Standard error (psi/week) & 2.89 & 2.74\\
+			$t_{0.025,18}\times{}$standard error & 6.07 & 5.76\\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+	The second interval is too short. It would contain the true slope in about 93.8\% of repeated samples, not 95\% \prooflink{app-coverage}. We therefore keep $\MSRes$ for tests and intervals.
+\end{frame}
+
+
+\section{What the Normal Assumption Adds}
+
+
+\begin{frame}{Which Results Need Normal Errors?}
+	Suppose the errors have mean zero and equal variance and are uncorrelated. Which results also need normality?
+	\pause
+	\begin{center}
+		\small
+		\begin{tabular}{@{}lc@{}}
+			\toprule
+			Result & Needs normality?\\
+			\midrule
+			$\hat\beta_0$ and $\hat\beta_1$ are unbiased, with the Lecture~1 variances & No\\
+			$\hat\beta_0$ and $\hat\beta_1$ are best among \emph{linear} unbiased estimators & No\\
+			$\E[\MSRes]=\sigma^2$ and $\E[\hat\sigma^2_{\ML}]=(n-2)\sigma^2/n$ & No\\
+			$\hat\beta_0$ and $\hat\beta_1$ are best among \emph{all} unbiased estimators & Yes\\
+			$t$- and $F$-tests and intervals are exact & Yes\\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+	Gauss--Markov gives the second result. With independent normal errors, no unbiased estimator has a smaller variance, even a nonlinear one \prooflink{app-info}.
+\end{frame}
+
+
+\section{The Maximized Log-Likelihood}
+
+
+\begin{frame}{The Maximized Log-Likelihood}
+	\mode<presentation>{\small\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}}
+	Substitute $\hat\sigma^2_{\ML}=\SSRes/n$ into the log-likelihood. The last term becomes $-n/2$.
+	\begin{equation}
+		\boxed{\ell_{\max}=-\frac n2\left[\ln\left(\frac{2\pi\,\SSRes}{n}\right)+1\right]}
+		\label{eq:llmax}
+	\end{equation}
+	\begin{center}
+		\begin{tabular}{lrr}
+			\toprule
+			Model for the propellant data & $\SSRes$ & $\ell_{\max}$\\
+			\midrule
+			Mean only, $Y_i=\beta_0+\varepsilon_i$ & $1{,}693{,}737.60$ & $-141.85$\\
+			With age, $Y_i=\beta_0+\beta_1x_i+\varepsilon_i$ & $166{,}254.86$ & $-118.63$\\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+	Adding a predictor cannot lower $\ell_{\max}$. Is an increase of 23.2 large enough to matter? In SLR, the $F$-test already answers this, and a test based on $\ell_{\max}$ uses the same information \prooflink[derivation in appendix]{app-lr}.
+	\svspace{0.4em}
+
+	We will use $\ell_{\max}$ again for Box--Cox transformations and for model selection with AIC and BIC.
+\end{frame}
+
+
+\begin{frame}[fragile]{Checking the Results in R}
+	\small
+	Use the \texttt{age} and \texttt{strength} vectors from Lecture~1. A direct numerical search agrees \prooflink[code in appendix]{app-optim}.
+	\begin{verbatim}
+fit <- lm(strength ~ age)
+n   <- nobs(fit)
+s2  <- sum(resid(fit)^2) / n
+s2
+## [1] 8312.743
+-n/2 * (log(2*pi*s2) + 1)
+## [1] -118.6342
+logLik(fit)
+## 'log Lik.' -118.6342 (df=3)
+	\end{verbatim}
+	The value \texttt{df=3} counts the estimated parameters $\beta_0$, $\beta_1$ and $\sigma^2$. It is not the residual df. The function \texttt{sigma(fit)\^{}2} returns $\MSRes$, not $\hat\sigma^2_{\ML}$.
+\end{frame}
+
+
+\begin{frame}{Key Takeaways}
+	\begin{itemize}
+		\item With independent normal errors, the ML and OLS estimators of $\beta_0$ and $\beta_1$ are identical.
+		\item If we assume a different error distribution, the ML line can differ from the least-squares line.
+		\item $\hat\sigma^2_{\ML}=\SSRes/n$ is biased but has a smaller MSE than $\MSRes$. Tests and intervals use $\MSRes$.
+		\item With normal errors, $\hat\beta_0$ and $\hat\beta_1$ have the smallest variance among all unbiased estimators.
+		\item For a given data set, a smaller $\SSRes$ gives a larger $\ell_{\max}$.
+	\end{itemize}
+\end{frame}
+
+
+\section{Examples and Exercises}
+
+
+\begin{frame}{Example 1: From R Output to the ML Estimate}
+	A regression summary reports ``Residual standard error: 3.0 on 23 degrees of freedom'' for an SLR fit. Find $n$, $\hat\sigma^2_{\ML}$ and the ML estimate of $\sigma$.
+	\pause
+	\begin{align*}
+		n&=23+2=25\\
+		\SSRes&=23(3.0)^2=207\\
+		\hat\sigma^2_{\ML}&=\frac{207}{25}=8.28
+	\end{align*}
+	\pause
+	By the invariance property of maximum likelihood,
+	\[
+		\hat\sigma_{\ML}=\sqrt{8.28}\approx2.88.
+	\]
+\end{frame}
+
+
+\begin{frame}{Example 2: Regression Through the Origin}
+	Suppose $Y_i=\beta x_i+\varepsilon_i$ with independent $N(0,\sigma^2)$ errors. Find the ML estimators of $\beta$ and $\sigma^2$.
+	\pause
+	\[
+		\ell(\beta,\sigma^2)=-\frac n2\ln(2\pi\sigma^2)-\frac{1}{2\sigma^2}\sum_i(y_i-\beta x_i)^2
+	\]
+	\[
+		\frac{\partial\ell}{\partial\beta}=\frac{1}{\sigma^2}\sum_ix_i(y_i-\beta x_i)=0
+		\quad\Longrightarrow\quad
+		\hat\beta_{\ML}=\frac{\sum_ix_iy_i}{\sum_ix_i^2}
+	\]
+	\pause
+	Maximizing over $\sigma^2$ works as before.
+	\[
+		\hat\sigma^2_{\ML}=\frac1n\sum_i(y_i-\hat\beta_{\ML}x_i)^2
+	\]
+	This model has one coefficient, so the unbiased estimator divides the residual sum of squares by $n-1$.
+\end{frame}
+
+
+\begin{frame}{Exercises: Calculation and Simulation}
+	\small
+	The data tables are in Montgomery, Peck \& Vining, and in the \texttt{MPV} package in R.
+	\begin{enumerate}
+		\item Use the NFL data (Table~B.1) with games won $y$ and opponents' rushing yards $x_8$. Find $\hat\sigma^2_{\ML}$, $\MSRes$ and $\ell_{\max}$. Check $\ell_{\max}$ with \texttt{logLik}.
+		\item Use the gasoline mileage data (Table~B.3). Fit mileage $y$ against engine displacement $x_1$ and then against vehicle weight $x_{10}$. Which fit has the larger $\ell_{\max}$? Which has the larger $R^2$? Must the two always agree for the same responses?
+		\item Simulate 5000 samples from $Y=50+10x+\varepsilon$, $\varepsilon\sim N(0,16)$, with one observation at each $x=1,2,\ldots,10$. Estimate the bias and MSE of $\hat\sigma^2_{\ML}$ and $\MSRes$, and compare them with the formulas.
+	\end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Exercises: Theory}
+	\small
+	\begin{enumerate}
+		\setcounter{enumi}{3}
+		\item Suppose $\beta_0$ is known and the errors are normal. Find the ML estimators of $\beta_1$ and $\sigma^2$.
+		\item Suppose $\varepsilon_i\sim N(0,\sigma^2w_i)$ independently, where the $w_i>0$ are known. Which sum of squares does maximum likelihood minimize? Which observations get less weight?
+		\item For Laplace errors \prooflink[density in appendix]{app-laplace}, show that the ML estimator of $b$ is the mean absolute deviation from the fitted line.
+		\item Consider estimators of the form $\SSRes/k$ with normal errors. Show that $k=n$ minimizes the MSE.
+	\end{enumerate}
+\end{frame}
+
+
+\appendix
+\section*{Appendix}
+
+
+\begin{frame}{Comparing Two Candidate Lines}
+	\linktarget{app-slopes}\proofnote{We draw the lines for two points on the curve in ``The Log-Likelihood for Different Slopes''. The intercept and $\sigma^2$ are the same for both.}
+	\slrplot[0.37]{figures/fig-candidate-lines.pdf}
+	\begin{center}
+		\small
+		\begin{tabular}{lrr}
+			\toprule
+			& Slope $-37.15$ & Slope $-30$\\
+			\midrule
+			$S(\beta_0,\beta_1)$ & $166{,}255$ & $405{,}630$\\
+			Log-likelihood & $-118.6$ & $-133.0$\\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+	\small The line with slope $-30$ misses the older batches by more.
+\end{frame}
+
+
+\begin{frame}{Why the Estimates Give the Overall Maximum}
+	\linktarget{app-joint}\proofnote{We prove that maximizing over the line first and $\sigma^2$ second gives the maximum over all three parameters. We use this result in ``Maximizing over $\sigma^2$''.}
+	\svspace{0.35em}
+
+	Take any line and any $\sigma^2>0$. The least-squares line minimizes $S$, so
+	\[
+		\ell(\beta_0,\beta_1,\sigma^2)\le\ell(\hat\beta_0,\hat\beta_1,\sigma^2).
+	\]
+	With the line fixed at the least-squares fit, $\SSRes/n$ is the best variance, so
+	\[
+		\ell(\hat\beta_0,\hat\beta_1,\sigma^2)\le\ell(\hat\beta_0,\hat\beta_1,\hat\sigma^2_{\ML}).
+	\]
+	Together, no choice of the three parameters gives a larger log-likelihood than $(\hat\beta_0,\hat\beta_1,\hat\sigma^2_{\ML})$.
+	\svspace{0.45em}
+
+	The maximum is unique if $S_{xx}>0$ and $\SSRes>0$. If every point lies exactly on a line, then $\SSRes=0$ and the likelihood grows without bound as $\sigma^2\to0$.
+\end{frame}
+
+
+\begin{frame}{Where Did the Squares Come From?}
+	\mode<presentation>{\small\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}}
+	\linktarget{app-laplace}\proofnote{We show that the ML line can differ from the least-squares line when the errors are not normal. We refer to this example in ``Maximizing over $\beta_0$ and $\beta_1$''.}
+	\svspace{0.3em}
+
+	The \textbf{Laplace} distribution has heavier tails, with density $\dfrac{1}{2b}\exp\left(-\dfrac{|\varepsilon|}{b}\right)$ for $b>0$. Its log-likelihood is
+	\[
+		\ell(\beta_0,\beta_1,b)=-n\ln(2b)-\frac1b\sum_i|y_i-\beta_0-\beta_1x_i|.
+	\]
+	Maximum likelihood now minimizes the sum of \emph{absolute} deviations.
+	\begin{center}
 		\begin{tabular}{lll}
 			\toprule
-			& OLS & MLE\\
+			Assumed errors & MLE minimizes & Propellant line\\
 			\midrule
-			Needs a distribution? & No (mean, variance only) & Yes (full distribution)\\
-			$\beta_0,\beta_1$ estimates & Least squares & Identical, under normality\\
-			$\sigma^2$ estimate & Unbiased, $\SSRes/(n-2)$ & Biased, $\SSRes/n$\\
-			Framework & Geometric & Probabilistic\\
-			Optimality & Gauss--Markov (BLUE) & Asymptotic efficiency\\
+			Normal & Sum of squared deviations & $\hat y=2627.82-37.15x$\\
+			Laplace & Sum of absolute deviations & $\hat y=2624.30-34.98x$\\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+	MLE agrees with least squares because we assumed normal errors. The Laplace model penalizes large residuals less, as the next figure shows.
+\end{frame}
+
+
+\begin{frame}{How the Error Distribution Treats Large Residuals}
+	\proofnote{We compare what a residual costs under normal and Laplace errors. We refer to this comparison in ``Where Did the Squares Come From?''}
+	\begin{columns}[c]
+		\begin{column}{0.48\textwidth}
+			\centering
+			\mode<presentation>{\includegraphics[width=\linewidth]{figures/fig-penalty.pdf}}\mode<article>{\includegraphics[width=.55\linewidth]{figures/fig-penalty.pdf}}
+		\end{column}
+		\begin{column}{0.48\textwidth}
+			The curves use $\sigma=1$ and $b=1$.
+			\svspace{0.5em}
+
+			Under normal errors, doubling a residual quadruples its cost. Under Laplace errors, it doubles the cost.
+			\svspace{0.5em}
+
+			An observation far from the others in the vertical direction therefore pulls the least-squares line more strongly.
+		\end{column}
+	\end{columns}
+\end{frame}
+
+
+\begin{frame}{MSE of the Two Variance Estimators}
+	\linktarget{app-mse}\proofnote{We find the variance and MSE of $\MSRes$ and $\hat\sigma^2_{\ML}$ under normal errors. We use these results in ``Bias and Mean Squared Error''.}
+	\svspace{0.35em}
+
+	The Lecture~2 appendix shows that $U=\SSRes/\sigma^2\sim\chi^2_{n-2}$. A $\chi^2_\nu$ variable has mean $\nu$ and variance $2\nu$, so $\Var(\SSRes)=2(n-2)\sigma^4$.
+	\svspace{0.35em}
+
+	Dividing by $n-2$ gives an unbiased estimator. Its MSE is therefore its variance.
+	\[
+		\MSE(\MSRes)=\frac{2(n-2)\sigma^4}{(n-2)^2}=\frac{2\sigma^4}{n-2}
+	\]
+	Dividing by $n$ gives bias $-2\sigma^2/n$. Add its square to the variance.
+	\[
+		\MSE(\hat\sigma^2_{\ML})=\frac{2(n-2)\sigma^4}{n^2}+\frac{4\sigma^4}{n^2}
+		=\frac{2n\sigma^4}{n^2}=\frac{2\sigma^4}{n}
+	\]
+	Since $n>n-2$, the ML estimator has the smaller MSE.
+\end{frame}
+
+
+\begin{frame}{Coverage of the Interval Based on the ML Variance}
+	\mode<presentation>{\small\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}}
+	\linktarget{app-coverage}\proofnote{We find how often the slope interval contains $\beta_1$ if we replace $\MSRes$ with $\hat\sigma^2_{\ML}$. We use this result in ``Why Do We Still Use $\MSRes$?''}
+	\svspace{0.35em}
+
+	Since $\hat\sigma^2_{\ML}=\frac{n-2}{n}\MSRes$, we get a multiple of the usual $t$ ratio $T$.
+	\[
+		\frac{\hat\beta_1-\beta_1}{\sqrt{\hat\sigma^2_{\ML}/S_{xx}}}=\sqrt{\frac{n}{n-2}}\;T,\qquad T\sim t_{n-2}
+	\]
+	The interval contains $\beta_1$ when $|\text{ratio}|\le t_{\alpha/2,n-2}$. Its coverage is therefore
+	\[
+		P\left(|T|\le t_{\alpha/2,n-2}\sqrt{\frac{n-2}{n}}\right)<1-\alpha.
+	\]
+	\begin{center}
+		\begin{tabular}{lrrrr}
+			\toprule
+			$n$ & 5 & 10 & 20 & 100\\
+			\midrule
+			Coverage of the nominal 95\% interval & $91.0\%$ & $92.7\%$ & $93.8\%$ & $94.8\%$\\
 			\bottomrule
 		\end{tabular}
 	\end{center}
 \end{frame}
 
 
-\section{Comparison}
+\begin{frame}{Fisher Information for the Centred Model}
+	\mode<presentation>{\small\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}}
+	\linktarget{app-info}\proofnote{In this proof and the next, we show that $\hat\beta_0$ and $\hat\beta_1$ have the smallest variance among all unbiased estimators when the errors are normal. We use this result in ``Which Results Need Normal Errors?''}
+	\svspace{0.35em}
 
-
-\begin{frame}{Statistical Advantages of MLE}
-	\begin{itemize}
-		\item Asymptotically efficient: attains the Cram\'er--Rao lower bound as $n\to\infty$, under correct specification
-		\item Provides a general toolbox: standard errors from the Fisher information, likelihood-ratio/Wald/score tests, AIC/BIC for model comparison
-		\item Generalizes to models for which OLS has no natural analogue, for example: logistic regression, Poisson regression, and other generalized linear models (GLM)
-		\item Consistent and asymptotically normal under mild regularity conditions
-	\end{itemize}
+	Write the mean as $\beta_0^*+\beta_1(x_i-\bar x)$, as in Lecture~1. The Fisher information is the expected value of minus the second derivatives of $\ell$. For the two coefficients,
+	\[
+		-\frac{\partial^2\ell}{\partial\beta_0^{*2}}=\frac{n}{\sigma^2},\qquad
+		-\frac{\partial^2\ell}{\partial\beta_1^2}=\frac{S_{xx}}{\sigma^2},\qquad
+		-\frac{\partial^2\ell}{\partial\beta_0^*\partial\beta_1}=\frac{\sum_i(x_i-\bar x)}{\sigma^2}=0.
+	\]
+	The mixed derivatives with $\sigma^2$ have mean zero because $\E[\varepsilon_i]=0$.
+	\[
+		\E\left[-\frac{\partial^2\ell}{\partial\beta_0^*\partial\sigma^2}\right]=\frac{\E\left[\sum_i\varepsilon_i\right]}{\sigma^4}=0,\qquad
+		\E\left[-\frac{\partial^2\ell}{\partial\beta_1\partial\sigma^2}\right]=\frac{\E\left[\sum_i(x_i-\bar x)\varepsilon_i\right]}{\sigma^4}=0
+	\]
+	The information matrix is therefore diagonal, so we can treat each parameter separately.
 \end{frame}
 
 
-\begin{frame}{Where OLS Still Wins}
-	\begin{itemize}
-		\item Gauss--Markov: OLS is BLUE assuming only zero-mean, constant-variance, uncorrelated errors --- \emph{no} distributional assumption required
-		\item MLE's efficiency and consistency rely on the assumed distribution being (at least approximately) correct
-		\item Here, $\hat\beta_0,\hat\beta_1$ are unbiased in both approaches, but $\hat\sigma^2_{\ML}$ is biased while $\hat\sigma^2_{\OLS} = \MSRes$ is not
-	\end{itemize}
+\begin{frame}{Comparing the Variances with the Cram\'er--Rao Bound}
+	\proofnote{We complete the proof for ``Which Results Need Normal Errors?''}
+	\svspace{0.35em}
+
+	The Cram\'er--Rao inequality says that no unbiased estimator can have a variance below the corresponding diagonal entry of the inverse information matrix. For any unbiased estimators $\tilde\beta_0^*$ and $\tilde\beta_1$,
+	\[
+		\Var(\tilde\beta_0^*)\ge\frac{\sigma^2}{n}=\Var(\bar Y),\qquad
+		\Var(\tilde\beta_1)\ge\frac{\sigma^2}{S_{xx}}=\Var(\hat\beta_1).
+	\]
+	Both estimators reach their bounds. For the original intercept, $\beta_0=\beta_0^*-\bar x\beta_1$. The bound for this combination is
+	\[
+		\frac{\sigma^2}{n}+\bar x^2\frac{\sigma^2}{S_{xx}}
+		=\sigma^2\left(\frac1n+\frac{\bar x^2}{S_{xx}}\right)=\Var(\hat\beta_0),
+	\]
+	so $\hat\beta_0$ reaches its bound too.
+\end{frame}
+
+
+\begin{frame}{The Likelihood-Ratio Statistic}
+	\linktarget{app-lr}\proofnote{In this derivation and the next, we show that the likelihood-ratio test of $H_0:\beta_1=0$ uses the same information as the $F$-test. We refer to this result in ``The Maximized Log-Likelihood''.}
+	\svspace{0.35em}
+
+	Let $\ell_0$ and $\ell_1$ be the maximized log-likelihoods without and with the slope. The mean-only model has residual sum of squares $\SST$. By Equation~\eqref{eq:llmax},
+	\begin{align*}
+		\mathrm{LR}=2(\ell_1-\ell_0)
+		&=n\ln\left(\frac{\SST}{n}\right)-n\ln\left(\frac{\SSRes}{n}\right)
+		=n\ln\left(\frac{\SST}{\SSRes}\right).
+	\end{align*}
+	A large value means that adding the slope raises the log-likelihood considerably. For the propellant data,
+	\[
+		\mathrm{LR}=20\ln\left(\frac{1{,}693{,}737.60}{166{,}254.86}\right)\approx46.42.
+	\]
+\end{frame}
+
+
+\begin{frame}{The Likelihood-Ratio Test and the $F$-Test}
+	\proofnote{We complete the derivation for ``The Maximized Log-Likelihood''.}
+	\svspace{0.35em}
+
+	Since $\SST=\SSR+\SSRes$ and $F_0=(n-2)\,\SSR/\SSRes$,
+	\[
+		\mathrm{LR}=n\ln\left(1+\frac{\SSR}{\SSRes}\right)=n\ln\left(1+\frac{F_0}{n-2}\right).
+	\]
+	The right-hand side increases with $F_0$, so rejecting for large $\mathrm{LR}$ is the same as rejecting for large $F_0$. With $F_0\approx165.38$, the formula again gives $20\ln(1+165.38/18)\approx46.42$.
+	\svspace{0.45em}
+
+	Under $H_0$, $\mathrm{LR}$ is approximately $\chi^2_1$ in large samples, with 5\% critical value 3.84. The $F_{1,n-2}$ distribution is exact under normal errors at any sample size with $n>2$, so we prefer the $F$-test in SLR.
+\end{frame}
+
+
+\begin{frame}[fragile]{Maximizing the Likelihood Numerically}
+	\linktarget{app-optim}\proofnote{We check the formulas by maximizing the log-likelihood directly. We refer to this check in ``Checking the Results in R''.}
+	\svspace{0.3em}
+
+	\small
+	The function \texttt{optim} minimizes, so we give it the negative log-likelihood. We centre age and search over $\ln\sigma$.
+	\begin{verbatim}
+z <- age - mean(age)
+nll <- function(p) -sum(dnorm(strength,
+         p[1] + p[2]*z, exp(p[3]), log = TRUE))
+opt <- optim(c(2000, -30, 5), nll, method = "BFGS",
+             control = list(parscale = c(100, 10, 1),
+                            reltol = 1e-12))
+round(c(opt$par[1:2], exp(2*opt$par[3])), 2)
+## [1] 2131.36  -37.15 8312.75
+\end{verbatim}
+	These estimate the centred intercept, the slope and $\sigma^2$. They agree with our formulas up to numerical error.
 \end{frame}
