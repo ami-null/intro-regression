@@ -169,8 +169,8 @@
     \end{pmatrix}
     \]
     \begin{itemize}
-        \item Row $i$ is observation $i$; column $j$ is regressor $j$.
-        \item The first column of ones corresponds to the intercept $\beta_0$.
+        \item Row $i$ is observation $i$.
+        \item The first column of ones corresponds to the intercept $\beta_0$, and column $j+1$ holds regressor $j$.
     \end{itemize}
 \end{frame}
 
@@ -182,16 +182,16 @@
     \end{align}
     \begin{itemize}
         \item $\bX$ is fixed (non-random) and has full column rank, i.e.\ $\rank(\bX)=p\le n$.
-        \item No distributional assumption on $\bvarepsilon$ is needed yet for estimation (however noramility assumption is required later for inference)
+        \item No distributional assumption on $\bvarepsilon$ is needed yet for estimation (however normality assumption is required later for inference)
     \end{itemize}
     \svspace{0.5em}
-    \(\E[\bvarepsilon]\) is a \(n\) dimensional vector of zeroes.
+    \(\E[\bvarepsilon]\) is an \(n\)-dimensional vector of zeroes.
 \end{frame}
 
 
 \begin{frame}{What does $\Var(\bvarepsilon)=\sigma^2\bI_n$ say?}
     \[
-    \Var(\bvarepsilon) = \E[\bvarepsilon\bvarepsilon'] = \E[(\bvarepsilon - \bzero) (\bvarepsilon - \bzero)'] = 
+    \Var(\bvarepsilon) = \E[(\bvarepsilon - \bzero) (\bvarepsilon - \bzero)'] = \E[\bvarepsilon\bvarepsilon'] =
     \begin{pmatrix}
         \sigma^2 & 0 & \cdots & 0 \\
         0 & \sigma^2 & \cdots & 0 \\
@@ -202,7 +202,7 @@
     \begin{itemize}
         \item \(\Var(\bvarepsilon)\) is \(n \times n\) dimensional variance-covariance matrix.
         \item Diagonal entries: the $i$-th diagonal entry contains the variance of the $i$-th error term. In this model, every error has the same variance $\sigma^2$ (constant variance).
-        \item Off-diagonal entries: cell ($i$, $l$) contains the covariance between observations $i$ and $l$. In this model, errors of different observations are uncorrelated, hence covariances are zero.
+        \item Off-diagonal entries: cell ($i$, $l$) contains the covariance between errors $i$ and $l$. In this model, errors of different observations are uncorrelated, hence covariances are zero.
     \end{itemize}
 \end{frame}
 
@@ -340,12 +340,11 @@
 
 
 \begin{frame}{Geometry of least squares}
-    \(\bH\) is symmetric and idempotent and \(\hat{\by} = \bH\by\), therefore, \(\hat{\by}\) is the orthogonal projection of \(\by\) onto \(\bX\).
+    \(\bH\) is symmetric and idempotent and \(\hat{\by} = \bH\by\), therefore, \(\hat{\by}\) is the orthogonal projection of \(\by\) onto \(\col(\bX)\).
     \begin{columns}[T]
         \begin{column}{0.48\textwidth}
             \begin{itemize}
                 \item The columns of $\bX$ span a $p$-dimensional subspace $\col(\bX)$ of $\mathbb R^n$.
-                \item $\hat{\by}=\bH\by$ is the orthogonal projection of $\by$ onto $\col(\bX)$.
                 \item $\be$ is perpendicular to $\col(\bX)$.
                 \item $\hat{\by}$ is the point of $\col(\bX)$ closest to $\by$, so $\hat{\bbeta}$ minimises $\|\by-\bX\bbeta\|^2$.
             \end{itemize}
@@ -378,7 +377,7 @@
     by the normal equations \eqref{eq:normal}. Consequences:
     \begin{itemize}
         \item First row of $\bX'$ is a row of ones, so $\sum_i e_i = 0$.
-        \item Row $j$ gives $\sum_i x_{ij}e_i = 0$ for each regressor.
+        \item Row $j+1$ of $\bX'$ gives $\sum_i x_{ij}e_i = 0$ for regressor $j$.
         \item $\hat{\by}'\be = \hat{\bbeta}'\bX'\be = 0$.
     \end{itemize}
 \end{frame}
@@ -480,12 +479,16 @@ coef(lm(time ~ cases + distance,
     % \[
     % \Var(\hat{\bbeta}) = E\big[(\hat{\bbeta}-E[\hat{\bbeta}])(\hat{\bbeta}-E[\hat{\bbeta}])'\big]
     % \]
-    \(\hat{\bbeta}\) is \(p\) dimensional random vector. Therefore, \(\Var(\hat{\bbeta})\) is a $p\times p$ symmetric matrix:
+    \(\hat{\bbeta}\) is a \(p\)-dimensional random vector. Therefore, \(\Var(\hat{\bbeta})\) is a $p\times p$ symmetric matrix:
     \begin{itemize}
         \item diagonal entries: $\Var(\hat\beta_j)$;
         \item off-diagonal entries: $\Cov(\hat\beta_i,\hat\beta_j)$.
     \end{itemize}
-    For a constant matrix $\mathbf{B}$ and a random vector $\bz$, directly from the definition,
+    The covariance matrix of any random vector $\bz$ is defined as
+    \[
+    \Var(\bz) = \E\big[(\bz-\E[\bz])(\bz-\E[\bz])'\big].
+    \]
+    For a constant matrix $\mathbf{B}$, directly from this definition,
     \begin{align}
         \Var(\mathbf{B}\bz) = \mathbf{B}\,\Var(\bz)\,\mathbf{B}'. \label{eq:var-rule}
     \end{align}
@@ -577,7 +580,7 @@ coef(lm(time ~ cases + distance,
     \begin{align}
         \hat\sigma^2_{\ML} = \frac{(\by-\bX\hat{\bbeta})'(\by-\bX\hat{\bbeta})}{n} = \frac{\SSRes}{n}. \label{eq:mle-s2}
     \end{align}
-    We show next that this estimator is biased.
+    We show in the next section that this estimator is biased.
 \end{frame}
 
 
@@ -599,9 +602,9 @@ coef(lm(time ~ cases + distance,
     The residual vector can also be written as:
     \begin{align}
         \be = \by - \hat{\by} = \by - \bH \by &= (\bI-\bH)\by \notag \\
-        &= (\bI-\bH)(\bX\bbeta+\bvarepsilon) = (\bI-\bH)\bvarepsilon, \label{eq:e-eps}.
+        &= (\bI-\bH)(\bX\bbeta+\bvarepsilon) = (\bI-\bH)\bvarepsilon. \label{eq:e-eps}
     \end{align}
-    Equation \eqref{eq:e-eps} holds because \((\bI-\bH) \bX = 0\) as per \eqref{eq:IHX}.
+    Equation \eqref{eq:e-eps} holds because \((\bI-\bH) \bX = \bzero\) as per \eqref{eq:IHX}.
     Then the residual sum of squares:
     \begin{align}
         \SSRes = \sum_{i=1}^{n} e_i^2 &= \be'\be \notag \notag \\
@@ -620,7 +623,7 @@ coef(lm(time ~ cases + distance,
     \begin{itemize}
         \item A scalar equals its trace.
         \item $\tr(\mathbf{M}\mathbf{N})=\tr(\mathbf{N}\mathbf{M})$, and expectation ($\E$) commutes with $\tr$.
-        \item $\E[\bvarepsilon\bvarepsilon']=\sigma^2\bI_n$ becuase \(\E[\bvarepsilon] = \bzero\) as mentioned in \eqref{eq:assump-mean} and \(\Var(\bvarepsilon) = \sigma^2\bI_n\) as in \eqref{eq:assump-var}, therefore, \(\E[\bvarepsilon\bvarepsilon] = \E[(\bvarepsilon - \bzero) (\bvarepsilon - \bzero)'] = \Var(\bvarepsilon) = \sigma^2\bI_n\).
+        \item $\E[\bvarepsilon\bvarepsilon']=\sigma^2\bI_n$ because \(\E[\bvarepsilon] = \bzero\) as mentioned in \eqref{eq:assump-mean} and \(\Var(\bvarepsilon) = \sigma^2\bI_n\) as in \eqref{eq:assump-var}, therefore, \(\E[\bvarepsilon\bvarepsilon'] = \E[(\bvarepsilon - \bzero) (\bvarepsilon - \bzero)'] = \Var(\bvarepsilon) = \sigma^2\bI_n\).
     \end{itemize}
 \end{frame}
 
@@ -645,7 +648,7 @@ coef(lm(time ~ cases + distance,
 
 
 \begin{frame}{Question: why divide by $n-p$?}
-    The $n$ residuals are $e_i=y_i-\hat y_i$. Looking at \eqref{eq:E-sse}, why is the divisor of SSE $n-p$ and not $n$?
+    The $n$ residuals are $e_i=y_i-\hat y_i$. Looking at \eqref{eq:E-sse}, why is the divisor of $\SSRes$ $n-p$ and not $n$?
     What is the bias of $\hat\sigma^2_{\ML}$ in \eqref{eq:mle-s2}?
 
     \svspace{1em}
@@ -653,9 +656,9 @@ coef(lm(time ~ cases + distance,
     \pause
 
     \begin{itemize}
-        \item The residuals satisfy the $p$ linear constraints \(\bX' \be = \bzero\) (as seen in euqation \ref{eq:orth}), so only $n-p$ of them are free, therefore, $n-p$ degrees of freedom
+        \item The residuals satisfy the $p$ linear constraints \(\bX' \be = \bzero\) (as seen in equation \eqref{eq:orth}), so only $n-p$ of them are free, therefore, $n-p$ degrees of freedom
         \item \(\E[\SSRes/n] = \sigma^2 (n-p)/n\) which is smaller than \(\sigma^2\)
-        \item So the ML estimator of the variance term, \(\hat{\sigma}^2_{\ML} = \SSRes/n\) underestimates \(\sigma^2\)
+        \item So the ML estimator of the variance term, \(\hat{\sigma}^2_{\ML} = \SSRes/n\) underestimates \(\sigma^2\) on average, with bias \(-p\sigma^2/n\)
     \end{itemize}
 
     % Answer:
@@ -682,10 +685,11 @@ coef(lm(time ~ cases + distance,
 \end{frame}
 
 
-\begin{frame}{Delivery time data: variance-covariance matrix of the estimates}
-    From \eqref{eq:cov-beta} with $\sigma^2$ replaced by $\hat\sigma^2=10.62$ and $(\bX'\bX)^{-1}$ from before:
+\begin{frame}{Delivery time data: covariance matrix of $\hat{\bbeta}$}
+    From \eqref{eq:cov-beta} with $\sigma^2$ replaced by $\hat\sigma^2=10.62$ and $(\bX'\bX)^{-1}$ from before (multiplied before rounding):
     \footnotesize
     \setlength{\arraycolsep}{3pt}
+    \setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{2pt}
     \begin{align*}
         \widehat{\Var}(\hat{\bbeta}) = \hat\sigma^2(\bX'\bX)^{-1}
         &= 10.62
@@ -697,14 +701,14 @@ coef(lm(time ~ cases + distance,
         &\approx
         \begin{pmatrix}
             1.20 & -4.73\times10^{-2} & -8.89\times10^{-4} \\
-            -4.73\times10^{-2} & 2.91\times10^{-2} & -5.09\times10^{-4} \\
-            -8.89\times10^{-4} & -5.09\times10^{-4} & 1.31\times10^{-5}
+            -4.73\times10^{-2} & 2.92\times10^{-2} & -5.08\times10^{-4} \\
+            -8.89\times10^{-4} & -5.08\times10^{-4} & 1.31\times10^{-5}
         \end{pmatrix}.
     \end{align*}
     \normalsize
     \begin{itemize}
-        \item The diagonal entries are $\widehat{\Var}(\hat\beta_j)$; their square roots are the standard errors $1.097$, $0.171$ and $0.00362$ in \eqref{eq:se}.
-        \item The off-diagonal entries are estimated covariances; e.g.\ $\widehat{\Cov}(\hat\beta_1,\hat\beta_2)=-5.09\times10^{-4}<0$: the estimates of the cases and distance coefficients are negatively correlated, because the regressors are positively correlated ($r=0.82$).
+        \item The diagonal entries are $\widehat{\Var}(\hat\beta_j)$; their square roots are the standard errors $1.097$, $0.171$ and $0.00361$ in \eqref{eq:se}.
+        \item The off-diagonal entries are estimated covariances; e.g.\ $\widehat{\Cov}(\hat\beta_1,\hat\beta_2)=-5.08\times10^{-4}<0$: the estimates of the cases and distance coefficients are negatively correlated, because the regressors are positively correlated ($r=0.82$).
     \end{itemize}
 \end{frame}
 
@@ -736,7 +740,7 @@ coef(lm(time ~ cases + distance,
         \SSR &= \sum_{i=1}^n (\hat y_i-\bar y)^2 = \hat{\bbeta}'\bX'\by - n\bar y^2, \notag\\
         \SST &= \SSR + \SSRes. \label{eq:ss-decomp}
     \end{align}
-    The decomposition follows from the orthogonality \eqref{eq:orth}.
+    The decomposition follows from the orthogonality \eqref{eq:orth} and needs an intercept in the model.
 \end{frame}
 
 
@@ -745,7 +749,7 @@ coef(lm(time ~ cases + distance,
         R^2 = \frac{\SSR}{\SST} = 1 - \frac{\SSRes}{\SST}. \label{eq:r2}
     \end{align}
     \begin{itemize}
-        \item The proportion of the variability in $y$ explained by the regressors; $0\le R^2\le 1$.
+        \item The proportion of the variability in $y$ explained by the regressors. With an intercept and $\SST>0$, $0\le R^2\le 1$.
         \item Delivery time data: $R^2 = 0.9596$.
     \end{itemize}
 \end{frame}
@@ -765,7 +769,7 @@ coef(lm(time ~ cases + distance,
         \small
         \begin{tabular}{lccc}
             \toprule
-            Model & $p$ & $R^2$ & MSE \\
+            Model & $p$ & $R^2$ & $\MSRes$ \\
             \midrule
             cases                       & 2 & 0.9305  & 17.484 \\
             cases, distance             & 3 & 0.9596  & 10.624 \\
@@ -773,7 +777,7 @@ coef(lm(time ~ cases + distance,
             \bottomrule
         \end{tabular}
     \end{center}
-    $R^2$ increases slightly with the useless regressor, while the MSE goes up.
+    $R^2$ increases slightly with the useless regressor, while $\MSRes$ goes up.
 \end{frame}
 
 
@@ -789,8 +793,8 @@ coef(lm(time ~ cases + distance,
 \begin{frame}{Why adjusted $R^2$ penalises useless regressors}
     \begin{itemize}
         \item $\MST$ does not depend on the model, so by \eqref{eq:adj-r2} $\Radj$ increases if and only if $\MSRes$ decreases.
-        \item Adding a regressor lowers SSE but also lowers the degrees of freedom $n-p$ in \eqref{eq:mse}.
-        \item The MSE decreases only if the drop in SSE outweighs the lost degree of freedom.
+        \item Adding a regressor lowers $\SSRes$ but also lowers the degrees of freedom $n-p$ in \eqref{eq:mse}.
+        \item $\MSRes$ decreases only if the drop in $\SSRes$ outweighs the lost degree of freedom.
     \end{itemize}
 \end{frame}
 
@@ -834,7 +838,7 @@ coef(lm(time ~ cases + distance,
 \section{SLR as a Special Case of MLR}
 
 
-\begin{frame}[allowframebreaks]{SLR as a special Case of MLR}
+\begin{frame}[allowframebreaks]{SLR as a Special Case of MLR}
     For SLR, $\bX = [\bone\;\; \bx]$ and
     \begin{align*}
         \bX'\bX &= \begin{pmatrix} n & \sum x_i \\ \sum x_i & \sum x_i^2 \end{pmatrix}, &
@@ -926,6 +930,6 @@ coef(lm(time ~ cases + distance,
     \begin{itemize}
         \item $\mathbf{a}'\mathbf{D}\mathbf{D}'\mathbf{a} = \|\mathbf{D}'\mathbf{a}\|^2\ge 0$ for every $\mathbf{a}$, so $\mathbf{D}\mathbf{D}'$ is positive semidefinite.
         \item Hence $\Var(\tilde{\bbeta}) - \Var(\hat{\bbeta})$ is positive semidefinite, and $\Var(\mathbf{c}'\tilde{\bbeta})\ge\Var(\mathbf{c}'\hat{\bbeta})$ for every $\mathbf{c}$.
-        \item Equality holds only for $\mathbf{D}=\bzero$, i.e.\ $\tilde{\bbeta}=\hat{\bbeta}$.
+        \item Equality holds for every $\mathbf{c}$ only if $\mathbf{D}=\bzero$, i.e.\ $\tilde{\bbeta}=\hat{\bbeta}$.
     \end{itemize}
 \end{frame}
