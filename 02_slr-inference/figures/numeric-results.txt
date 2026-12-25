@@ -52,12 +52,6 @@ I(age - xb)  -37.15359094  2.889106549 -12.85988949 1.643343818e-10
 (Intercept) 2086.20873667 2176.50626333
 I(age - xb)  -43.22337857  -31.08380332
 
-Batch 19 at age 2
-        term       start         end         psi
-1      Total 2131.357500 2654.200000 522.8425000
-2 Regression 2131.357500 2553.515177 422.1576771
-3   Residual 2553.515177 2654.200000 100.6848229
-
 Pointwise intervals and standard errors
       age    estimate     mean_lo     mean_hi      new_lo      new_hi             h     mean_SE prediction_SE
 1  2.0000 2553.515177 2471.083444 2635.946910 2335.425271 2771.605083 0.16667372684 39.23597895  103.80675820

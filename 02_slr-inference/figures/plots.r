@@ -79,28 +79,23 @@ comparison <- ggplot(models, aes(age, strength)) +
   geom_point(colour = blue, size = 1.9) +
   facet_wrap(~model) + axes + theme_lecture()
 
-# Zoom in on observation 19, for which both contributions are positive.
-i <- which.min(x)
-yi <- y[i]
-fi <- fitted(fit)[[i]]
-parts <- data.frame(term = c("Total", "Regression", "Residual"),
-                    start = c(yb, yb, fi), end = c(yi, fi, yi))
-parts$psi <- parts$end - parts$start
-parts$pos <- c(1, 2, 2)
-levels_y <- c(yb, fi, yi)
-decomposition <- ggplot(parts) +
-  geom_hline(yintercept = levels_y, colour = "grey70", linetype = 2) +
-  geom_segment(aes(x = pos, xend = pos, y = start, yend = end, colour = term),
-               linewidth = 1, arrow = grid::arrow(ends = "both", length = unit(2,"mm"))) +
-  geom_text(aes(x = pos+.06, y = (start+end)/2,
-                label = sprintf("%s\n%.2f psi",term,psi), colour = term),
-            hjust = 0, size = 3.5) +
-  scale_colour_manual(values = c(Total = blue, Regression = teal, Residual = orange),
-                      guide = "none") +
-  scale_y_continuous(breaks = levels_y, labels = sprintf("%s   %.2f",
-                     c("Mean", "Fitted", "Observed"), levels_y)) +
-  scale_x_continuous(limits = c(.9,2.65), breaks = NULL) +
-  labs(x = "Batch 19 at 2 weeks", y = "Shear strength (psi)") + theme_lecture()
+# Split every deviation from the mean into a regression part and a residual.
+terms <- c("Total deviation", "Regression deviation", "Residual")
+split_dev <- rbind(
+  data.frame(age = x, from = yb, to = y, term = terms[1]),
+  data.frame(age = x, from = yb, to = fitted(fit), term = terms[2]),
+  data.frame(age = x, from = fitted(fit), to = y, term = terms[3]))
+split_dev$term <- factor(split_dev$term, levels = terms)
+stopifnot(max(abs((y-yb) - (fitted(fit)-yb) - (y-fitted(fit)))) < 1e-9)
+deviations <- ggplot(split_dev, aes(age)) +
+  geom_hline(yintercept = yb, colour = grey, linetype = 2, linewidth = .45) +
+  geom_line(data = data.frame(age = x, line = fitted(fit)), aes(y = line),
+            colour = grey, linewidth = .55) +
+  geom_segment(aes(xend = age, y = from, yend = to, colour = term), linewidth = .8) +
+  geom_point(data = rocket, aes(y = strength), colour = "grey25", size = 1) +
+  facet_wrap(~term) +
+  scale_colour_manual(values = setNames(c(blue, teal, orange), terms), guide = "none") +
+  axes + theme_lecture()
 
 # Pointwise intervals with nested crossbars at week 10
 bands_plot <- ggplot(bands, aes(age, estimate)) +
@@ -128,7 +123,7 @@ centres <- ggplot(both, aes(weeks, strength)) +
   geom_vline(xintercept = 0, colour = grey, linetype = 2) +
   geom_line(aes(y = estimate), colour = blue, linewidth = .8) +
   geom_segment(data = origin[1,], aes(x = 0, xend = min(x), y = intercept,
-               yend = fi), colour = blue, linetype = 2) +
+               yend = max(fitted(fit))), colour = blue, linetype = 2) +
   geom_point(colour = blue, size = 1.7) +
   geom_point(data = origin, aes(x = 0, y = intercept), colour = orange, size = 3) +
   facet_wrap(~label, scales = "free_x") +
@@ -185,13 +180,13 @@ significance <- ggplot(sample_data, aes(u, v)) +
         plot.caption = element_text(size = 12))
 
 plots <- list("fig-fitted-line" = fitted_line,
-              "fig-model-comparison" = comparison, "fig-decomposition" = decomposition,
+              "fig-model-comparison" = comparison, "fig-deviations" = deviations,
               "fig-ci-pi-band" = bands_plot, "fig-centring" = centres,
               "fig-slope-precision" = spread, "fig-significance" = significance)
 # Canvas sizes in inches. A smaller canvas gives larger text on the slide.
 sizes <- list("fig-fitted-line" = c(5, 2.2), "fig-centring" = c(5.6, 2.4),
               "fig-ci-pi-band" = c(5.8, 2.5), "fig-model-comparison" = c(4.4, 2.4),
-              "fig-decomposition" = c(3.6, 2.6))
+              "fig-deviations" = c(6, 2.4))
 for (key in names(plots)) {
   size <- if(is.null(sizes[[key]])) c(6.6, 3.6) else sizes[[key]]
   ggsave(file.path(out,paste0(key,".pdf")), plots[[key]], device = cairo_pdf,
@@ -217,8 +212,6 @@ results <- capture.output({
   cat("\nCentred age\n")
   print(coef(summary(centred)))
   print(confint(centred))
-  cat("\nBatch 19 at age 2\n")
-  print(parts[1:4])
   cat("\nPointwise intervals and standard errors\n")
   pred <- intervals(c(2,10,xb,25))
   h <- 1/n + (pred$age-xb)^2/sxx

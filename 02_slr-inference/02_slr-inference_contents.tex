@@ -214,10 +214,7 @@
 	\[
 		\hat\beta_0\pm t_{0.025,18}\se(\hat\beta_0)\approx(2535.00,2720.65).
 	\]
-	Testing $\beta_0=0$ asks whether a new bond has zero mean strength. An engineer may care more about how strong the bond is at manufacture.
-	\svspace{0.45em}
-
-	Our estimate extrapolates back from the youngest batch, aged two weeks.
+	The youngest batch was two weeks old, so this interval is reliable only if the linear trend continues back to week 0.
 	\svspace{0.45em}
 
 	In Lecture~1, we centred age so that the intercept described a typical batch. How precisely do we estimate that intercept?
@@ -245,15 +242,18 @@
 		\end{tabular}
 	\end{center}
 	\small
+	\mode<presentation>{\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}}
 	Centring leaves the gaps between ages unchanged, so the slope and its SE stay the same. Why does the intercept SE fall?
 	\[
 		\se(\hat\beta_0)=s\sqrt{\frac1n+\frac{\bar x^2}{S_{xx}}},\qquad
 		\se(\hat\beta_0^*)=s\sqrt{\frac1n+\frac{0^2}{S_{xx}}}=\frac{s}{\sqrt n}.
 	\]
-	The centred ages average zero. The smaller SE applies to mean strength at 13.36 weeks. Precision at manufacture is unchanged.
+	The centred intercept is the mean strength at the average age, where we estimate the line most precisely. The original intercept is the mean strength at age zero, so its SE includes the extra term $\bar x^2/S_{xx}$.
 \end{frame}
 
 
+% Keep the heading with the first figure in the article
+\mode<article>{\Needspace{28\baselineskip}}
 \section{Analysis of Variance}
 
 \begin{frame}{How Much Does Adding Age Help?}
@@ -276,46 +276,20 @@
 	\small How much does age reduce the sum of squared vertical distances?
 \end{frame}
 
-\begin{frame}{How Do the Predictions Compare for One Batch?}
-	\noindent
-		\begin{minipage}{0.50\linewidth}
-			\small
-			\raggedright
-			Batch 19 measured 2654.20 psi.
-			\svspace{0.35em}
-
-			The mean was 2131.36 psi.
-			\svspace{0.35em}
-
-			At two weeks, the line predicted 2553.52 psi.
-			\svspace{0.45em}
-
-			The line accounts for 422.16 psi of the 522.84 psi difference.
-			\svspace{0.35em}
-
-			The residual $e_i$ (Lecture~1's $\hat\varepsilon_i$) is 100.68 psi.
-		\end{minipage}\hfill
-		\begin{minipage}{0.47\linewidth}
-			\includegraphics[width=\linewidth]{figures/fig-decomposition.pdf}
-		\end{minipage}
-	\par\small
-	\centering
-	\smallskip
-	$%
-		\begin{array}{@{}ccccc@{}}
-			\underbrace{2654.20-2131.36}_{522.84} & = &
-			\underbrace{2553.52-2131.36}_{422.16} & + &
-			\underbrace{2654.20-2553.52}_{100.68}\\[0.6em]
-			\underbrace{y_i-\bar y}_{\text{Total deviation}} & = &
-			\underbrace{\hat y_i-\bar y}_{\text{Regression deviation}} & + &
-			\underbrace{y_i-\hat y_i}_{\text{Residual }e_i}
-		\end{array}
-	$\par\smallskip
-	Can we split the total variation across all 20 batches in the same way?
+\begin{frame}{How Does the Line Split Each Deviation?}
+	\mode<presentation>{\small\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}}
+	\slrplot[0.41]{figures/fig-deviations.pdf}
+	The dashed line is the mean and the solid line is the fitted line. For every batch, the deviation from the mean is the sum of two parts.
+	\[
+		\underbrace{y_i-\bar y}_{\text{Total deviation}}
+		=\underbrace{\hat y_i-\bar y}_{\text{Regression deviation}}
+		+\underbrace{y_i-\hat y_i}_{\text{Residual }e_i}
+	\]
+	The line accounts for the first part. The residual $e_i$ (Lecture~1's $\hat\varepsilon_i$) is what remains. Can we split the total variation across all 20 batches in the same way?
 \end{frame}
 
 \begin{frame}{Why Do the Sums of Squares Add?}
-	Squaring the identity for one batch gives a cross-product.
+	Squaring both sides for batch $i$ gives a cross-product.
 	\[
 		(y_i-\bar y)^2=(\hat y_i-\bar y)^2+e_i^2+2(\hat y_i-\bar y)e_i.
 	\]
@@ -336,15 +310,17 @@
 
 
 \begin{frame}{Computing the Regression Sum of Squares}
+	\mode<presentation>{\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}}
 	We only need $S_{xx}$ and $S_{xy}$ from Lecture~1. The line passes through $(\bar x,\bar y)$, so $\hat y_i-\bar y=\hat\beta_1(x_i-\bar x)$.
 	\begin{align*}
 		\SSR&=\sum_i(\hat y_i-\bar y)^2=\hat\beta_1^2 S_{xx}\\
 		&=\hat\beta_1 S_{xy}=\frac{S_{xy}^2}{S_{xx}}.
 	\end{align*}
-	Predicting the mean for every batch gives a sum of squared errors of $1{,}693{,}737.60$ psi$^2$. Using age reduces it to $166{,}254.86$ psi$^2$.
-	\svspace{0.45em}
-
-	The difference, $1{,}527{,}482.74$ psi$^2$, is $\SSR$.
+	For our batches,
+	\[
+		\SSR=\frac{(-41{,}112.654375)^2}{1106.559375}\approx1{,}527{,}482.74\text{ psi}^2.
+	\]
+	As a check, predicting the mean for every batch gives a sum of squared errors of $1{,}693{,}737.60$ psi$^2$. Using age reduces it to $166{,}254.86$ psi$^2$. The difference is also $1{,}527{,}482.74$ psi$^2$.
 \end{frame}
 
 \begin{frame}{The ANOVA Table}
@@ -361,7 +337,6 @@
 			\bottomrule
 		\end{tabular}
 	\end{center}
-	Divide each sum of squares by its own degrees of freedom to get the corresponding mean square.
 \end{frame}
 
 \begin{frame}{ANOVA for the Propellant Data}
@@ -377,25 +352,24 @@
 			\bottomrule
 		\end{tabular}
 	\end{center}
-	If the population slope were zero, what would we expect each mean square to estimate?
+	The regression mean square is about 165 times the residual mean square. Would we expect such a large difference if the population slope were zero?
 \end{frame}
 
-\begin{frame}{Why Divide the Mean Squares?}
-	In SLR, $\MSR=\SSR/1=\hat\beta_1 S_{xy}$. From the Lecture~1 appendix,
+\begin{frame}{What Would We Expect If the Slope Were Zero?}
+	\mode<presentation>{\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}}
+	Even if $\beta_1=0$, the fitted slope would rarely be exactly zero, so $\MSR=\hat\beta_1S_{xy}$ would still be positive. How large would we expect it to be?
+	\svspace{0.45em}
+
+	From the Lecture~1 appendix,
 	\[
 		\E[\MSR]=\sigma^2+\beta_1^2S_{xx},\qquad \E[\MSRes]=\sigma^2.
 	\]
-	Under $H_0:\beta_1=0$, both estimate $\sigma^2$. A nonzero slope increases only the expected regression mean square.
-	\svspace{0.45em}
-
-	Why divide instead of subtracting?
 	\pause
-
-	Doubling every strength measurement multiplies both mean squares and their difference by four. Their ratio stays the same.
-	\[
-		\frac{\MSR/\sigma^2}{\MSRes/\sigma^2}=\frac{\MSR}{\MSRes}.
-	\]
-	The unknown variance cancels. An unusually large ratio counts against $H_0$.
+	\begin{itemize}
+		\item If $\beta_1=0$, both mean squares estimate $\sigma^2$, so we expect them to be similar in size.
+		\item If $\beta_1\ne0$, we expect $\MSR$ to be larger than $\MSRes$.
+	\end{itemize}
+	We can therefore test $H_0:\beta_1=0$ using the ratio $\MSR/\MSRes$. For our batches, it is about 165. How unusual is such a large ratio when $\beta_1=0$?
 \end{frame}
 
 
@@ -427,7 +401,7 @@
 	Squaring removes the sign. Both tails of the $t$-test contribute to the upper tail of the $F$-test, giving the same $p$-value. In multiple regression, one $F$-test can test several slopes jointly.
 	\svspace{0.45em}
 
-	Both tests give evidence of a linear relationship. How much of the variation in strength does age explain?
+	Both tests give evidence of a linear association. How much of the variation in strength does age explain?
 \end{frame}
 
 \begin{frame}{What Fraction of Variation Does Age Explain?}
@@ -446,6 +420,11 @@
 \end{frame}
 
 \begin{frame}{Recovering the Correlation}
+	\mode<presentation>{\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}}
+	In Lecture~1, we wrote $r$ using the sample covariance and SDs. Let $S_{yy}=\sum_i(y_i-\bar y)^2$. The factors of $1/(n-1)$ cancel, so
+	\[
+		r=\frac{\widehat{\Cov}(X,Y)}{s_xs_y}=\frac{S_{xy}}{\sqrt{S_{xx}S_{yy}}}.
+	\]
 	In simple linear regression with an intercept, $\SST=S_{yy}$. Using the computational formula for $\SSR$,
 	\[
 		R^2=\frac{S_{xy}^2}{S_{xx}S_{yy}}
@@ -457,13 +436,13 @@
 	For the propellant data, $r\approx-\sqrt{0.902}\approx-0.950$.
 \end{frame}
 
-\begin{frame}{Connecting the Test Statistics to Goodness of Fit}
-	We know $F_0=T_0^2$ and $R^2=r^2$. How does $F_0$ relate to $R^2$? Divide both sums of squares by $\SST$.
+\begin{frame}{How Does $F_0$ Depend on $R^2$?}
+	Can a regression with a small $R^2$ still be significant? To find out, we write $F_0$ in terms of $R^2$ by dividing both sums of squares by $\SST$.
 	\[
 		F_0=(n-2)\frac{\SSR/\SST}{\SSRes/\SST}
 		=(n-2)\frac{R^2}{1-R^2}.
 	\]
-	Since $F_0=T_0^2$ and the sign of $T_0$ matches that of $r$,
+	So $F_0$ depends on the sample size as well as on $R^2$. The same is true of the slope test. Since $F_0=T_0^2$, $R^2=r^2$ and $T_0$ has the same sign as $r$,
 	\[
 		T_0=r\sqrt{\frac{n-2}{1-r^2}}.
 	\]
@@ -481,7 +460,10 @@
 \end{frame}
 
 \begin{frame}{What If We Fail to Reject a Zero Slope?}
+	\mode<presentation>{\setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{2pt}}
 	In the simulated sample of 20 observations, $p=0.3433$. We lack evidence of a linear association. Could we still have missed a nonzero slope?
+
+	We can miss a real slope when its standard error is large.
 	\[
 		\se(\hat\beta_1)=\frac{s}{\sqrt{S_{xx}}}
 	\]
@@ -490,7 +472,7 @@
 		\item \textbf{Small $S_{xx}$.} We may have too few observations or too little variation in the predictor to estimate the slope precisely.
 	\end{itemize}
 	The test can also miss a curve. If the mean first falls and then rises, the straight-line assumption fails.
-	\svspace{0.45em}
+	\svspace{0.2em}
 
 	Failing to reject $H_0$ does not establish that the slope is zero.
 \end{frame}
@@ -590,6 +572,8 @@
 	How would the widths of these intervals change at other ages?
 \end{frame}
 
+% Keep the heading with its figure in the article
+\mode<article>{\Needspace{20\baselineskip}}
 \begin{frame}{How Precision Varies with Age}
 	\slrplot[0.61]{figures/fig-ci-pi-band.pdf}
 	\small At each fixed age, the inner band gives the 95\% CI for the mean and the outer band gives the 95\% PI for one batch. Where are both narrowest? What happens as we move away from that age?
@@ -620,7 +604,7 @@ summary(fit)
 			\toprule
 			& Estimate & Std. Error & $t$ value & $\Pr(>|t|)$\\
 			\midrule
-			Intercept &2627.82&44.18&59.47&$<2.2\times10^{-16}$\\
+			Intercept &2627.82&44.18&59.48&$<2\times10^{-16}$\\
 			age &$-37.15$&2.89&$-12.86$&$1.64\times10^{-10}$\\
 			\bottomrule
 		\end{tabular}
@@ -630,9 +614,6 @@ summary(fit)
 	\svspace{0.45em}
 
 	Multiple R-squared is $0.902$. We return to adjusted $R^2$ in multiple regression.
-	\svspace{0.3em}
-
-	R prints the intercept's $t$ value as 59.48 because it rounds twice.
 \end{frame}
 
 \begin{frame}[fragile]{Checking the ANOVA Table and Coefficient Intervals}
@@ -663,7 +644,7 @@ round(predict(fit, new, interval = "prediction"), 2)
 ##       fit     lwr     upr
 ## 1 2256.29 2048.38 2464.19
 	\end{verbatim}
-	In both outputs, \texttt{fit} is the predicted strength.
+	The value \texttt{fit} is the estimated mean strength in the first output and the predicted strength of one new batch in the second.
 	\svspace{0.45em}
 
 	The columns \texttt{lwr} and \texttt{upr} give the lower and upper limits of the interval for the mean (first call) or one new batch (second call).
@@ -716,15 +697,15 @@ round(predict(fit, new, interval = "prediction"), 2)
 \begin{frame}{Example 1: Solution}
 	With $\df = n - 2 = 20$ and $t_{0.025,20} = 2.086$:
 	\begin{enumerate}
-		\item $t_0 = \dfrac{0.11 - 0}{0.02} = 5.50$. Since $|t_0| = 5.50 > 2.086$, reject $H_0$: strong evidence of a linear relationship.
+		\item $t_0 = (0.11 - 0)/0.02 = 5.50$. Since $|t_0| = 5.50 > 2.086$, reject $H_0$: strong evidence of a linear association.
 		\pause
-		\item $t_0 = \dfrac{0.11 - 0.15}{0.02} = -2.00$. Since $|t_0| = 2.00 < 2.086$, fail to reject $H_0$: the data are consistent with \$150 per square foot.
+		\item $t_0 = (0.11 - 0.15)/0.02 = -2.00$. Since $|t_0| = 2.00 < 2.086$, fail to reject $H_0$: the data are consistent with \$150 per square foot.
 		\pause
 		\item 95\% CI:
 		\[
 			0.11 \pm 2.086(0.02) = 0.11 \pm 0.042 = (0.068,\ 0.152).
 		\]
-		Zero lies outside the interval, while $0.15$ lies inside --- matching both tests exactly.
+		Zero lies outside the interval and $0.15$ lies inside, so the interval agrees with both tests.
 	\end{enumerate}
 \end{frame}
 
@@ -732,9 +713,8 @@ round(predict(fit, new, interval = "prediction"), 2)
 	An SLR fit to $n = 17$ observations with a positive slope ($\hat\beta_1 > 0$) has $\SSR = 120$ and $\SST = 160$. Complete the ANOVA table, test significance of regression at $\alpha = 0.05$ ($F_{0.05,1,15} = 4.54$), and find $R^2$ and $r$.
 	\pause
 	\svspace{0.5em}
-	\begin{table}
+	\begin{center}
 		\small
-		\centering
 		\begin{tabular}{lcccc}
 			\toprule
 			Source & df & SS & MS & $F_0$\\
@@ -745,7 +725,7 @@ round(predict(fit, new, interval = "prediction"), 2)
 			Total & $16$ & $160$ & & \\
 			\bottomrule
 		\end{tabular}
-	\end{table}
+	\end{center}
 	Since $F_0 = 45.00 > 4.54$, reject $H_0:\beta_1 = 0$. Also, $R^2 = 120/160 = 0.75$ and $r = +\sqrt{0.75} \approx 0.866$.
 \end{frame}
 
@@ -759,6 +739,8 @@ round(predict(fit, new, interval = "prediction"), 2)
 	\end{enumerate}
 	\pause
 	\svspace{0.3em}
+
+	\textbf{Solutions:}
 	\begin{enumerate}
 		\item $F_0 = t_0^2 = (-4.00)^2 = 16.0 > 4.24$, so reject $H_0$.
 		\item From $t_0 = \hat\beta_1/\se(\hat\beta_1)$, we get $\se(\hat\beta_1) = -2.4/(-4.00) = 0.6$.
@@ -828,7 +810,7 @@ round(predict(fit, new, interval = "prediction"), 2)
 	\small
 	\begin{itemize}
 		\item \textbf{2.4(b--f), 2.5(b, c):} Gasoline mileage (Table~B.3): ANOVA table, significance test, $R^2$, and 95\% CI and PI at $x_1 = 275$ in.$^3$ (compare the two intervals). Repeat parts (b, c) using vehicle weight $x_{10}$ and compare the two regressors.
-		\item \textbf{2.6(b--e):} Property valuation (Table~B.4): significance test, $R^2$, 95\% CI on $\beta_1$, and 95\% CI on mean selling price when current taxes are \$750.
+		\item \textbf{2.6(b--e):} Property valuation (Table~B.4): significance test, $R^2$, 95\% CI on $\beta_1$, and 95\% CI on mean selling price at $x_1=7.5$, in the units of Table~B.4 (use this value instead of the \$750 in part~e).
 		\item \textbf{2.7(b--e):} Oxygen purity (data in the problem): test $H_0:\beta_1 = 0$, find $R^2$, 95\% CI on the slope, and 95\% CI on mean purity at hydrocarbon percentage $1.00$.
 	\end{itemize}
 \end{frame}
@@ -861,50 +843,27 @@ round(predict(fit, new, interval = "prediction"), 2)
 		\item \textbf{2.31:} Prove that the maximum value of $R^2$ is less than $1$ if the data contain repeated (different) observations on $y$ at the same value of $x$.
 		\item \textbf{2.32(c):} When the intercept $\beta_0$ is known, find a $100(1-\alpha)\%$ CI for $\beta_1$. Is it narrower than the interval when both parameters are unknown?
 		\item \textbf{2.33:} Find $\Var(e_i)$ for the least-squares residuals $e_i = y_i - \hat y_i$. Is the variance constant? Discuss.
-		\item \textbf{2.23(c, d), 2.24:} Using the 500 simulated samples from Lecture~1, compute 95\% CIs for $\beta_1$ and $\E[y \mid x = 5]$ and count how many contain the true values ($10$ and $100$). Repeat with $n = 10$ ($x = 1, 2, \dots, 10$) and compare CI lengths and histograms.
+		\item \textbf{2.23(c, d), 2.24:} Using the 500 simulated samples from Lecture~1, compute 95\% CIs for $\beta_1$ and $\E[Y \mid X = 5]$ and count how many contain the true values ($10$ and $100$). Repeat with $n = 10$ ($x = 1, 2, \dots, 10$) and compare CI lengths and histograms.
 	\end{itemize}
 \end{frame}
 
 \appendix
 \section*{Appendix}
 
-\begin{frame}{Where Did We Use Each Regression Assumption?}
-	\small
-	\begin{center}
-		\begin{tabular}{@{}p{0.33\linewidth}p{0.61\linewidth}@{}}
-			\toprule
-			\textbf{Assumption} & \textbf{Where we used it}\\
-			\midrule
-			Fixed, known ages & We derived sampling distributions at the observed ages. Estimating a slope requires $S_{xx}>0$.\\[0.4em]
-			Mean-zero errors & We proved that both OLS estimators are unbiased.\\[0.4em]
-			Uncorrelated errors & Independence gives zero covariance, so the cross-terms vanish in the slope variance.\\[0.4em]
-			Constant error variance & We derived the usual standard errors and showed that $\E[\MSRes]=\sigma^2$.\\[0.4em]
-			Independent normal errors & We derived exact $t$- and $F$-tests and exact confidence and prediction intervals.\\
-			\bottomrule
-		\end{tabular}
-	\end{center}
-\end{frame}
-
 \begin{frame}{Why Are the Estimators Normal?}
-	\linktarget{app-normal}\proofnote{We prove that both estimators are normal. We use this result in ``What Are the Sampling Distributions of the Estimators?''}
+	\linktarget{app-normal}\proofnote{Why does ``What Are the Sampling Distributions of the Estimators?'' say that both estimators are normal? The proof writes each one as a weighted sum of the responses.}
 	\svspace{0.35em}
 
-	Let $c_i=(x_i-\bar x)/S_{xx}$. From Lecture~1, $\sum_i c_i=0$ and $\sum_i c_i^2=1/S_{xx}$.
+	Let $c_i=(x_i-\bar x)/S_{xx}$. Then
 	\[
 		\hat\beta_1=\sum_i c_iY_i,\qquad
 		\hat\beta_0=\bar Y-\bar x\hat\beta_1=\sum_i d_iY_i,\quad d_i=\frac1n-\bar xc_i.
 	\]
-	The $Y_i$ are independent and normal, so any weighted sum of them is normal. Lecture~1 gave both means. The variances are
-	\begin{align*}
-		\Var(\hat\beta_1)&=\sigma^2\sum_i c_i^2=\frac{\sigma^2}{S_{xx}},\\
-		\Var(\hat\beta_0)&=\sigma^2\sum_i d_i^2
-		=\sigma^2\Big(\frac1n-\frac{2\bar x}{n}\sum_i c_i+\bar x^2\sum_i c_i^2\Big)
-		=\sigma^2\left(\frac1n+\frac{\bar x^2}{S_{xx}}\right).
-	\end{align*}
+	The $Y_i$ are independent and normal, so any weighted sum of them is normal. Lecture~1 gave both means and variances.
 \end{frame}
 
 \begin{frame}{Joint Distribution of the Coefficients}
-	\proofnote{We find the covariance of the two coefficients. We use it in ``An Alternative Derivation of Mean Response Variance''.}
+	\proofnote{``An Alternative Derivation of Mean Response Variance'' needs the covariance of the two coefficients, which is derived here.}
 	\svspace{0.35em}
 
 	For fixed ages, every linear combination of $\hat\beta_0$ and $\hat\beta_1$ is a linear combination of the normal responses. Thus the pair is jointly normal with means $\beta_0,\beta_1$.
@@ -920,7 +879,8 @@ round(predict(fit, new, interval = "prediction"), 2)
 \end{frame}
 
 \begin{frame}{Why Does the Test Statistic Follow a $t$ Distribution?}
-	\linktarget{app-t}\proofnote{We prove the $t$ distribution that we use in ``One Procedure for Both Coefficients''.}
+	\mode<presentation>{\small\setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{2pt}}
+	\linktarget{app-t}\proofnote{``One Procedure for Both Coefficients'' relies on a $t$ distribution. The proof starts here.}
 	\svspace{0.35em}
 
 	By definition, if $Z\sim N(0,1)$ and $U\sim\chi^2_\nu$ are independent, then
@@ -1003,7 +963,11 @@ round(predict(fit, new, interval = "prediction"), 2)
 \end{frame}
 
 \begin{frame}{Step 5: The Residual Sum of Squares}
-	\linktarget{app-ssres}Square and sum, using $\sum_i a_iZ_i=A$, $\sum_i b_iZ_i=B$, $\sum_i a_i^2=\sum_i b_i^2=1$ and $\sum_i a_ib_i=0$.
+	\mode<presentation>{\small\setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{2pt}}
+	\linktarget{app-ssres}\proofnote{This step shows that $\SSRes/\sigma^2\sim\chi^2_{n-2}$ and that it is independent of both coefficients. ``Confidence Interval for Mean Strength'' uses the independence.}
+	\svspace{0.35em}
+
+	Square and sum, using $\sum_i a_iZ_i=A$, $\sum_i b_iZ_i=B$, $\sum_i a_i^2=\sum_i b_i^2=1$ and $\sum_i a_ib_i=0$.
 	\begin{align*}
 		U=\frac{\SSRes}{\sigma^2}&=\sum_i(Z_i-a_iA-b_iB)^2\\
 		&=\sum_i Z_i^2-2A^2-2B^2+A^2+B^2\\
@@ -1016,7 +980,7 @@ round(predict(fit, new, interval = "prediction"), 2)
 \end{frame}
 
 \begin{frame}{The $t$ Ratio for the Slope}
-	\proofnote{We complete the proof for the slope test and interval in ``One Procedure for Both Coefficients''.}
+	\proofnote{With both facts proved, the slope test and interval in ``One Procedure for Both Coefficients'' follow.}
 	\svspace{0.35em}
 
 	From Step~2, $Z=(\hat\beta_1-\beta_1)/(\sigma/\sqrt{S_{xx}})=B\sim N(0,1)$, independent of $U$. Since $U/(n-2)=s^2/\sigma^2$,
@@ -1033,7 +997,7 @@ round(predict(fit, new, interval = "prediction"), 2)
 \end{frame}
 
 \begin{frame}{The $t$ Ratio for the Intercept}
-	\proofnote{We complete the proof for the intercept test and interval in ``One Procedure for Both Coefficients''.}
+	\proofnote{The same argument works for the intercept and completes the proof for ``One Procedure for Both Coefficients''.}
 	\svspace{0.35em}
 
 	Let $h_0=1/n+\bar x^2/S_{xx}$, so $\Var(\hat\beta_0)=\sigma^2h_0$. From Step~2,
@@ -1051,7 +1015,7 @@ round(predict(fit, new, interval = "prediction"), 2)
 \end{frame}
 
 \begin{frame}{The Regression Sum of Squares Under the Null}
-	\linktarget{app-ssr}\proofnote{We prove that $F_0\sim F_{1,n-2}$ under $H_0$. We use this result in ``The $F$-Test for Significance of Regression''.}
+	\linktarget{app-ssr}\proofnote{Under $H_0$, the statistic in ``The $F$-Test for Significance of Regression'' has an $F_{1,n-2}$ distribution. This proof shows why.}
 	\svspace{0.35em}
 
 	From Step~2, $\hat\beta_1=\sigma B/\sqrt{S_{xx}}$ when $\beta_1=0$. Therefore
@@ -1063,7 +1027,7 @@ round(predict(fit, new, interval = "prediction"), 2)
 \end{frame}
 
 \begin{frame}{An Alternative Derivation of Mean Response Variance}
-	\linktarget{app-meanvar}\proofnote{We derive $\Var(\hat Y_0)$ in a second way. We use this variance in ``Variance of the Estimated Mean Response''.}
+	\linktarget{app-meanvar}\proofnote{The variance in ``Variance of the Estimated Mean Response'' can also be found from the covariance of the two coefficients. This second derivation does not need centring.}
 	\svspace{0.35em}
 
 	Starting with $\hat Y_0=\hat\beta_0+x_0\hat\beta_1$ gives
