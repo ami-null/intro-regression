@@ -30,9 +30,6 @@
 		\item Fit a line, check how well it describes the data and revise if needed.
 		\item Interpret the relationship or predict sales for a given budget.
 	\end{enumerate}
-	\mode<article>{
-		Each point on the scatterplot represents one month. If the points follow a roughly straight path, we might fit a line. To check it, compare each month's sales with the fitted value. If the line consistently overpredicts sales at low and high budgets and underpredicts them in the middle, a curve may describe the relationship better.
-	}
 \end{frame}
 
 
@@ -50,13 +47,16 @@
 	Holiday demand could raise both spending and sales. An association alone does not establish causation.
 \end{frame}
 
-\mode<article>{
-	\textbf{How data collection affects interpretation.}
+
+\begin{frame}{How Data Collection Affects Interpretation}
 	A retrospective study can also be observational. The first term describes the use of existing records. The second tells us that the researchers did not assign the budgets. In either case, managers may spend more when they expect strong demand. A positive slope could then reflect seasonal demand even if advertising had no effect.
+	\svspace{0.5em}
 
 	In the experiment, stores run their campaigns over the same period. Random assignment balances other influences on sales across budget groups on average. If each store follows its assigned budget and its advertising does not affect other stores' sales, comparing the groups can help estimate the causal effect of a larger budget.
+\end{frame}
 
-	\textbf{Other applications of regression}
+
+\begin{frame}{Other Applications of Regression}
 	\begin{itemize}
 		\item \textbf{Business:} How do average sales vary with advertising spending?
 		\item \textbf{Medicine:} How does the average drop in blood pressure vary with drug dose?
@@ -64,7 +64,7 @@
 		\item \textbf{Economics:} How does income relate to household spending?
 		\item \textbf{Environment:} How does fertilizer amount relate to crop yield?
 	\end{itemize}
-}
+\end{frame}
 
 
 \section{Simple Linear Regression (SLR)}
@@ -295,36 +295,21 @@
 		\item $\hat\beta_0$ estimates average sales at zero advertising expenditure if the model holds there.
 		\item The fitted line passes through $(\bar x,\bar y)$.
 	\end{itemize}
-	\mode<article>{
-		If the company always advertises, predicting sales at zero expenditure requires extrapolation. The intercept still fixes the height of the line even when the data give little support for that prediction.
-	}
 \end{frame}
 
 
 \begin{frame}{OLS Slope, Covariance and Correlation}
 	\mode<presentation>{\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}}
 	Recall the sample covariance and the sample variance of $x$.
-	\mode<presentation>{
-		\[
-			s_{xy}=\frac{S_{xy}}{n-1},\qquad s_x^2=\frac{S_{xx}}{n-1}
-		\]
-	}
-	\mode<article>{
-		\[
-			s_{xy}=\frac{\sum_i(x_i-\bar x)(y_i-\bar y)}{n-1}=\frac{S_{xy}}{n-1},
-			\qquad s_x^2=\frac{\sum_i(x_i-\bar x)^2}{n-1}=\frac{S_{xx}}{n-1}
-		\]
-		These sample quantities estimate the population covariance $\Cov(X,Y)$ and variance $\Var(X)$ when we sample pairs $(X,Y)$ at random.
-	}
+	\[
+		s_{xy}=\frac{S_{xy}}{n-1},\qquad s_x^2=\frac{S_{xx}}{n-1}
+	\]
 	\pause
 	The common factor $1/(n-1)$ cancels in the ratio.
 	\[
 		\boxed{\hat\beta_1=\frac{S_{xy}}{S_{xx}}=\frac{s_{xy}}{s_x^2}}
 	\]
 	\pause
-	\mode<article>{
-		The sample correlation $r$ estimates the population correlation $\rho$ for a random sample of pairs. Substituting $s_{xy}=\hat\beta_1 s_x^2$ gives $r=\hat\beta_1 s_x/s_y$.
-	}
 	For $s_x,s_y>0$, we can also use the sample correlation.
 	\[
 		r=\frac{s_{xy}}{s_xs_y}
@@ -572,9 +557,8 @@ sigma(fit)^2
 
 
 \begin{frame}{Estimating the Error Variance $\sigma^2$}
-	\mode<article>{
-		At a given batch age, shear strength varies from batch to batch. We use the residuals to estimate the variance $\sigma^2$ of strengths at that age.
-	}
+	At a given batch age, shear strength varies from batch to batch. We use the residuals to estimate the variance $\sigma^2$ of strengths at that age.
+
 	The \textbf{residual sum of squares} measures the total squared deviation from the fitted line.
 	\[
 		\SSRes = \sum_{i=1}^n \hat\varepsilon_i^2 = \sum_{i=1}^n (y_i - \hat y_i)^2
@@ -587,12 +571,6 @@ sigma(fit)^2
 		\boxed{\hat\sigma^2 = \MSRes = \frac{\SSRes}{n-2}}
 	\]
 	The normal equations impose two constraints on the $n$ residuals, $\sum_i\hat\varepsilon_i=0$ and $\sum_i x_i\hat\varepsilon_i=0$, leaving $n-2$ degrees of freedom.
-	\mode<article>{
-		\[
-			\E[\hat\sigma^2] = \frac{\E[\SSRes]}{n-2} = \frac{(n-2) \sigma^2}{n-2} = \sigma^2.
-		\]
-		We use $\MSRes$ to construct confidence intervals and test hypotheses about $\beta_0$ and $\beta_1$.
-	}
 \end{frame}
 
 
@@ -641,28 +619,13 @@ sigma(fit)^2
 
 
 \begin{frame}{Where the Properties Come From}
-	\mode<article>{
-		All five properties are consequences of the two first-order conditions that OLS solves. Recall that at the minimizing values $\hat\beta_0, \hat\beta_1$ both partial derivatives of $S(\beta_0, \beta_1)$ are zero:
-		\[
-			\frac{\partial S}{\partial \beta_0}\bigg|_{\hat\beta_0, \hat\beta_1} = -2\sum_{i=1}^n (y_i - \hat\beta_0 - \hat\beta_1 x_i) = 0
-		\]
-		\[
-			\frac{\partial S}{\partial \beta_1}\bigg|_{\hat\beta_0, \hat\beta_1} = -2\sum_{i=1}^n x_i(y_i - \hat\beta_0 - \hat\beta_1 x_i) = 0
-		\]
-		In both equations, the expression in parentheses is the residual for observation $i$.
-		\[
-			y_i - \hat\beta_0 - \hat\beta_1 x_i = y_i - \hat y_i = \hat\varepsilon_i
-		\]
-	}
-	\mode<presentation>{
-		At the least-squares estimates, both partial derivatives vanish. Writing $\hat\varepsilon_i=y_i-\hat y_i$ gives
-		\begin{align*}
-			\frac{\partial S}{\partial\beta_0}\bigg|_{\hat\beta_0,\hat\beta_1}
-			&=-2\sum_i\hat\varepsilon_i=0 \\
-			\frac{\partial S}{\partial\beta_1}\bigg|_{\hat\beta_0,\hat\beta_1}
-			&=-2\sum_i x_i\hat\varepsilon_i=0.
-		\end{align*}
-	}
+	At the least-squares estimates, both partial derivatives vanish. Writing $\hat\varepsilon_i=y_i-\hat y_i=y_i-\hat\beta_0-\hat\beta_1x_i$ gives
+	\begin{align*}
+		\frac{\partial S}{\partial\beta_0}\bigg|_{\hat\beta_0,\hat\beta_1}
+		&=-2\sum_i(y_i-\hat\beta_0-\hat\beta_1x_i)=-2\sum_i\hat\varepsilon_i=0 \\
+		\frac{\partial S}{\partial\beta_1}\bigg|_{\hat\beta_0,\hat\beta_1}
+		&=-2\sum_i x_i(y_i-\hat\beta_0-\hat\beta_1x_i)=-2\sum_i x_i\hat\varepsilon_i=0.
+	\end{align*}
 	\pause
 	Divide both equations by $-2$.
 	\[
@@ -675,33 +638,20 @@ sigma(fit)^2
 
 
 \begin{frame}{Property 1: The Residuals Sum to Zero}
-	\mode<article>{
-		\textbf{Claim:} $\sum_i \hat\varepsilon_i = 0$.
-		\svspace{0.5em}
+	\textbf{Claim:} $\sum_i\hat\varepsilon_i=0$.
+	\svspace{0.5em}
 
-		\textbf{Proof:} This is condition (I) itself. Setting $\partial S/\partial\beta_0 = 0$ at $(\hat\beta_0, \hat\beta_1)$ gives
-		\[
-			-2\sum_i (y_i - \hat\beta_0 - \hat\beta_1 x_i) = 0 \;\Longrightarrow\; \sum_i (y_i - \hat y_i) = 0 \;\Longrightarrow\; \sum_i \hat\varepsilon_i = 0
-		\]
-		\svspace{0.5em}
-
-		\textbf{Note:} the proof uses the condition $\partial S/\partial\beta_0 = 0$, which exists only because the model has an intercept. Without an intercept we cannot shift the line freely, so the residuals need not sum to zero.
-	}
-
-	Suppose a line gives residuals $2,-1,2$. Their mean is $1$, so the line underestimates $y$ by one unit on average.
-	\pause
-
-	Raising the line by one unit reduces each residual by one.
+	\textbf{Proof:} This is condition (I), which we obtained by setting $\partial S/\partial\beta_0=0$ at the least-squares estimates.
 	\[
-		\begin{array}{lcc}
-			& \text{Residuals} & \text{Sum of squares}\\
-			\text{Original line} & 2,\;-1,\;2 & 4+1+4=9\\
-			\text{After raising the line} & 1,\;-2,\;1 & 1+4+1=6
-		\end{array}
+		-2\sum_i\hat\varepsilon_i=0
+		\quad\Longrightarrow\quad
+		\boxed{\sum_i\hat\varepsilon_i=0}
 	\]
 	\pause
-	Shifting a line by its mean residual reduces the sum of squares whenever that mean is nonzero. With an intercept, OLS can shift the line freely, so $\sum_i\hat\varepsilon_i=0$.
-	\mode<presentation>{Without an intercept, this need not hold.}
+	The positive and negative residuals cancel, so the mean residual is zero.
+	\svspace{0.5em}
+
+	Condition (I) exists only because the model has an intercept $\beta_0$. Without an intercept, this need not hold.
 \end{frame}
 
 
@@ -741,17 +691,15 @@ sigma(fit)^2
 
 
 \begin{frame}{Property 4: Residuals Weighted by $x_i$ Sum to Zero}
-	The second normal equation gives $\boxed{\sum_i x_i\hat\varepsilon_i=0}$.
-	\mode<article>{
-		\textbf{Proof:} This is condition (II). Setting $\partial S/\partial\beta_1 = 0$ at $(\hat\beta_0, \hat\beta_1)$ gives
-		\[
-			-2\sum_i x_i(y_i - \hat\beta_0 - \hat\beta_1 x_i) = 0 \;\Longrightarrow\; \sum_i x_i(y_i - \hat y_i) = 0 \;\Longrightarrow\; \sum_i x_i\hat\varepsilon_i = 0
-		\]
-		Take the residuals $1,-2,1$ from the Property 1 example and suppose the corresponding $x$ values are $1,2,3$. Then
-		\[
-			1(1)+2(-2)+3(1)=0.
-		\]
-	}
+	\textbf{Claim:} $\sum_i x_i\hat\varepsilon_i=0$.
+	\svspace{0.5em}
+
+	\textbf{Proof:} This is condition (II), which we obtained by setting $\partial S/\partial\beta_1=0$ at the least-squares estimates.
+	\[
+		-2\sum_i x_i\hat\varepsilon_i=0
+		\quad\Longrightarrow\quad
+		\boxed{\sum_i x_i\hat\varepsilon_i=0}
+	\]
 	\pause
 
 	Combine this with Property 1. Since the mean residual is zero, the sample covariance between $x$ and the residuals is
@@ -789,8 +737,11 @@ sigma(fit)^2
 	Centring leaves the slope and all fitted values unchanged, so the residuals and $\SSRes$ stay the same.
 \end{frame}
 
-\mode<article>{
+
+\begin{frame}{Why Centring Leaves the Slope Unchanged}
 	To see why the slope stays the same, let $z_i=x_i-\bar x$. Since $\bar z=0$, the deviations $z_i-\bar z$ equal $x_i-\bar x$. Both sums in the slope formula are therefore unchanged, so $S_{zy}/S_{zz}=S_{xy}/S_{xx}$.
+	\svspace{0.5em}
+
 	Expanding the centred equation gives
 	\[
 		\bar y+\hat\beta_1(x_i-\bar x)
@@ -798,7 +749,7 @@ sigma(fit)^2
 		=\hat\beta_0+\hat\beta_1x_i.
 	\]
 	This identity holds for any predictor value. To make a prediction for a new observation, subtract the mean of the original sample from its predictor value.
-}
+\end{frame}
 
 
 \begin{frame}{Centring Batch Age: Rocket Propellant Revisited}
@@ -813,10 +764,6 @@ sigma(fit)^2
 	\end{itemize}
 	At 10 weeks, both equations predict 2256.29 psi.
 \end{frame}
-
-\mode<article>{
-	A 10-week-old batch is $10-13.3625=-3.3625$ weeks from the mean age. The negative slope means that this younger batch has a higher predicted strength. The difference is about $(-37.15359)(-3.3625)=124.93$ psi above the sample mean. Adding this difference to 2131.36 psi gives the same prediction as using the original equation.
-}
 
 
 \begin{frame}{Key Takeaways}
