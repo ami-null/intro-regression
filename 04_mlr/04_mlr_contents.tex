@@ -24,6 +24,7 @@
         \item use the hat matrix to describe fitted values and residuals;
         \item state the mean and covariance matrix of $\hat{\bbeta}$, and find standard errors;
         \item explain why the unbiased estimator of $\sigma^2$ divides by $n-p$;
+        \item compare the ML and OLS estimators under normal errors;
         \item compare models using $R^2$ and adjusted $R^2$.
     \end{itemize}
 \end{frame}
@@ -47,7 +48,7 @@
 
 
 \begin{frame}{Question: Is One Regressor Enough?}
-    Delivery time of a soft-drink route driver depends on the number of cases loaded ($x_1$) and the walking distance ($x_2$).
+    Delivery time of a soft-drink route driver depends on the number of cases stocked ($x_1$) and the walking distance ($x_2$).
 
     Why not simply fit two separate SLRs, $y$ on $x_1$ and $y$ on $x_2$?
 
@@ -274,26 +275,34 @@
 \end{frame}
 
 
-\begin{frame}{Two Rules for Differentiating with Respect to a Vector}
-    For a constant vector $\mathbf{a}$ and a constant symmetric matrix $\mathbf{A}$:
+\begin{frame}{The Normal Equations}
+    Differentiating \eqref{eq:ls-expanded} with respect to $\bbeta$ gives
+    \[
+    \frac{\partial S}{\partial\bbeta} = \frac{\partial}{\partial\bbeta}\big(\by'\by - 2\bbeta'\bX'\by + \bbeta'\bX'\bX\bbeta\big) = -2\bX'\by + 2\bX'\bX\bbeta.
+    \]
+    The above derivative uses two rules, for a constant vector $\mathbf{a}$ (here $\bX'\by$) and a constant symmetric matrix $\mathbf{A}$ (here $\bX'\bX$):
     \[
     \frac{\partial\, \mathbf{a}'\bbeta}{\partial\bbeta} = \mathbf{a},
     \qquad
     \frac{\partial\, \bbeta'\mathbf{A}\bbeta}{\partial\bbeta} = 2\mathbf{A}\bbeta.
     \]
-    Apply with $\mathbf{a}=\bX'\by$ and $\mathbf{A}=\bX'\bX$ (symmetric) to \eqref{eq:ls-expanded}.
+    \pause
+    At the minimum the derivative is zero:
+    \begin{align}
+        \left.\frac{\partial S}{\partial\bbeta}\right|_{\bbeta = \hat{\bbeta}} = -2\bX'\by + 2\bX'\bX\hat{\bbeta} &= \bzero \notag\\
+        \Rightarrow \bX'\bX\hat{\bbeta} &= \bX'\by. \label{eq:normal}
+    \end{align}
 \end{frame}
 
 
-\begin{frame}{The Normal Equations and the OLS Estimator}
+\begin{frame}{The OLS Estimator}
+    The normal equations \eqref{eq:normal}, $\bX'\bX\hat{\bbeta} = \bX'\by$, are a system of $p$ linear equations in the $p$ unknowns $\hat\beta_0,\dots,\hat\beta_k$.
+
+    \svspace{0.5em}
+
+    If $\bX'\bX$ is invertible, multiplying both sides by $(\bX'\bX)^{-1}$ gives the unique solution, which is the OLS estimator of $\bbeta$:
     \begin{align}
-        \frac{\partial S}{\partial\bbeta} &= -2\bX'\by + 2\bX'\bX\bbeta, \notag\\
-        \left.\frac{\partial S}{\partial\bbeta}\right|_{\bbeta = \hat{\bbeta}} &= -2\bX'\by + 2\bX'\bX\hat{\bbeta} =  \bzero, \notag\\
-        \Rightarrow \bX'\bX\hat{\bbeta} &= \bX'\by. \label{eq:normal}
-    \end{align}
-    This is a system of $p$ linear equations in the $p$ unknowns $\hat\beta_0,\dots,\hat\beta_k$. If $\bX'\bX$ is invertible, the normal equations \eqref{eq:normal} have the unique solution
-    \begin{align}
-        \hat{\bbeta} = (\bX'\bX)^{-1}\bX'\by. \label{eq:ols}
+        \boxed{\hat{\bbeta} = (\bX'\bX)^{-1}\bX'\by} \label{eq:ols}
     \end{align}
 \end{frame}
 
@@ -312,8 +321,8 @@
     \frac{\partial^2 S}{\partial\bbeta\,\partial\bbeta'} = 2\bX'\bX.
     \]
     \begin{itemize}
-        \item For any $\mathbf{a}\neq\bzero$: $\mathbf{a}'\bX'\bX\mathbf{a} = (\bX\mathbf{a})'(\bX\mathbf{a}) = \|\bX\mathbf{a}\|^2 > 0$, because full column rank gives $\bX\mathbf{a}\neq\bzero$.
-        \item So $\bX'\bX$ is positive definite and $\hat{\bbeta}$ is the unique minimizer of \eqref{eq:ls-crit}.
+        \item For any $\mathbf{a}\neq\bzero$: $\mathbf{a}'\bX'\bX\mathbf{a} = (\bX\mathbf{a})'(\bX\mathbf{a}) = \|\bX\mathbf{a}\|^2$, which is the sum of the squared entries of $\bX\mathbf{a}$. It is positive because full column rank gives $\bX\mathbf{a}\neq\bzero$.
+        \item So $\bX'\bX$ is positive definite \prooflink[review in appendix]{app-matrix} and $\hat{\bbeta}$ is the unique minimizer of \eqref{eq:ls-crit}.
     \end{itemize}
 \end{frame}
 
@@ -359,9 +368,9 @@
 \begin{frame}{Properties of $\bI-\bH$}
     From \eqref{eq:H-sym}, \eqref{eq:H-idem} and \eqref{eq:HX}:
     \begin{align}
-        (\bI-\bH)' &= \bI-\bH, \label{eq:IH-sym}\\
-        (\bI-\bH)^2 &= \bI-\bH, \label{eq:IH-idem}\\
-        (\bI-\bH)\bX &= \bzero. \label{eq:IHX}
+        (\bI-\bH)' &= \bI'-\bH' = \bI-\bH, \label{eq:IH-sym}\\
+        (\bI-\bH)^2 &= \bI-2\bH+\bH^2 = \bI-2\bH+\bH = \bI-\bH, \label{eq:IH-idem}\\
+        (\bI-\bH)\bX &= \bX-\bH\bX = \bX-\bX = \bzero. \label{eq:IHX}
     \end{align}
     We need these properties to find $\E[\SSRes]$ later in this lecture.
 \end{frame}
@@ -371,7 +380,7 @@
     \begin{align}
         \bX'\be = \bX'(\by-\bX\hat{\bbeta}) = \bX'\by - \bX'\bX\hat{\bbeta} = \bzero, \label{eq:orth}
     \end{align}
-    by the normal equations \eqref{eq:normal}. Consequences:
+    by the normal equations \eqref{eq:normal}. Two vectors are orthogonal if their product is zero, $\mathbf{a}'\mathbf{b}=0$, so $\be$ is orthogonal to every column of $\bX$. Consequences:
     \begin{itemize}
         \item First row of $\bX'$ is a row of ones, so $\sum_i e_i = 0$.
         \item Row $j+1$ of $\bX'$ gives $\sum_i x_{ij}e_i = 0$ for regressor $j$.
@@ -384,12 +393,21 @@
 \section{Delivery Time Example: OLS Fit}
 
 
+\begin{frame}{The Design Matrix for the Delivery Data}
+    There are $n=25$ observations. Each row of $\bX$ has a one, the number of cases and the distance for one delivery:
+    \[
+    \by = \begin{pmatrix} 16.68 \\ 11.50 \\ 12.03 \\ \vdots \\ 10.75 \end{pmatrix}, \qquad
+    \bX = \begin{pmatrix} 1 & 7 & 560 \\ 1 & 3 & 220 \\ 1 & 3 & 340 \\ \vdots & \vdots & \vdots \\ 1 & 4 & 150 \end{pmatrix}.
+    \]
+    To find $\hat{\bbeta}$ from \eqref{eq:ols}, we have to calculate $\bX'\bX$ and $\bX'\by$.
+\end{frame}
+
+
 \begin{frame}{Computing $\bX'\bX$ and $\bX'\by$}
     \begin{align*}
         \bX'\bX &= \begin{pmatrix} 25 & 219 & 10\,232 \\ 219 & 3\,055 & 133\,899 \\ 10\,232 & 133\,899 & 6\,725\,688 \end{pmatrix}, \\
         \bX'\by &= \begin{pmatrix} 559.60 \\ 7\,375.44 \\ 337\,071.69 \end{pmatrix}.
     \end{align*}
-    The OLS estimator \eqref{eq:ols} depends on the data only through these two matrices.
 \end{frame}
 
 
@@ -465,7 +483,7 @@ coef(lm(time ~ cases + distance, data = delivery))
 
 
 \begin{frame}{Unbiasedness}
-    Taking expectations in \eqref{eq:decomp} with $\bX$ fixed, and using \eqref{eq:assump-mean}:
+    Taking expectations in \eqref{eq:decomp} with $\bX$ fixed, and using that the errors have mean zero, $\E[\bvarepsilon]=\bzero$ \eqref{eq:assump-mean}:
     \begin{align*}
         \E[\hat{\bbeta}] &= \bbeta + (\bX'\bX)^{-1}\bX'\E[\bvarepsilon] \\
         &= \bbeta.
@@ -499,9 +517,9 @@ coef(lm(time ~ cases + distance, data = delivery))
          &= \Var\big((\bX'\bX)^{-1}\bX'\bvarepsilon\big) \notag\\
         &= (\bX'\bX)^{-1}\bX'\,\Var(\bvarepsilon)\,\bX(\bX'\bX)^{-1} \notag\\
         &= \sigma^2(\bX'\bX)^{-1}\bX'\bX(\bX'\bX)^{-1} \notag\\
-        &= \sigma^2(\bX'\bX)^{-1}. \label{eq:cov-beta}
+        &= \boxed{\sigma^2(\bX'\bX)^{-1}}. \label{eq:cov-beta}
     \end{align}
-    The steps use \eqref{eq:decomp} (the constant $\bbeta$ adds no variance), \eqref{eq:var-rule} and \eqref{eq:assump-var}.
+    The first line uses \eqref{eq:decomp}, and the constant $\bbeta$ adds no variance. The third uses the rule $\Var(\mathbf{B}\bz)=\mathbf{B}\Var(\bz)\mathbf{B}'$ \eqref{eq:var-rule}. The fourth uses $\Var(\bvarepsilon)=\sigma^2\bI_n$ \eqref{eq:assump-var}.
 \end{frame}
 
 
@@ -526,6 +544,21 @@ coef(lm(time ~ cases + distance, data = delivery))
 \end{frame}
 
 
+% \begin{frame}{The Variance of a Slope with Two Regressors}
+%     With two regressors, inverting $\bX'\bX$ turns \eqref{eq:var-bj} for $\hat\beta_1$ into
+%     \begin{align}
+%         \Var(\hat\beta_1) = \frac{\sigma^2}{S_{11}(1-r^2)}, \qquad S_{11}=\sum_{i=1}^n(x_{i1}-\bar x_1)^2, \label{eq:var-two}
+%     \end{align}
+%     where $r$ is the sample correlation between $x_1$ and $x_2$.
+%     \begin{itemize}
+%         \item A larger $\sigma^2$ increases the variance.
+%         \item $S_{11}$ is small when $n$ is small or $x_1$ has little spread, which increases the variance.
+%         \item As $r$ gets close to $1$ or $-1$, $1-r^2$ gets close to zero and the variance becomes very large.
+%     \end{itemize}
+%     In the delivery data $r=0.82$ and $1/(1-r^2)=3.12$. The correlation between cases and distance makes $\Var(\hat\beta_1)$ about three times as large as with $r=0$.
+% \end{frame}
+
+
 \subsection{Distribution of the Estimates Under Normal Errors}
 
 
@@ -534,6 +567,10 @@ coef(lm(time ~ cases + distance, data = delivery))
     \begin{align}
         \hat{\bbeta} \sim N_p\big(\bbeta,\ \sigma^2(\bX'\bX)^{-1}\big). \label{eq:beta-dist}
     \end{align}
+    In particular, each coefficient is normal: $\hat\beta_j \sim N(\beta_j,\ \sigma^2C_{jj})$, with $C_{jj}$ from \eqref{eq:var-bj}.
+
+    \svspace{0.5em}
+
     The mean and covariance matrix are the ones derived above. This result drives the inference procedures in the coming weeks.
 \end{frame}
 
@@ -542,32 +579,20 @@ coef(lm(time ~ cases + distance, data = delivery))
 
 
 \begin{frame}{Gauss--Markov Theorem}
-    Under \eqref{eq:assump-mean} and \eqref{eq:assump-var} (no normality needed), the OLS estimator $\hat{\bbeta}$ is the best linear unbiased estimator (BLUE) of $\bbeta$ \prooflink{app-gm}.
+    Recall two of the assumptions of the model:
+    \begin{itemize}
+        \item Mean zero: $\E[\bvarepsilon]=\bzero$ \eqref{eq:assump-mean}.
+        \item Equal variances and no correlation: $\Var(\bvarepsilon)=\sigma^2\bI_n$ \eqref{eq:assump-var}.
+    \end{itemize}
+    If the above assumptions hold, the OLS estimator $\hat{\bbeta}$ is the best linear unbiased estimator (BLUE) of $\bbeta$ \prooflink{app-gm}.
     \begin{itemize}
         \item Linear: a linear function of $\by$.
         \item Unbiased: $\E[\hat{\bbeta}]=\bbeta$.
-        \item Best: among all linear unbiased estimators, each $\hat\beta_j$, and more generally each $\mathbf{c}'\hat{\bbeta}$, has the smallest variance.
+        \item Best: among all linear unbiased estimators, each $\hat\beta_j$ has the smallest variance. So does any linear combination $\mathbf{c}'\hat{\bbeta}$, e.g.\ $\hat\beta_0+8\hat\beta_1+275\hat\beta_2$, the estimated mean time for 8 cases and 275 feet.
     \end{itemize}
-\end{frame}
+    \svspace{0.3em}
 
-
-\section{Maximum Likelihood Estimation of MLR Parameters}
-
-
-\begin{frame}{Maximum Likelihood Under Normal Errors}
-    We use the method from Lecture~3. The log-likelihood of $(\bbeta,\sigma^2)$ is
-    \begin{align}
-        \ell(\bbeta,\sigma^2) = -\frac n2\ln(2\pi\sigma^2) - \frac{1}{2\sigma^2}(\by-\bX\bbeta)'(\by-\bX\bbeta). \label{eq:loglik}
-    \end{align}
-    For any fixed $\sigma^2$, maximizing over $\bbeta$ is the same as minimizing $S(\bbeta)$ in \eqref{eq:ls-crit}, so the ML estimator of $\bbeta$ equals the OLS estimator.
-
-    \svspace{0.5em}
-
-    Setting $\partial\ell/\partial\sigma^2=0$ at $\bbeta=\hat{\bbeta}$ gives
-    \begin{align}
-        \hat\sigma^2_{\ML} = \frac{(\by-\bX\hat{\bbeta})'(\by-\bX\hat{\bbeta})}{n} = \frac{\SSRes}{n}, \label{eq:mle-s2}
-    \end{align}
-    which is biased, as we show in the next section.
+    The estimator is BLUE regardless of the distribution of the error term as long as assumptions \eqref{eq:assump-mean} and \eqref{eq:assump-var} hold. The proof that the estimator is BLUE also does not require the normality assumption.
 \end{frame}
 
 
@@ -601,30 +626,34 @@ coef(lm(time ~ cases + distance, data = delivery))
 \end{frame}
 
 
-\begin{frame}{Expectation of a Quadratic Form}
-    For a constant symmetric matrix $\mathbf{B}$:
+\begin{frame}{The Expected Value of $\SSRes$}
+    Taking the trace (the sum of the diagonal entries of a matrix) in equation \eqref{eq:sse-eps} gives
+    \[
+    \SSRes = \tr\big(\bvarepsilon'(\bI-\bH)\bvarepsilon\big) = \tr\big((\bI-\bH)\bvarepsilon\bvarepsilon'\big).
+    \]
+    Since $\SSRes$ is a single number, i.e.\ a $1\times 1$ matrix, it equals its own trace. The second step uses $\tr(\mathbf{M}\mathbf{N})=\tr(\mathbf{N}\mathbf{M})$ to move $\bvarepsilon$ next to $\bvarepsilon'$.
+
+    \svspace{0.4em}
+    \pause
+
+    Taking expectations gives
     \begin{align}
-        \E[\bvarepsilon'\mathbf{B}\bvarepsilon] &= \E\big[\tr(\bvarepsilon'\mathbf{B}\bvarepsilon)\big] = \E\big[\tr(\mathbf{B}\bvarepsilon\bvarepsilon')\big] \notag\\
-        &= \tr\big(\mathbf{B}\,\E[\bvarepsilon\bvarepsilon']\big) = \sigma^2\,\tr(\mathbf{B}). \label{eq:quad-form}
+        \E[\SSRes] = \tr\big((\bI-\bH)\,\E[\bvarepsilon\bvarepsilon']\big) = \sigma^2\,\tr(\bI-\bH). \label{eq:E-sse-tr}
     \end{align}
-    \begin{itemize}
-        \item A scalar equals its trace.
-        \item $\tr(\mathbf{M}\mathbf{N})=\tr(\mathbf{N}\mathbf{M})$, and expectation ($\E$) commutes with $\tr$.
-        \item $\E[\bvarepsilon\bvarepsilon']=\sigma^2\bI_n$ because \(\E[\bvarepsilon] = \bzero\) as mentioned in \eqref{eq:assump-mean} and \(\Var(\bvarepsilon) = \sigma^2\bI_n\) as in \eqref{eq:assump-var}, therefore, \(\E[\bvarepsilon\bvarepsilon'] = \E[(\bvarepsilon - \bzero) (\bvarepsilon - \bzero)'] = \Var(\bvarepsilon) = \sigma^2\bI_n\).
-    \end{itemize}
+    The expectation moves inside because $\bI-\bH$ is constant and the trace is a sum. Per equations \eqref{eq:assump-mean} and \eqref{eq:assump-var}, we have $\E[\bvarepsilon]=\bzero$, and $\Var(\bvarepsilon)=\sigma^2\bI_n$, so $\E[\bvarepsilon\bvarepsilon'] = \E[(\bvarepsilon - \mathbf{0}) (\bvarepsilon - \mathbf{0})']=\Var(\bvarepsilon)=\sigma^2\bI_n$.
 \end{frame}
 
 
 \begin{frame}{An Unbiased Estimator of $\sigma^2$}
-    We first need the trace of $\bI-\bH$:
+    We still need the trace of $\bI-\bH$ in \eqref{eq:E-sse-tr}:
     \begin{align}
         \tr(\bH) &= \tr\big(\bX(\bX'\bX)^{-1}\bX'\big) = \tr\big((\bX'\bX)^{-1}\bX'\bX\big) = \tr(\bI_p) = p, \notag\\
         \tr(\bI_n-\bH) &= n-p. \label{eq:tr-IH}
     \end{align}
-    Applying \eqref{eq:quad-form} with $\mathbf{B}=\bI-\bH$ to \eqref{eq:sse-eps}, and using \eqref{eq:tr-IH}:
+    Substituting \eqref{eq:tr-IH} into \eqref{eq:E-sse-tr} gives $\E[\SSRes]$, and dividing $\SSRes$ by $n-p$ gives an unbiased estimator:
     \begin{align}
         \E[\SSRes] &= \sigma^2(n-p), \label{eq:E-sse}\\
-        \hat\sigma^2 &= \MSRes = \frac{\SSRes}{n-p}. \label{eq:mse}
+        \hat\sigma^2 &= \boxed{\MSRes = \frac{\SSRes}{n-p}}. \label{eq:mse}
     \end{align}
     $\E[\MSRes]=\sigma^2$. For $p=2$ this is the SLR estimator \eqref{eq:slr-s2}.
 \end{frame}
@@ -632,7 +661,6 @@ coef(lm(time ~ cases + distance, data = delivery))
 
 \begin{frame}{Question: Why Divide by $n-p$?}
     The $n$ residuals are $e_i=y_i-\hat y_i$. Looking at \eqref{eq:E-sse}, why is the divisor of $\SSRes$ $n-p$ and not $n$?
-    What is the bias of $\hat\sigma^2_{\ML}$ in \eqref{eq:mle-s2}?
 
     \svspace{1em}
 
@@ -640,8 +668,7 @@ coef(lm(time ~ cases + distance, data = delivery))
 
     \begin{itemize}
         \item The residuals satisfy the $p$ linear constraints \(\bX' \be = \bzero\) (as seen in equation \eqref{eq:orth}), so only $n-p$ of them are free, therefore, $n-p$ degrees of freedom
-        \item \(\E[\SSRes/n] = \sigma^2 (n-p)/n\) which is smaller than \(\sigma^2\)
-        \item So the ML estimator of the variance term, \(\hat{\sigma}^2_{\ML} = \SSRes/n\) underestimates \(\sigma^2\) on average, with bias \(-p\sigma^2/n\)
+        \item Dividing by $n$ would underestimate $\sigma^2$ on average: \(\E[\SSRes/n] = \sigma^2 (n-p)/n\), which is smaller than \(\sigma^2\)
     \end{itemize}
 
     % Answer:
@@ -660,8 +687,13 @@ coef(lm(time ~ cases + distance, data = delivery))
 
 
 \begin{frame}{Delivery Time Data: $\hat\sigma^2$}
+    We can find $\SSRes$ without computing each residual:
+    \begin{align}
+        \SSRes = \be'\be = (\by-\bX\hat{\bbeta})'\be = \by'\be = \by'(\by-\bX\hat{\bbeta}) = \by'\by - \hat{\bbeta}'\bX'\by. \label{eq:ssres-comp}
+    \end{align}
+    The third step uses $\bX'\be=\bzero$ \eqref{eq:orth}. The last uses $\by'\bX\hat{\bbeta} = \hat{\bbeta}'\bX'\by$, as both are the same scalar.
     \begin{itemize}
-        \item $\SSRes = 233.73$, with $n-p = 25-3 = 22$ degrees of freedom.
+        \item $\SSRes = 18\,310.63 - 18\,076.90 = 233.73$, with $n-p = 25-3 = 22$ degrees of freedom.
         \item $\hat\sigma^2 = \MSRes = 233.73/22 = 10.62$.
         \item $\hat\sigma = 3.26$ minutes: the typical deviation of a delivery time from the fitted plane.
     \end{itemize}
@@ -699,6 +731,48 @@ coef(lm(time ~ cases + distance, data = delivery))
 \end{frame}
 
 
+\section{Maximum Likelihood Estimation of MLR Parameters}
+
+
+\begin{frame}{The Likelihood Under Normal Errors}
+    If $\bvarepsilon\sim N_n(\bzero,\sigma^2\bI_n)$, then $\by=\bX\bbeta+\bvarepsilon$ has a multivariate normal distribution,
+    \[
+    \by \sim N_n(\bX\bbeta,\ \sigma^2\bI_n),
+    \]
+    with density
+    \begin{align}
+        f(\by) &= \frac{1}{(2\pi)^{n/2}\,|\sigma^2\bI_n|^{1/2}} \exp\!\Big\{-\frac12(\by-\bX\bbeta)'(\sigma^2\bI_n)^{-1}(\by-\bX\bbeta)\Big\} \notag\\
+        &= \frac{1}{(2\pi\sigma^2)^{n/2}} \exp\!\Big\{-\frac{1}{2\sigma^2}(\by-\bX\bbeta)'(\by-\bX\bbeta)\Big\}. \label{eq:mvn-density}
+    \end{align}
+    The second line uses $|\sigma^2\bI_n|=(\sigma^2)^n$ and $(\sigma^2\bI_n)^{-1}=\bI_n/\sigma^2$. For the observed $\by$, this density as a function of $\bbeta$ and $\sigma^2$ is the likelihood $L(\bbeta,\sigma^2)$.
+\end{frame}
+
+
+\begin{frame}{Maximum Likelihood Estimator of $\bbeta$}
+    As in Lecture~3, we maximize the log of the likelihood \eqref{eq:mvn-density}:
+    \begin{align}
+        \ell(\bbeta,\sigma^2) = -\frac n2\ln(2\pi\sigma^2) - \frac{1}{2\sigma^2}(\by-\bX\bbeta)'(\by-\bX\bbeta). \label{eq:loglik}
+    \end{align}
+    For any fixed $\sigma^2$, maximizing over $\bbeta$ is the same as minimizing $S(\bbeta)$ in \eqref{eq:ls-crit}, so the ML estimator of $\bbeta$ equals the OLS estimator:
+    \[
+    \hat{\bbeta}_{\ML} = \hat{\bbeta} = (\bX'\bX)^{-1}\bX'\by.
+    \]
+\end{frame}
+
+
+\begin{frame}{Maximum Likelihood Estimator of $\sigma^2$}
+    Differentiate \eqref{eq:loglik} with respect to $\sigma^2$, and set the derivative to zero at $\bbeta=\hat{\bbeta}$ and $\sigma^2=\hat\sigma^2_{\ML}$:
+    \[
+    -\frac{n}{2\hat\sigma^2_{\ML}} + \frac{1}{2(\hat\sigma^2_{\ML})^2}(\by-\bX\hat{\bbeta})'(\by-\bX\hat{\bbeta}) = 0.
+    \]
+    Solving for $\hat\sigma^2_{\ML}$ gives
+    \begin{align}
+        \hat\sigma^2_{\ML} = \frac{(\by-\bX\hat{\bbeta})'(\by-\bX\hat{\bbeta})}{n} = \frac{\SSRes}{n}. \label{eq:mle-s2}
+    \end{align}
+    This estimator is biased. By \eqref{eq:E-sse}, $\E[\hat\sigma^2_{\ML}] = \sigma^2(n-p)/n$, so it underestimates $\sigma^2$ on average, with bias $-p\sigma^2/n$.
+\end{frame}
+
+
 \section{Coefficient of Determination and Adjusted \texorpdfstring{$R^2$}{R squared}}
 
 
@@ -709,7 +783,7 @@ coef(lm(time ~ cases + distance, data = delivery))
         \SSR &= \sum_{i=1}^n (\hat y_i-\bar y)^2 = \hat{\bbeta}'\bX'\by - n\bar y^2, \notag\\
         \SST &= \SSR + \SSRes. \label{eq:ss-decomp}
     \end{align}
-    The decomposition follows from the orthogonality \eqref{eq:orth} and needs an intercept in the model \prooflink{app-ss}.
+    We derived $\SSRes$ in \eqref{eq:ssres-comp}, and $\SSR = \SST - \SSRes$ gives the formula for $\SSR$. The decomposition follows from the orthogonality \eqref{eq:orth} and needs an intercept in the model \prooflink{app-ss}.
 \end{frame}
 
 
@@ -719,7 +793,7 @@ coef(lm(time ~ cases + distance, data = delivery))
     \end{align}
     \begin{itemize}
         \item The proportion of the variability in $y$ explained by the regressors. With an intercept and $\SST>0$, $0\le R^2\le 1$.
-        \item Delivery time data: $R^2 = 1 - 233.73/5784.54 = 0.9596$. Cases and distance together explain about $96\%$ of the observed variation in delivery time.
+        \item Delivery time data: $\SST = 18\,310.63 - 25(22.384)^2 = 5784.54$, so $R^2 = 1 - 233.73/5784.54 = 0.9596$. Cases and distance together explain about $96\%$ of the observed variation in delivery time.
     \end{itemize}
 \end{frame}
 
@@ -835,6 +909,7 @@ coef(lm(time ~ cases + distance, data = delivery))
         \item OLS: $\hat{\bbeta}=(\bX'\bX)^{-1}\bX'\by$ \eqref{eq:ols}; the fitted values are $\hat{\by}=\bH\by$, with $\bH$ in \eqref{eq:H-def}.
         \item $\hat{\bbeta}$ is unbiased with $\Var(\hat{\bbeta})=\sigma^2(\bX'\bX)^{-1}$ \eqref{eq:cov-beta}, and is BLUE.
         \item $\hat\sigma^2=\SSRes/(n-p)$ is unbiased for $\sigma^2$ \eqref{eq:mse}.
+        \item With normal errors, ML gives the same $\hat{\bbeta}$, but $\hat\sigma^2_{\ML}=\SSRes/n$ \eqref{eq:mle-s2} is biased.
         \item $R^2$ never decreases when regressors are added; $\Radj$ \eqref{eq:adj-r2} penalizes the loss of degrees of freedom.
     \end{itemize}
 \end{frame}
@@ -1003,9 +1078,10 @@ coef(lm(time ~ cases + distance, data = delivery))
             \midrule
             Transpose $\mathbf{A}'$ & Rows become columns; $(\mathbf{A}\mathbf{B})' = \mathbf{B}'\mathbf{A}'$ & $(\bX\bbeta)' = \bbeta'\bX'$ \\
             Symmetric & $\mathbf{A}' = \mathbf{A}$ & $\bX'\bX$, $(\bX'\bX)^{-1}$, $\bH$ \\
+            Orthogonal & Vectors $\mathbf{a}$ and $\mathbf{b}$ with $\mathbf{a}'\mathbf{b} = 0$ & $\bX'\be = \bzero$ \\
             Inverse $\mathbf{A}^{-1}$ & $\mathbf{A}^{-1}\mathbf{A} = \mathbf{A}\mathbf{A}^{-1} = \bI$, for a square $\mathbf{A}$ & $(\bX'\bX)^{-1}$ \\
             Full column rank & \raggedright No column is a linear combination of the others & $\bX$, so $(\bX'\bX)^{-1}$ exists \\
-            Idempotent & \raggedright $\mathbf{A}\mathbf{A} = \mathbf{A}$: multiplying twice is the same as multiplying once & $\bH$, $\bI-\bH$ \\
+            Idempotent & \raggedright $\mathbf{A}\mathbf{A} = \mathbf{A}$; multiplying again changes nothing & $\bH$, $\bI-\bH$ \\
             Trace $\tr(\mathbf{A})$ & \raggedright Sum of the diagonal entries of a square matrix; $\tr(\mathbf{A}\mathbf{B}) = \tr(\mathbf{B}\mathbf{A})$ & $\tr(\bH) = p$ \\
             Positive definite & Symmetric, and $\mathbf{a}'\mathbf{A}\mathbf{a} > 0$ for every $\mathbf{a}\neq\bzero$ & $\bX'\bX$ \\
             \bottomrule
