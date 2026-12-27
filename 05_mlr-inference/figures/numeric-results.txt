@@ -1,0 +1,60 @@
+DELIVERY TIME DATA   |   time in minutes, distance in feet, 95% intervals
+              n               p             SST           SSReg           SSRes           MSReg
+2.500000000e+01 3.000000000e+00 5.784542600e+03 5.550810923e+03 2.337316774e+02 2.775405461e+03
+          MSRes              F0              pF           Fcrit           tcrit
+1.062416716e+01 2.612351087e+02 4.687422208e-16 3.443356779e+00 2.073873068e+00
+          R2        R2adj          r12    slr_slope
+0.9595937495 0.9559204540 0.8242150046 2.1761666784
+
+Call:
+lm(formula = time ~ cases + distance, data = delivery)
+
+Residuals:
+       Min         1Q     Median         3Q        Max
+-5.7879699 -0.6629284  0.4363603  1.1566049  7.4197062
+
+Coefficients:
+               Estimate  Std. Error t value        Pr(>|t|)
+(Intercept) 2.341231145 1.096730168 2.13474      0.04417012 *
+cases       1.615907211 0.170734918 9.46442 0.0000000032549 ***
+distance    0.014384826 0.003613086 3.98131      0.00063125 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 3.259473 on 22 degrees of freedom
+Multiple R-squared:  0.9595937,	Adjusted R-squared:  0.9559205
+F-statistic: 261.2351 on 2 and 22 DF,  p-value: 4.687422e-16
+
+
+(X'X)^{-1}
+                  (Intercept)             cases           distance
+(Intercept)  0.11321518611235 -0.00444859323534 -0.000083672569807
+cases       -0.00444859323534  0.00274378329085 -0.000047857086573
+distance    -0.00008367256981 -0.00004785708657  0.000001228744742
+
+95% confidence intervals for the coefficients
+                     2.5 %        97.5 %
+(Intercept) 0.066751986646 4.61571030374
+cases       1.261824661835 1.96998975938
+distance    0.006891744769 0.02187790774
+
+Intervals at 8 cases and 275 ft
+  cases distance    estimate     mean_lo     mean_hi      new_lo      new_hi           h00     ci_half
+1     8      275 19.22431605 17.65389505 20.79473705 12.28455895 26.16407315 0.05397255179 1.570421004
+      pi_half
+1 6.939757097
+
+Routes of 275 ft: cases covered by the polygon, narrowest bands, and where h00 = h_max
+           from              to       narrowest h00_equals_hmax
+    2.718000000    13.223000000     6.417887339    19.241300127
+
+Extrapolation check
+  cases distance           h00        h_max inside_polygon
+1     8      275 0.05397255179 0.4982921591           TRUE
+2    19      275 0.48147176423 0.4982921591          FALSE
+3    30      200 1.75710027666 0.4982921591          FALSE
+Largest hat value at observation 9
+
+With and without rounding first
+    F_rounded       F_exact     t_rounded       t_exact
+261.277227723 261.235108661   9.466315173   9.464421378
