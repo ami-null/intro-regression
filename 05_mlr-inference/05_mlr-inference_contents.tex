@@ -25,7 +25,7 @@
         \hat{\bbeta} &\sim N\!\left(\bbeta,\; \sigma^2(\bX'\bX)^{-1}\right)
     \end{align*}
     \begin{itemize}
-        \item Write $C_{jj}$ for the $j$th diagonal element of $(\bX'\bX)^{-1}$, so $\Var(\hat\beta_j) = \sigma^2 C_{jj}$
+        \item Let $\bC = (\bX'\bX)^{-1}$, with entries $C_{ij}$, $i,j=0,\dots,k$, so $\Var(\hat\beta_j) = \sigma^2 C_{jj}$
         \item $\sigma^2$ is unknown, so we must estimate it
     \end{itemize}
 \end{frame}
@@ -79,16 +79,17 @@
     \begin{align*}
         \hat y = 2.3412 + 1.6159\,x_1 + 0.01438\,x_2
     \end{align*}
+    \small
     \begin{verbatim}
 Coefficients:
-               Estimate   Std. Error   t value Pr(>|t|)
-(Intercept)    2.341231     1.096730     2.135 0.044170
-cases          1.615907     0.170735     9.464 3.25e-09
-distance       0.014385     0.003613     3.981 0.000631
+            Estimate Std. Error t value Pr(>|t|)
+(Intercept) 2.341231   1.096730   2.135 0.044170
+cases       1.615907   0.170735   9.464 3.25e-09
+distance    0.014385   0.003613   3.981 0.000631
 
-Residual standard error:   3.259 on 22 degrees of freedom
-Multiple R-squared:  0.9596,  Adjusted R-squared:  0.9559
-F-statistic: 261.2 on 2 and 22 DF,     p-value: 4.687e-16
+Residual standard error: 3.259 on 22 degrees of freedom
+Multiple R-squared: 0.9596, Adjusted R-squared: 0.9559
+F-statistic: 261.2 on 2 and 22 DF, p-value: 4.687e-16
     \end{verbatim}
 \end{frame}
 
@@ -239,7 +240,7 @@ F-statistic: 261.2 on 2 and 22 DF,     p-value: 4.687e-16
         F_0 = \frac{R^2/k}{(1-R^2)/(n-p)}
     \end{align*}
     \begin{itemize}
-        \item Delivery time data: $F_0 = \dfrac{0.9596/2}{0.0404/22} = 261.2$
+        \item Delivery time data: $F_0 = \dfrac{0.9596/2}{0.0404/22} \approx 261.2$
         \item For fixed $k$ and $n$, $F_0$ is increasing in $R^2$: the overall test asks whether $R^2$ is larger than chance alone would produce
     \end{itemize}
 \end{frame}
@@ -260,7 +261,7 @@ F-statistic: 261.2 on 2 and 22 DF,     p-value: 4.687e-16
 
 
 \begin{frame}{Question}
-    In the simple regression of $y$ on $x_1$ alone, the \(\hat{beta}_1\) is $2.176$. In the multiple regression on $x_1$ and $x_2$, it is $1.616$ ($\hat{\beta}_2$ is $0.014$). Why do they differ?
+    In the simple regression of $y$ on $x_1$ alone, $\hat\beta_1$ is $2.176$. In the multiple regression on $x_1$ and $x_2$, it is $1.616$ ($\hat{\beta}_2$ is $0.014$). Why do they differ?
     % \begin{itemize}
     %     \item In the MLR, $\beta_1$ is the change in mean $y$ per unit of $x_1$ \emph{holding $x_2$ fixed}
     %     \item Cases and distance are correlated ($r = 0.82$), so the SLR slope also absorbs part of the effect of distance
@@ -286,7 +287,7 @@ F-statistic: 261.2 on 2 and 22 DF,     p-value: 4.687e-16
         \Var(\hat\beta_j) &= \sigma^2 C_{jj} \\
         \se(\hat\beta_j) &= \sqrt{\hat\sigma^2 C_{jj}} = \sqrt{\MSRes\, C_{jj}}
     \end{align*}
-    where $C_{jj}$ is the $j$th diagonal element of $(\bX'\bX)^{-1}$.
+    where $C_{jj}$ is the diagonal entry of $\bC = (\bX'\bX)^{-1}$ for $\beta_j$, $j=0,\dots,k$. The first diagonal entry, $C_{00}$, belongs to the intercept.
 \end{frame}
 
 
@@ -313,7 +314,7 @@ F-statistic: 261.2 on 2 and 22 DF,     p-value: 4.687e-16
     From $(\bX'\bX)^{-1}$ we get $C_{11} = 0.002744$, and $\MSRes = 10.6242$.
     \begin{align*}
         \se(\hat\beta_1) &= \sqrt{10.6242 \times 0.002744} = 0.1707 \\
-        t_0 &= \frac{1.6159}{0.1707} = 9.46
+        t_0 &= \frac{1.6159}{0.1707} \approx 9.46
     \end{align*}
     $t_{0.025,\,22} = 2.074$, so $|t_0| > 2.074$ and we reject $H_0: \beta_1 = 0$.
 \end{frame}
@@ -564,63 +565,53 @@ F-statistic: 261.2 on 2 and 22 DF,     p-value: 4.687e-16
 
 
 \begin{frame}{Question}
-    As $n \to \infty$, what happens to the width of the CI on the mean response, and to the width of the PI?
+    Suppose we keep adding deliveries with a similar spread of cases and distances. As $n \to \infty$, what happens to the width of the CI on the mean response, and to the width of the PI?
 
     \pause
 
     \begin{itemize}
         \item $\bx_0'(\bX'\bX)^{-1}\bx_0 \to 0$, so the CI shrinks to a point: we learn the mean exactly
-        \item The PI does not shrink to a point: it tends to $\hat y_0 \pm z_{\alpha/2}\sigma$, because a new observation still carries its own noise $\varepsilon_0$
+        \item The PI does not shrink to a point: it tends to $\E[y \mid \bx_0] \pm z_{\alpha/2}\sigma$, because a new observation still carries its own noise $\varepsilon_0$
     \end{itemize}
 \end{frame}
 
 
 \begin{frame}{CI and PI bands}
     \begin{columns}[T]
-        \column{0.34\textwidth}
-        Slice of the fitted plane at $x_2 = 275$ ft, as a function of $x_1$.
+        \column{0.38\textwidth}
+        Fitted time for routes of $275$ ft, as a function of $x_1$.
         \begin{itemize}
             \item Inner band: CI on the mean
-            \item Outer band: PI for a new observation
-            \item Both bands are narrowest near the center of the data and widen away from it
+            \item Outer band: PI for a new delivery
+            \item Both are narrowest at about $6.4$ cases and widen on either side
         \end{itemize}
-        \column{0.66\textwidth}
+        \column{0.6\textwidth}
         \begin{center}
-            \mode<presentation>{\def\tikzw{\linewidth}\def\tikzh{0.68\linewidth}}
-            \mode<article>{\def\tikzw{0.85\linewidth}\def\tikzh{0.55\linewidth}}
-            \begin{tikzpicture}
-                \begin{axis}[
-                    width=\tikzw, height=\tikzh,
-                    xlabel={$x_1$ (cases)}, ylabel={Delivery time (min)},
-                    xmin=2, xmax=30,
-                    tick label style={font=\small}, label style={font=\small},
-                ]
-                \addplot[thick, domain=2:30, samples=60]
-                    {6.29706 + 1.615907*x};
-                \addplot[dashed, domain=2:30, samples=60]
-                    {6.29706 + 1.615907*x + 6.75973*sqrt(0.16011909 - 0.03521858*x + 0.00274378*x^2)};
-                \addplot[dashed, domain=2:30, samples=60]
-                    {6.29706 + 1.615907*x - 6.75973*sqrt(0.16011909 - 0.03521858*x + 0.00274378*x^2)};
-                \addplot[dotted, thick, domain=2:30, samples=60]
-                    {6.29706 + 1.615907*x + 6.75973*sqrt(1.16011909 - 0.03521858*x + 0.00274378*x^2)};
-                \addplot[dotted, thick, domain=2:30, samples=60]
-                    {6.29706 + 1.615907*x - 6.75973*sqrt(1.16011909 - 0.03521858*x + 0.00274378*x^2)};
-                \end{axis}
-            \end{tikzpicture}
+            \mode<presentation>{\includegraphics[width=.84\linewidth]{figures/fig-ci-pi-band.pdf}}
+            \mode<article>{\includegraphics[width=.6\linewidth]{figures/fig-ci-pi-band.pdf}}
         \end{center}
     \end{columns}
+    We stop at $13$ cases, because all larger deliveries in the data have much longer distances.
 \end{frame}
 
 
 \begin{frame}[fragile]{Prediction in R}
+    \mode<presentation>{\footnotesize}
+    \mode<article>{\small}
     \begin{verbatim}
+library(MPV)
+delivery <- softdrink
+names(delivery) <- c("time", "cases", "distance")
+fit <- lm(time ~ cases + distance, data = delivery)
 new <- data.frame(cases = 8, distance = 275)
-predict(fit, new, interval = "confidence")
-predict(fit, new, interval = "prediction")
 
-       fit      lwr      upr
-  19.22432 17.65390 20.79474
-  19.22432 12.28456 26.16407
+predict(fit, new, interval = "confidence")
+##        fit     lwr      upr
+## 1 19.22432 17.6539 20.79474
+
+predict(fit, new, interval = "prediction")
+##        fit      lwr      upr
+## 1 19.22432 12.28456 26.16407
     \end{verbatim}
     The first output is the CI on the mean response, the second is the PI.
 \end{frame}
@@ -647,34 +638,13 @@ predict(fit, new, interval = "prediction")
         \column{0.4\textwidth}
         Define $h_{00} = \bx_0'(\bX'\bX)^{-1}\bx_0$ and let $h_{\max}$ be the largest diagonal element of the hat matrix $\bX(\bX'\bX)^{-1}\bX'$.
         \begin{itemize}
-            \item $h_{00} \le h_{\max}$: $\bx_0$ lies inside the region covered by the data
-            \item $h_{00} > h_{\max}$: hidden extrapolation
-            \item Dashed polygon: convex hull of the observed $(x_1, x_2)$ pairs
+            \item $h_{00} > h_{\max}$: $\bx_0$ is an extrapolation
+            \item $h_{00} \le h_{\max}$: $\bx_0$ is no farther out than the most extreme observation, but it can still lie outside the dashed polygon around the data, so check the plot too
         \end{itemize}
-        \column{0.6\textwidth}
+        \column{0.58\textwidth}
         \begin{center}
-            \mode<presentation>{\def\tikzw{\linewidth}\def\tikzh{0.72\linewidth}}
-            \mode<article>{\def\tikzw{0.85\linewidth}\def\tikzh{0.5\linewidth}}
-            \begin{tikzpicture}
-                \begin{axis}[
-                    width=\tikzw, height=\tikzh,
-                    xlabel={$x_1$ (cases)}, ylabel={$x_2$ (ft)},
-                    xmin=0, xmax=32, ymin=0, ymax=1600,
-                    tick label style={font=\small}, label style={font=\small},
-                ]
-                \addplot[only marks, mark=*, mark size=1.5pt] coordinates {
-                    (7,560) (3,220) (3,340) (4,80) (6,150) (7,330) (2,110) (7,210) (30,1460)
-                    (5,605) (16,688) (10,215) (4,255) (6,462) (9,448) (10,776) (6,200) (7,132)
-                    (3,36) (17,770) (10,140) (26,810) (9,450) (8,635) (4,150)
-                };
-                \addplot[dashed] coordinates {(2,110) (3,36) (10,140) (26,810) (30,1460) (5,605) (3,340) (2,110)};
-                \addplot[only marks, mark=square*, mark size=2.5pt] coordinates {(8,275)};
-                \node[anchor=west, font=\small] (lab) at (axis cs:13,330) {$\bx_0 = (8, 275)$};
-                \draw[->, thin] (lab.west) -- (axis cs:8.6,285);
-                \addplot[only marks, mark=triangle*, mark size=3pt] coordinates {(30,200)};
-                \node[anchor=east, font=\small] at (axis cs:29,200) {$(30, 200)$};
-                \end{axis}
-            \end{tikzpicture}
+            \mode<presentation>{\includegraphics[width=\linewidth]{figures/fig-data-region.pdf}}
+            \mode<article>{\includegraphics[width=.6\linewidth]{figures/fig-data-region.pdf}}
         \end{center}
     \end{columns}
 \end{frame}
@@ -698,12 +668,15 @@ predict(fit, new, interval = "prediction")
 
 
 
+% Keep the heading with its table in the article
+\mode<article>{\Needspace{16\baselineskip}}
 \section{Summary}
 
 
 \begin{frame}{Summary of procedures}
     \begin{center}
         \mode<presentation>{\small}
+        \setlength{\tabcolsep}{4pt}
         \begin{tabular}{llll}
             \toprule
             Procedure & Target & Statistic or interval & Reference \\
