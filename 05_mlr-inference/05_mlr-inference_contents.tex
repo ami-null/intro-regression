@@ -75,35 +75,20 @@
 \end{frame}
 
 
-\begin{frame}[fragile]{Explain this computer output}
-    \begin{align*}
-        \hat y = 2.3412 + 1.6159\,x_1 + 0.01438\,x_2
-    \end{align*}
-    \small
-    \begin{verbatim}
-Coefficients:
-            Estimate Std. Error t value Pr(>|t|)
-(Intercept) 2.341231   1.096730   2.135 0.044170
-cases       1.615907   0.170735   9.464 3.25e-09
-distance    0.014385   0.003613   3.981 0.000631
-
-Residual standard error: 3.259 on 22 degrees of freedom
-Multiple R-squared: 0.9596, Adjusted R-squared: 0.9559
-F-statistic: 261.2 on 2 and 22 DF, p-value: 4.687e-16
-    \end{verbatim}
-\end{frame}
-
-
 
 \section{Test for Significance of Regression}
 
 
-\begin{frame}{Question}
+\begin{frame}{Question: is any regressor related to $y$?}
     We have fitted a model with regressors $x_1,\dots,x_k$. How do we decide whether \emph{any} of them is related to $y$ \emph{in the population}?
-    % \begin{itemize}
-    %     \item Compare the fitted model with the intercept-only model $y = \beta_0 + \varepsilon$
-    %     \item Ask whether the variability explained by the regressors is large relative to the unexplained variability
-    % \end{itemize}
+
+    \pause
+
+    \begin{itemize}
+        \item Compare the fitted model with the intercept-only model $y = \beta_0 + \varepsilon$, which uses no regressors
+        \item Ask whether the variation explained by the regressors is large relative to the variation left unexplained
+        \item Even unrelated regressors explain a little of the variation by chance, so we need a test to decide how much is enough
+    \end{itemize}
 \end{frame}
 
 
@@ -260,13 +245,16 @@ F-statistic: 261.2 on 2 and 22 DF, p-value: 4.687e-16
 \section{Tests on Individual Coefficients}
 
 
-\begin{frame}{Question}
+\begin{frame}{Question: why did the slope for cases change?}
     In the simple regression of $y$ on $x_1$ alone, $\hat\beta_1$ is $2.176$. In the multiple regression on $x_1$ and $x_2$, it is $1.616$ ($\hat{\beta}_2$ is $0.014$). Why do they differ?
-    % \begin{itemize}
-    %     \item In the MLR, $\beta_1$ is the change in mean $y$ per unit of $x_1$ \emph{holding $x_2$ fixed}
-    %     \item Cases and distance are correlated ($r = 0.82$), so the SLR slope also absorbs part of the effect of distance
-    %     \item Hence a test of $\beta_1 = 0$ in the MLR is a different question from a test of $\beta_1 = 0$ in the SLR
-    % \end{itemize}
+
+    \pause
+
+    \begin{itemize}
+        \item Deliveries with more cases usually have longer distances ($r = 0.82$), so the SLR slope also absorbs part of the effect of distance
+        \item In the MLR, $\beta_1$ is the change in mean delivery time for one more case \emph{when the distance is held fixed}
+        \item So testing $\beta_1 = 0$ in the MLR asks a different question: are cases still related to delivery time once distance is in the model?
+    \end{itemize}
 \end{frame}
 
 
@@ -352,6 +340,44 @@ F-statistic: 261.2 on 2 and 22 DF, p-value: 4.687e-16
         \item The data have $x_1 \in [2, 30]$ and $x_2 \in [36, 1460]$, so the origin is outside the region of the data
         \item Treat $\hat\beta_0$ as a term that positions the fitted plane, not as a physical quantity
     \end{itemize}
+\end{frame}
+
+
+\begin{frame}[fragile]{Explain this computer output}
+    \small
+    \begin{verbatim}
+summary(lm(time ~ cases + distance, data = delivery))
+## Coefficients:
+##             Estimate Std. Error t value Pr(>|t|)
+## (Intercept) 2.341231   1.096730   2.135 0.044170
+## cases       1.615907   0.170735   9.464 3.25e-09
+## distance    0.014385   0.003613   3.981 0.000631
+##
+## Residual standard error: 3.259 on 22 degrees of freedom
+## Multiple R-squared: 0.9596, Adjusted R-squared: 0.9559
+## F-statistic: 261.2 on 2 and 22 DF, p-value: 4.687e-16
+    \end{verbatim}
+    What does each part of this output tell us?
+\end{frame}
+
+
+\begin{frame}{Explaining the output}
+    \begin{center}
+        \mode<presentation>{\footnotesize}
+        \mode<article>{\small}
+        \begin{tabular}{@{}lp{0.61\textwidth}@{}}
+            \toprule
+            Output & Meaning \\
+            \midrule
+            \texttt{Estimate} & \raggedright The OLS estimates $\hat\beta_0$, $\hat\beta_1$ and $\hat\beta_2$ \tabularnewline
+            \texttt{Std.\ Error} & \raggedright $\se(\hat\beta_j) = \sqrt{\MSRes\, C_{jj}}$ \tabularnewline
+            \texttt{t value}, \texttt{Pr(>|t|)} & \raggedright $t_0$ and the two-sided $p$-value for $H_0: \beta_j = 0$ with the other terms in the model. All three $p$-values are below $0.05$ \tabularnewline
+            \texttt{Residual standard error} & \raggedright $\hat\sigma = \sqrt{\MSRes} = 3.259$ minutes, with $n-p = 22$ degrees of freedom \tabularnewline
+            \texttt{R-squared} & \raggedright $R^2$: cases and distance explain about $96\%$ of the variation in delivery time. Adjusting for the number of parameters gives $\Radj = 0.9559$ \tabularnewline
+            \texttt{F-statistic} & \raggedright $F_0$ for $H_0: \beta_1 = \beta_2 = 0$, with $k = 2$ and $n-p = 22$ degrees of freedom. The $p$-value is far below $0.05$, so we reject $H_0$ \tabularnewline
+            \bottomrule
+        \end{tabular}
+    \end{center}
 \end{frame}
 
 
@@ -474,13 +500,16 @@ F-statistic: 261.2 on 2 and 22 DF, p-value: 4.687e-16
 \section{Confidence Interval on the Mean Response}
 
 
-\begin{frame}{Question}
+\begin{frame}{Question: average time or time for one delivery?}
     A new route has $x_1 = 8$ cases and $x_2 = 275$ ft. What is the difference between (a) estimating the \emph{average} delivery time over all such routes and (b) predicting the time of \emph{one particular} such delivery?
-    % \begin{itemize}
-    %     \item (a) targets a fixed unknown quantity, $E(y \mid \bx_0) = \bx_0'\bbeta$; the only uncertainty is the estimation error in $\hat{\bbeta}$
-    %     \item (b) targets a random variable $y_0 = \bx_0'\bbeta + \varepsilon_0$; there is the same estimation error plus the noise $\varepsilon_0$ of that one delivery
-    %     \item Same point estimate, different uncertainty, so different intervals
-    % \end{itemize}
+
+    \pause
+
+    \begin{itemize}
+        \item (a) The average is a fixed unknown number, $\beta_0 + 8\beta_1 + 275\beta_2$. The only uncertainty is in estimating the coefficients
+        \item (b) The time of one delivery is random, $y_0 = \beta_0 + 8\beta_1 + 275\beta_2 + \varepsilon_0$. It has the same estimation uncertainty, plus the delivery's own error $\varepsilon_0$
+        \item Both have the same estimate, but the interval for one delivery is wider
+    \end{itemize}
 \end{frame}
 
 
@@ -564,7 +593,7 @@ F-statistic: 261.2 on 2 and 22 DF, p-value: 4.687e-16
 \end{frame}
 
 
-\begin{frame}{Question}
+\begin{frame}{Question: do the CI and PI shrink as $n$ grows?}
     Suppose we keep adding deliveries with a similar spread of cases and distances. As $n \to \infty$, what happens to the width of the CI on the mean response, and to the width of the PI?
 
     \pause
@@ -621,7 +650,7 @@ predict(fit, new, interval = "prediction")
 \section{Hidden Extrapolation}
 
 
-\begin{frame}{Question}
+\begin{frame}{Question: is it safe to predict for 30 cases and 200 ft?}
     Delivery time data: cases range over $[2, 30]$ and distance over $[36, 1460]$. Is a route with $x_1 = 30$ cases and $x_2 = 200$ ft safe to predict for?
     
     \pause
