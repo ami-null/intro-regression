@@ -498,14 +498,11 @@ round(res[c(1, 9, 22), ], 3)
 
 
 \begin{frame}{Shapiro--Wilk Test}
-    $H_0$: the errors are normally distributed, against $H_1$: they are not.
-    \begin{align}
-        W=\frac{\left(\sum_{i=1}^n a_i\,r_{[i]}\right)^2}{\sum_{i=1}^n (r_i-\bar r)^2} \label{eq:w}
-    \end{align}
+    We test $H_0$ that the errors are normally distributed, against $H_1$ that they are not.
     \begin{itemize}
-        \item $r_{[i]}$ are the ordered studentized residuals; the constants $a_i$ come from the expected order statistics of a normal sample and are supplied by software
-        \item $W$ is closely related to the squared correlation between ordered residuals and normal scores
-        \item $0<W\le 1$: values near 1 are consistent with normality, small $W$ rejects $H_0$
+        \item The statistic $W$ is close to the squared correlation between the ordered studentized residuals $r_{[i]}$ and the standard normal values in the normal probability plot
+        \item $0<W\le 1$. Values near 1 are consistent with normality, and a small $W$ rejects $H_0$
+        \item Software computes $W$ and its $p$-value
         \item The test assumes independent observations, so it is only approximate for residuals
     \end{itemize}
 \end{frame}
@@ -523,7 +520,7 @@ round(res[c(1, 9, 22), ], 3)
 
 
 \begin{frame}{Delivery Time Data: Shapiro--Wilk}
-    The Shapiro--Wilk statistic (see equation~\ref{eq:w}) for the studentized residuals is $W=0.923$, $p$-value $0.060$.
+    The Shapiro--Wilk statistic for the studentized residuals is $W=0.923$, $p$-value $0.060$.
     \begin{itemize}
         \item Do not reject normality at the 5\% level, but the evidence is borderline
         \item The plot located the problem: observation 9
@@ -620,6 +617,8 @@ round(res[c(1, 9, 22), ], 3)
         H_0&: \Var(\varepsilon_i)=\sigma^2 \text{ for all } i \\
         H_1&: \text{the variance depends on the regressors}
     \end{align*}
+    Nonconstant variance is called heteroscedasticity, and constant variance is called homoscedasticity.
+
     Since $\E[\varepsilon_i]=0$, we have $\Var(\varepsilon_i)=\E[\varepsilon_i^2]$. So if the variance depends on the regressors, they should explain part of $e_i^2$. The Breusch--Pagan and White tests both use this idea.
 \end{frame}
 
@@ -633,10 +632,10 @@ round(res[c(1, 9, 22), ], 3)
         \begin{align}
             \boxed{\LM=n\,\Raux} \label{eq:lm}
         \end{align}
-        $\LM$ stands for Lagrange multiplier. It is large when the regressors explain much of the variation in $e_i^2$
+        $\LM$ is large when the regressors explain much of the variation in $e_i^2$
         \item Under $H_0$, $\LM\sim\chi^2_k$ approximately for large $n$; reject for large $\LM$
     \end{enumerate}
-    This is the studentized form, the default in \texttt{bptest} in R.
+    In R, \texttt{bptest} does this test.
 \end{frame}
 
 
@@ -840,7 +839,7 @@ dwtest(fit_sales)
 \begin{frame}{If the Errors Are Autocorrelated}
     \begin{itemize}
         \item First look for a missing regressor, often a time-related one
-        \item Otherwise estimate the model with an iterative procedure such as Cochrane--Orcutt (MPV, Chapter 14)
+        \item Otherwise use a method for autocorrelated errors (MPV, Chapter 14)
     \end{itemize}
 \end{frame}
 
