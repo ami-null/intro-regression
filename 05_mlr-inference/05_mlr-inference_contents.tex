@@ -18,7 +18,7 @@
 \section{Introduction}
 
 
-\begin{frame}{The multiple linear regression model}
+\begin{frame}{The Multiple Linear Regression Model}
     For $i=1,\dots,n$ observations and $k$ regressors,
     \[
         y_i = \beta_0 + \beta_1 x_{i1} + \cdots + \beta_k x_{ik} + \varepsilon_i
@@ -26,7 +26,7 @@
 
     In matrix form, with $p = k+1$ parameters,
     \[
-        \by = \bX\bbeta + \bvarepsilon, \qquad \bvarepsilon \sim N(\bzero, \sigma^2 \bI)
+        \by = \bX\bbeta + \bvarepsilon, \qquad \bvarepsilon \sim N_n(\bzero, \sigma^2 \bI_n)
     \]
 
     \begin{itemize}
@@ -36,11 +36,11 @@
 \end{frame}
 
 
-\begin{frame}{OLS estimator and its sampling distribution}
-    \begin{align*}
-        \hat{\bbeta} &= (\bX'\bX)^{-1}\bX'\by \\
-        \hat{\bbeta} &\sim N\!\left(\bbeta,\; \sigma^2(\bX'\bX)^{-1}\right)
-    \end{align*}
+\begin{frame}{OLS Estimator and Its Sampling Distribution}
+    \begin{align}
+        \hat{\bbeta} &= (\bX'\bX)^{-1}\bX'\by \notag\\
+        \hat{\bbeta} &\sim N_p\big(\bbeta,\ \sigma^2(\bX'\bX)^{-1}\big) \label{eq:beta-dist}
+    \end{align}
     \begin{itemize}
         \item Let $\bC = (\bX'\bX)^{-1}$, with entries $C_{ij}$, $i,j=0,\dots,k$, so $\Var(\hat\beta_j) = \sigma^2 C_{jj}$
         \item $\sigma^2$ is unknown, so we must estimate it
@@ -71,7 +71,7 @@
 % \end{frame}
 
 
-\begin{frame}{Running example: delivery time data (MPV Example 3.1)}
+\begin{frame}{Running Example: Delivery Time Data (MPV Example 3.1)}
     A route driver restocks vending machines. Model the delivery time $y$ (minutes) using $x_1$ = number of cases stocked and $x_2$ = distance walked (feet), $n=25$.
 
     \begin{center}
@@ -97,7 +97,7 @@
 \section{Test for Significance of Regression}
 
 
-\begin{frame}{Question: is any regressor related to $y$?}
+\begin{frame}{Question: Is Any Regressor Related to $y$?}
     We have fitted a model with regressors $x_1,\dots,x_k$. How do we decide whether \emph{any} of them is related to $y$ \emph{in the population}?
 
     \pause
@@ -110,7 +110,7 @@
 \end{frame}
 
 
-\begin{frame}{Hypotheses for the overall test}
+\begin{frame}{Hypotheses for the Overall Test}
     \begin{align*}
         H_0 &: \beta_1 = \beta_2 = \cdots = \beta_k = 0 \\
         H_1 &: \beta_j \neq 0 \text{ for at least one } j
@@ -122,7 +122,7 @@
 \end{frame}
 
 
-\begin{frame}{Decomposing the total variability}
+\begin{frame}{Decomposing the Total Variability}
     \begin{align*}
         \SST &= \sum_{i=1}^n (y_i - \bar y)^2 = \by'\by - n\bar y^2 \\
         \SSR &= \hat{\bbeta}'\bX'\by - n\bar y^2 \\
@@ -134,7 +134,7 @@
 \end{frame}
 
 
-\begin{frame}{Degrees of freedom and mean squares}
+\begin{frame}{Degrees of Freedom and Mean Squares}
     \begin{itemize}
         \item $\SST$ has $n-1$ degrees of freedom
         \item $\SSR$ has $k$ degrees of freedom (one per slope)
@@ -146,7 +146,7 @@
 \end{frame}
 
 
-\begin{frame}{What would we expect if all slopes were zero?}
+\begin{frame}{What Would We Expect If All Slopes Were Zero?}
     Even if $\beta_1 = \cdots = \beta_k = 0$, the fitted slopes would rarely be exactly zero, so $\MSR$ would still be positive. How large would we expect it to be?
     \begin{align*}
         \E[\MSRes] &= \sigma^2 \\
@@ -160,7 +160,7 @@
 \end{frame}
 
 
-\begin{frame}{Distributional results}
+\begin{frame}{Distributional Results}
     How large must $\MSR/\MSRes$ be before we reject $H_0$? If $H_0$ is true and the errors are normal,
     \begin{align*}
         \frac{\SSR}{\sigma^2} \sim \chi^2_k, \qquad \frac{\SSRes}{\sigma^2} \sim \chi^2_{n-p}, \qquad \SSR \text{ and } \SSRes \text{ are independent}
@@ -172,15 +172,15 @@
 \end{frame}
 
 
-\begin{frame}{The $F$ statistic}
-    \begin{align*}
-        F_0 = \frac{\SSR/k}{\SSRes/(n-p)} = \frac{\MSR}{\MSRes} \sim F_{k,\,n-p} \quad \text{under } H_0
-    \end{align*}
+\begin{frame}{The $F$ Statistic}
+    \begin{align}
+        \boxed{F_0 = \frac{\SSR/k}{\SSRes/(n-p)} = \frac{\MSR}{\MSRes}} \sim F_{k,\,n-p} \quad \text{under } H_0 \label{eq:f0}
+    \end{align}
     Reject $H_0$ at level $\alpha$ if $F_0 > F_{\alpha,\,k,\,n-p}$, or equivalently if the $p$-value $P(F_{k,n-p} > F_0)$ is below $\alpha$.
 \end{frame}
 
 
-\begin{frame}{The ANOVA table}
+\begin{frame}{The ANOVA Table}
     \begin{center}
         \mode<presentation>{\small}
         \begin{tabular}{lllll}
@@ -196,7 +196,7 @@
 \end{frame}
 
 
-\begin{frame}{ANOVA table: delivery time data}
+\begin{frame}{ANOVA Table: Delivery Time Data}
     \begin{center}
         \mode<presentation>{\small}
         \begin{tabular}{lrrrrr}
@@ -212,7 +212,7 @@
 \end{frame}
 
 
-\begin{frame}{Decision for the delivery time data}
+\begin{frame}{Decision for the Delivery Time Data}
     \begin{itemize}
         \item Critical value: $F_{0.05,\,2,\,22} = 3.44$
         \item Observed: $F_0 = 261.24 \gg 3.44$, with $p \approx 4.7\times 10^{-16}$
@@ -226,7 +226,7 @@
 \section{Coefficient of Determination}
 
 
-\begin{frame}{$R^2$ and adjusted $R^2$}
+\begin{frame}{$R^2$ and Adjusted $R^2$}
     \begin{align*}
         R^2 &= \frac{\SSR}{\SST} = 1 - \frac{\SSRes}{\SST} \\
         \Radj &= 1 - \frac{\SSRes/(n-p)}{\SST/(n-1)}
@@ -238,7 +238,8 @@
 \end{frame}
 
 
-\begin{frame}{$F_0$ as a function of $R^2$}
+\begin{frame}{$F_0$ as a Function of $R^2$}
+    Dividing $\SSR$ and $\SSRes$ in \eqref{eq:f0} by $\SST$ gives
     \begin{align*}
         F_0 = \frac{R^2/k}{(1-R^2)/(n-p)}
     \end{align*}
@@ -263,7 +264,7 @@
 \section{Tests on Individual Coefficients}
 
 
-\begin{frame}{Question: why did the slope for cases change?}
+\begin{frame}{Question: Why Did the Slope for Cases Change?}
     In the simple regression of $y$ on $x_1$ alone, $\hat\beta_1$ is $2.176$. In the multiple regression on $x_1$ and $x_2$, it is $1.616$ ($\hat{\beta}_2$ is $0.014$). Why do they differ?
 
     \pause
@@ -276,7 +277,7 @@
 \end{frame}
 
 
-\begin{frame}{Hypotheses for an individual coefficient}
+\begin{frame}{Hypotheses for an Individual Coefficient}
     \begin{align*}
         H_0 &: \beta_j = 0 \\
         H_1 &: \beta_j \neq 0
@@ -289,7 +290,7 @@
 \end{frame}
 
 
-\begin{frame}{Standard error of $\hat\beta_j$}
+\begin{frame}{Standard Error of $\hat\beta_j$}
     \begin{align*}
         \Var(\hat\beta_j) &= \sigma^2 C_{jj} \\
         \se(\hat\beta_j) &= \sqrt{\hat\sigma^2 C_{jj}} = \sqrt{\MSRes\, C_{jj}}
@@ -298,16 +299,16 @@
 \end{frame}
 
 
-\begin{frame}{The $t$ statistic}
-    \begin{align*}
-        t_0 = \frac{\hat\beta_j}{\se(\hat\beta_j)} \sim t_{n-p} \quad \text{under } H_0
-    \end{align*}
+\begin{frame}{The $t$ Statistic}
+    \begin{align}
+        t_0 = \frac{\hat\beta_j}{\se(\hat\beta_j)} \sim t_{n-p} \quad \text{under } H_0 \label{eq:t0}
+    \end{align}
     Reject $H_0$ at level $\alpha$ if $|t_0| > t_{\alpha/2,\,n-p}$, or if the two-sided $p$-value $2\,P(t_{n-p} > |t_0|)$ is below $\alpha$.
 \end{frame}
 
 
-\begin{frame}{Testing a general null value}
-    For $H_0: \beta_j = \beta_{j0}$,
+\begin{frame}{Testing a General Null Value}
+    For $H_0: \beta_j = \beta_{j0}$, the statistic in \eqref{eq:t0} becomes
     \begin{align*}
         t_0 = \frac{\hat\beta_j - \beta_{j0}}{\se(\hat\beta_j)} \sim t_{n-p}
     \end{align*}
@@ -317,7 +318,7 @@
 \end{frame}
 
 
-\begin{frame}{Delivery time data: test for cases ($\beta_1$)}
+\begin{frame}{Delivery Time Data: Test for Cases ($\beta_1$)}
     From $(\bX'\bX)^{-1}$ we get $C_{11} = 0.002744$, and $\MSRes = 10.6242$.
     \begin{align*}
         \se(\hat\beta_1) &= \sqrt{10.6242 \times 0.002744} = 0.1707 \\
@@ -327,7 +328,7 @@
 \end{frame}
 
 
-\begin{frame}{Delivery time data: all coefficients}
+\begin{frame}{Delivery Time Data: All Coefficients}
     \begin{center}
         \mode<presentation>{\small}
         \begin{tabular}{lrrrr}
@@ -344,16 +345,15 @@
 \end{frame}
 
 
-\begin{frame}{Interpreting the slopes}
+\begin{frame}{Interpreting the Slopes}
     \begin{itemize}
-        \item Each additional case increases mean delivery time by $1.62$ minutes, holding distance fixed
-        \item Each additional 100 ft of distance increases mean delivery time by $1.44$ minutes, holding cases fixed
-        \item ``Holding the other regressor fixed'' is the whole content of a partial coefficient
+        \item For a fixed distance, each additional case is associated with about $1.62$ more minutes of delivery time, on average
+        \item For a fixed number of cases, each additional $100$ ft is associated with about $1.44$ more minutes, on average
     \end{itemize}
 \end{frame}
 
 
-\begin{frame}{Interpreting the intercept}
+\begin{frame}{Interpreting the Intercept}
     \begin{itemize}
         \item $\hat\beta_0 = 2.34$ is the fitted mean time for a delivery with $0$ cases and $0$ ft of distance
         \item The data have $x_1 \in [2, 30]$ and $x_2 \in [36, 1460]$, so the origin is outside the region of the data
@@ -362,7 +362,7 @@
 \end{frame}
 
 
-\begin{frame}[fragile]{Explain this computer output}
+\begin{frame}[fragile]{Explain This Computer Output}
     \small
     \begin{verbatim}
 summary(lm(time ~ cases + distance, data = delivery))
@@ -382,7 +382,7 @@ summary(lm(time ~ cases + distance, data = delivery))
 
 % Keep the heading with its table in the article
 \mode<article>{\Needspace{16\baselineskip}}
-\begin{frame}{Explaining the output}
+\begin{frame}{Explaining the Output}
     \begin{center}
         \mode<presentation>{\footnotesize}
         \mode<article>{\small}
@@ -428,7 +428,7 @@ summary(lm(time ~ cases + distance, data = delivery))
 \section{Confidence Intervals on Coefficients}
 
 
-\begin{frame}{The pivotal quantity}
+\begin{frame}{The Pivotal Quantity}
     \begin{align*}
         \frac{\hat\beta_j - \beta_j}{\se(\hat\beta_j)} \sim t_{n-p}
     \end{align*}
@@ -438,20 +438,20 @@ summary(lm(time ~ cases + distance, data = delivery))
 \end{frame}
 
 
-\begin{frame}{Confidence interval for $\beta_j$}
+\begin{frame}{Confidence Interval for $\beta_j$}
     Solving the inequality for $\beta_j$:
-    \begin{align*}
-        \hat\beta_j \pm t_{\alpha/2,\,n-p}\, \se(\hat\beta_j)
-    \end{align*}
+    \begin{align}
+        \boxed{\hat\beta_j \pm t_{\alpha/2,\,n-p}\, \se(\hat\beta_j)} \label{eq:ci-beta}
+    \end{align}
     \begin{itemize}
-        \item Interpretation: in repeated sampling, $100(1-\alpha)\%$ of intervals built this way cover the true $\beta_j$
+        \item Interpretation: if we took infinitely many samples and calculated this interval from each one, $100(1-\alpha)\%$ of the intervals would contain the true $\beta_j$
         \item It is a statement about the procedure, not a probability statement about one fixed interval
     \end{itemize}
 \end{frame}
 
 
-\begin{frame}{Delivery time data: 95\% intervals}
-    Example for cases: $1.6159 \pm 2.074 \times 0.1707 = (1.262,\, 1.970)$
+\begin{frame}{Delivery Time Data: 95\% Intervals}
+    Using \eqref{eq:ci-beta}, the interval for cases is $1.6159 \pm 2.074 \times 0.1707 = (1.262,\, 1.970)$
     \begin{center}
         \mode<presentation>{\small}
         \begin{tabular}{lrr}
@@ -464,7 +464,7 @@ summary(lm(time ~ cases + distance, data = delivery))
             \bottomrule
         \end{tabular}
     \end{center}
-    We are 95\% confident that, for a fixed distance, one more case is associated with $1.26$ to $1.97$ more minutes on average.
+    If we took infinitely many samples of $25$ deliveries with these same cases and distances, and calculated the interval for cases from each one, 95\% of the intervals would contain the true $\beta_1$. We cannot tell whether $(1.262,\, 1.970)$ is one of them.
 \end{frame}
 
 
@@ -522,7 +522,7 @@ summary(lm(time ~ cases + distance, data = delivery))
 \section{Confidence Interval on the Mean Response}
 
 
-\begin{frame}{Question: average time or time for one delivery?}
+\begin{frame}{Question: Average Time or Time for One Delivery?}
     A new route has $x_1 = 8$ cases and $x_2 = 275$ ft. What is the difference between (a) estimating the \emph{average} delivery time over all such routes and (b) predicting the time of \emph{one particular} such delivery?
 
     \pause
@@ -535,7 +535,7 @@ summary(lm(time ~ cases + distance, data = delivery))
 \end{frame}
 
 
-\begin{frame}{Point estimate at $\bx_0$}
+\begin{frame}{Point Estimate at $\bx_0$}
     Let $\bx_0 = (1, x_{01}, \dots, x_{0k})'$. Then
     \begin{align*}
         \hat y_0 = \bx_0'\hat{\bbeta}
@@ -547,36 +547,36 @@ summary(lm(time ~ cases + distance, data = delivery))
 \end{frame}
 
 
-\begin{frame}{Variance of $\hat y_0$ and its distribution}
+\begin{frame}{Variance of $\hat y_0$ and Its Distribution}
     Lecture~4 gave the rule $\Var(\mathbf{B}\bz) = \mathbf{B}\,\Var(\bz)\,\mathbf{B}'$. Since $\hat y_0 = \bx_0'\hat{\bbeta}$, we use it with $\mathbf{B} = \bx_0'$ and $\bz = \hat{\bbeta}$:
-    \[
-        \Var(\hat y_0) = \bx_0'\,\Var(\hat{\bbeta})\,\bx_0 = \sigma^2 h_{00}, \qquad h_{00} = \bx_0'(\bX'\bX)^{-1}\bx_0
-    \]
+    \begin{align}
+        \Var(\hat y_0) = \bx_0'\,\Var(\hat{\bbeta})\,\bx_0 = \sigma^2 h_{00}, \qquad h_{00} = \bx_0'(\bX'\bX)^{-1}\bx_0 \label{eq:h00}
+    \end{align}
     $h_{00}$ is the MLR version of $h(x_0)$ in Lecture~2. It depends only on $\bx_0$ and the observed regressors.
 
     \svspace{0.5em}
 
-    $\hat{\bbeta}$ is normal and independent of $\MSRes$, so $\hat y_0$ is too. Therefore
+    By \eqref{eq:beta-dist}, $\hat{\bbeta}$ is normal, and it is independent of $\MSRes$, so $\hat y_0$ is too. Therefore
     \[
         \frac{\hat y_0 - \E[y \mid \bx_0]}{\sqrt{\MSRes\, h_{00}}} \sim t_{n-p}
     \]
 \end{frame}
 
 
-\begin{frame}{Confidence interval on the mean response}
-    \begin{align*}
-        \hat y_0 \pm t_{\alpha/2,\,n-p}\sqrt{\MSRes\, h_{00}}
-    \end{align*}
+\begin{frame}{Confidence Interval on the Mean Response}
+    \begin{align}
+        \boxed{\hat y_0 \pm t_{\alpha/2,\,n-p}\sqrt{\MSRes\, h_{00}}} \label{eq:ci-mean}
+    \end{align}
 \end{frame}
 
 
-\begin{frame}{Delivery time data at $\bx_0 = (1, 8, 275)'$}
-    Here $h_{00} = \bx_0'(\bX'\bX)^{-1}\bx_0 = 0.05397$.
+\begin{frame}{Delivery Time Data at $\bx_0 = (1, 8, 275)'$}
+    Here $h_{00} = \bx_0'(\bX'\bX)^{-1}\bx_0 = 0.05397$, and \eqref{eq:ci-mean} gives
     \begin{align*}
         \text{half-width} &= 2.074\sqrt{10.6242 \times 0.05397} = 1.570 \\
         \text{95\% CI} &= 19.22 \pm 1.57 = (17.65,\, 20.79)
     \end{align*}
-    We are 95\% confident that the mean time for all deliveries with $8$ cases and $275$ ft is between $17.65$ and $20.79$ minutes.
+    If we took infinitely many samples and calculated this interval from each one, 95\% of the intervals would contain the true mean time for deliveries with $8$ cases and $275$ ft.
 \end{frame}
 
 
@@ -584,7 +584,7 @@ summary(lm(time ~ cases + distance, data = delivery))
 \section{Prediction of New Observations}
 
 
-\begin{frame}{The forecast error for a new observation}
+\begin{frame}{The Forecast Error for a New Observation}
     \mode<presentation>{\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}}
     The new observation is $y_0 = \bx_0'\bbeta + \varepsilon_0$ with $\varepsilon_0 \sim N(0,\sigma^2)$, so
     \[
@@ -602,35 +602,35 @@ summary(lm(time ~ cases + distance, data = delivery))
 \end{frame}
 
 
-\begin{frame}{Prediction interval}
+\begin{frame}{Prediction Interval}
     As for the mean response, replacing $\sigma^2$ with $\MSRes$ gives a $t_{n-p}$ distribution, so the interval is
-    \begin{align*}
-        \hat y_0 \pm t_{\alpha/2,\,n-p}\sqrt{\MSRes(1 + h_{00})}
-    \end{align*}
+    \begin{align}
+        \boxed{\hat y_0 \pm t_{\alpha/2,\,n-p}\sqrt{\MSRes(1 + h_{00})}} \label{eq:pi}
+    \end{align}
     \begin{align*}
         \text{Delivery time data: half-width} &= 2.074\sqrt{10.6242 \times 1.05397} = 6.94 \\
         \text{95\% PI} &= 19.22 \pm 6.94 = (12.28,\, 26.16)
     \end{align*}
-    One such delivery is predicted to take between $12.28$ and $26.16$ minutes.
+    If we did this infinitely many times, each time with a new sample and one new delivery, 95\% of the intervals would contain the time of the new delivery.
 \end{frame}
 
 
-\begin{frame}{Confidence interval versus prediction interval}
+\begin{frame}{Confidence Interval Versus Prediction Interval}
     \begin{center}
         \mode<presentation>{\small}
         \begin{tabular}{lllr}
             \toprule
              & Target & Variance term inside $\sqrt{\cdot}$ & Delivery data at $\bx_0$ \\
             \midrule
-            CI & $\E[y \mid \bx_0]$ & $h_{00}$ & $(17.65,\, 20.79)$ \\
-            PI & $y_0$ & $1 + h_{00}$ & $(12.28,\, 26.16)$ \\
+            CI \eqref{eq:ci-mean} & $\E[y \mid \bx_0]$ & $h_{00}$ & $(17.65,\, 20.79)$ \\
+            PI \eqref{eq:pi} & $y_0$ & $1 + h_{00}$ & $(12.28,\, 26.16)$ \\
             \bottomrule
         \end{tabular}
     \end{center}
 \end{frame}
 
 
-\begin{frame}{Question: do the CI and PI shrink as $n$ grows?}
+\begin{frame}{Question: Do the CI and PI Shrink as $n$ Grows?}
     Suppose we keep adding deliveries with a similar spread of cases and distances. As $n \to \infty$, what happens to the width of the CI on the mean response, and to the width of the PI?
 
     \pause
@@ -642,7 +642,7 @@ summary(lm(time ~ cases + distance, data = delivery))
 \end{frame}
 
 
-\begin{frame}{CI and PI bands}
+\begin{frame}{CI and PI Bands}
     \begin{columns}[T]
         \column{0.38\textwidth}
         Fitted time for routes of $275$ ft, as a function of $x_1$.
@@ -687,7 +687,7 @@ predict(fit, new, interval = "prediction")
 \section{Hidden Extrapolation}
 
 
-\begin{frame}{Question: is it safe to predict for 30 cases and 200 ft?}
+\begin{frame}{Question: Is It Safe to Predict for 30 Cases and 200 ft?}
     Delivery time data: cases range over $[2, 30]$ and distance over $[36, 1460]$. Is a route with $x_1 = 30$ cases and $x_2 = 200$ ft safe to predict for?
     
     \pause
@@ -699,8 +699,8 @@ predict(fit, new, interval = "prediction")
 \end{frame}
 
 
-\begin{frame}{Regressor variable hull}
-    Is $\bx_0$ far from the data? For observation $i$, the same formula gives $h_{ii} = \bx_i'(\bX'\bX)^{-1}\bx_i$, the $i$th diagonal element of the hat matrix $\bH$. The largest of these, $h_{\max}$, belongs to the most extreme observation.
+\begin{frame}{Regressor Variable Hull}
+    Is $\bx_0$ far from the data? For observation $i$, the formula in \eqref{eq:h00} gives $h_{ii} = \bx_i'(\bX'\bX)^{-1}\bx_i$, the $i$th diagonal element of the hat matrix $\bH$. The largest of these, $h_{\max}$, belongs to the most extreme observation.
     \begin{columns}[T]
         \column{0.5\textwidth}
         \begin{itemize}
@@ -716,7 +716,7 @@ predict(fit, new, interval = "prediction")
 \end{frame}
 
 
-\begin{frame}{Checking the two candidate routes}
+\begin{frame}{Checking the Two Candidate Routes}
     Delivery time data: $h_{\max} = 0.498$ (observation 9).
     \begin{center}
         \mode<presentation>{\small}
@@ -739,7 +739,7 @@ predict(fit, new, interval = "prediction")
 \section{Summary}
 
 
-\begin{frame}{Summary of procedures}
+\begin{frame}{Summary of Procedures}
     \begin{center}
         \mode<presentation>{\small}
         \setlength{\tabcolsep}{4pt}
@@ -766,7 +766,7 @@ predict(fit, new, interval = "prediction")
 \section{Distributions of the Sums of Squares}
 
 
-\begin{frame}{New coordinates for the errors}
+\begin{frame}{New Coordinates for the Errors}
     \mode<presentation>{\small\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}}
     \proofnote{The $t$ and $F$ results in this lecture need the distributions of $\SSRes$ and $\SSR$. Lecture~2 found them for SLR by describing the errors with new coordinates. The proofs below do the same for MLR.}
     \svspace{0.35em}
@@ -785,7 +785,7 @@ predict(fit, new, interval = "prediction")
 \end{frame}
 
 
-\begin{frame}{The distribution of $\SSRes$}
+\begin{frame}{The Distribution of $\SSRes$}
     \mode<presentation>{\small\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}}
     \linktarget{app-ssres}\proofnote{``Estimating $\sigma^2$'' says that $\SSRes/\sigma^2 \sim \chi^2_{n-p}$ and that $\MSRes$ is independent of $\hat{\bbeta}$. The proof shows that $\SSRes$ and $\hat{\bbeta}$ depend on different coordinates.}
     \svspace{0.35em}
@@ -804,9 +804,9 @@ predict(fit, new, interval = "prediction")
 \end{frame}
 
 
-\begin{frame}{The distribution of $\SSR$ under $H_0$}
+\begin{frame}{The Distribution of $\SSR$ Under $H_0$}
     \mode<presentation>{\small\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}}
-    \linktarget{app-ssreg}\proofnote{What remains for ``Distributional results'' is $\SSR$ when all slopes are zero. It uses the coordinates $a_2,\dots,a_p$.}
+    \linktarget{app-ssreg}\proofnote{What remains for ``Distributional Results'' is $\SSR$ when all slopes are zero. It uses the coordinates $a_2,\dots,a_p$.}
     \svspace{0.35em}
 
     Under $H_0$, $\by = \beta_0\bone + \bvarepsilon$. Since $\bH\bone = \bone$,
@@ -827,9 +827,9 @@ predict(fit, new, interval = "prediction")
 \end{frame}
 
 
-\begin{frame}{The expected value of $\MSR$}
+\begin{frame}{The Expected Value of $\MSR$}
     \mode<presentation>{\small\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}}
-    \linktarget{app-emsr}\proofnote{If some slopes are not zero, $\SSR$ has an extra part. This gives the claim about $\E[\MSR]$ in ``What would we expect if all slopes were zero?''}
+    \linktarget{app-emsr}\proofnote{If some slopes are not zero, $\SSR$ has an extra part. This gives the claim about $\E[\MSR]$ in ``What Would We Expect If All Slopes Were Zero?''}
     \svspace{0.35em}
 
     Let $\bbeta^* = (\beta_1,\dots,\beta_k)'$, and let $\bX_c$ contain the $k$ regressor columns, each with its mean subtracted. The formula for $\hat{\by} - \bar y\,\bone$ in the previous proof then becomes
