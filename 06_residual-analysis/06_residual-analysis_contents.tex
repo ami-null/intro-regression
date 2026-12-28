@@ -1,3 +1,20 @@
+% Text links from the main slides to the proofs in the appendix
+% \linktarget{name} marks a proof and \prooflink{name} points to it.
+% Defined separately for each mode because \mode inside a sentence starts a new paragraph.
+% \proofnote{text} opens a proof by saying what it shows and where we use it.
+\newcommand{\proofnote}[1]{\begingroup\small\noindent #1\par\endgroup}
+\colorlet{linktext}{airforceblue!80!black}
+\newcommand{\textlink}[2]{\hyperlink{#1}{\textcolor{linktext}{#2}}}
+\mode<presentation>{
+	\newcommand{\linktarget}[1]{\hypertarget{#1}{}}
+	\newcommand{\prooflink}[2][proof in appendix]{(\textlink{#2}{#1})}
+}
+\mode<article>{
+	\newcommand{\linktarget}[1]{\hypertarget{#1}{}\label{#1}}
+	\newcommand{\prooflink}[2][proof in appendix]{(\textlink{#2}{#1}, page~\pageref*{#2})}
+}
+
+
 \section{Model Adequacy Checking}
 
 
@@ -44,8 +61,7 @@
         h_{ii}=\bx_i'(\bX'\bX)^{-1}\bx_i .
     \]
     \begin{itemize}
-        \item Intuitively, $h_{ii}$ measures how far $\bx_i$ is from the centroid of the regressor values
-        \item $h_{ii}$ is large when $\bx_i$ is far from the centroid of the regressor values
+        \item $h_{ii}$ measures how far $\bx_i$ is from the centroid of the regressor values
         \item Points with unusual $\bx_i$-values have more ``leverage" to pull the fitted surface toward their own $y_i$
         \item $0\le h_{ii}\le 1$ and $\sum_{i=1}^n h_{ii}=p$, where $p$ is the number of model parameters
         \item $\hat y_i=\sum_j h_{ij}y_j$, so $h_{ii}$ is the weight of $y_i$ in its own fitted value
@@ -82,11 +98,12 @@
 
 
 \begin{frame}{Mean and Covariance of the Residuals}
+    Since $\be=(\bI-\bH)\bvarepsilon$,
     \begin{align}
-        \E[\be] &= \bzero \notag \\
-        \Var(\be) &= \sigma^2(\bI-\bH) \label{eq:var-e}
+        \E[\be] &= (\bI-\bH)\E[\bvarepsilon] = \bzero \notag \\
+        \Var(\be) &= (\bI-\bH)\,\sigma^2\bI\,(\bI-\bH)' = \sigma^2(\bI-\bH) \label{eq:var-e}
     \end{align}
-    Element by element
+    The last step holds because $\bI-\bH$ is symmetric and idempotent (Lecture~4). Element by element
     \begin{align*}
         \Var(e_i) &= \sigma^2(1-h_{ii}) \\
         \Cov(e_i,e_j) &= -\sigma^2 h_{ij}, \qquad i\neq j .
@@ -102,6 +119,17 @@
     \svspace{1em}
 
     No. $\Var(e_i)=\sigma^2(1-h_{ii})$ differs across $i$ whenever the $h_{ii}$ differ, $\Cov(e_i,e_j)=-\sigma^2h_{ij}$ is usually not zero, and the residuals satisfy the $p$ linear constraints $\bX'\be=\bzero$ (in particular $\sum_i e_i=0$ when the model has an intercept).
+\end{frame}
+
+
+\begin{frame}{Question: Why Do High-Leverage Points Have Small Residuals?}
+    Points with large leverage tend to have small raw residuals. Why?
+
+    \pause
+
+    \svspace{1em}
+
+    A large $h_{ii}$ pulls the fitted surface toward $y_i$, since $\hat y_i=\sum_j h_{ij}y_j$ contains $h_{ii}y_i$. Formally $\Var(e_i)=\sigma^2(1-h_{ii})\to 0$ as $h_{ii}\to 1$, so $e_i$ understates how far $y_i$ is from where the rest of the data would put it.
 \end{frame}
 
 
@@ -139,7 +167,7 @@
         \boxed{e_{(i)} = y_i-\hat y_{(i)} = \frac{e_i}{1-h_{ii}}} \label{eq:press}
     \end{align}
     \begin{itemize}
-        \item The identity avoids refitting the model $n$ times
+        \item The identity \prooflink{app-press} avoids refitting the model $n$ times
         \item A large $h_{ii}$ inflates the gap between $e_{(i)}$ and $e_i$
     \end{itemize}
 \end{frame}
@@ -151,7 +179,7 @@
         \PRESS &= \sum_{i=1}^n e_{(i)}^2
     \end{align*}
     \begin{itemize}
-        \item PRESS measures predictive ability: smaller is better
+        \item PRESS measures predictive ability: among models for the same $y$, smaller is better
         \item Dividing $e_{(i)}$ by its standard deviation, with $\MSRes$ in place of $\sigma^2$, returns the studentized residual
     \end{itemize}
     \[
@@ -165,7 +193,7 @@
     \begin{align}
         S_{(i)}^2 = \frac{(n-p)\,\MSRes - e_i^2/(1-h_{ii})}{n-p-1} , \label{eq:s2i}
     \end{align}
-    which also needs no refit.
+    which also needs no refit \prooflink{app-s2i}.
 \end{frame}
 
 
@@ -175,7 +203,7 @@
     \end{align}
     \begin{itemize}
         \item Replaces $\MSRes$ in \eqref{eq:r} by $S_{(i)}^2$ from \eqref{eq:s2i}
-        \item If the errors are normal, $t_i\sim t_{n-p-1}$
+        \item If the errors are normal, $t_i\sim t_{n-p-1}$ \prooflink{app-t}. The reason is that $S_{(i)}^2$ is computed without $y_i$, so it is independent of $e_i$. This is not true of $\MSRes$ in $r_i$
         \item More sensitive to an outlier than $r_i$: the outlier no longer inflates its own denominator
         \item Used to test for outliers (Lecture~11)
     \end{itemize}
@@ -197,17 +225,6 @@
             \bottomrule
         \end{tabular}
     \end{center}
-\end{frame}
-
-
-\begin{frame}{Question: Why Do High-Leverage Points Have Small Residuals?}
-    Points with large leverage tend to have small raw residuals. Why?
-
-    \pause
-
-    \svspace{1em}
-
-    A large $h_{ii}$ pulls the fitted surface toward $y_i$, since $\hat y_i=\sum_j h_{ij}y_j$ contains $h_{ii}y_i$. Formally $\Var(e_i)=\sigma^2(1-h_{ii})\to 0$ as $h_{ii}\to 1$, so $e_i$ understates how far $y_i$ is from where the rest of the data would put it.
 \end{frame}
 
 
@@ -244,7 +261,9 @@
             \bottomrule
         \end{tabular}
     \end{center}
-    Six of the 25 observations. $d_i$ standardized, $r_i$ studentized, $e_{(i)}$ PRESS, $t_i$ R-student. $\PRESS=459.04$.
+    Six of the 25 observations. $d_i$ standardized, $r_i$ studentized, $e_{(i)}$ PRESS, $t_i$ R-student.
+
+    $\PRESS=459.04$. With cases only, $\PRESS=733.55$, so adding distance improves prediction.
 \end{frame}
 
 
@@ -255,7 +274,7 @@
 
     \svspace{1em}
 
-    By \eqref{eq:r}, $r_9=d_9/\sqrt{1-h_{99}}=d_9/0.708$: high leverage shrinks $\Var(e_9)$, so the raw residual understates how unusual the point is. In \eqref{eq:t}, $t_9$ replaces $\MSRes=10.624$ by $S_{(9)}^2=5.905$, the variance estimate without observation 9 itself: the outlier no longer inflates the denominator.
+    By \eqref{eq:r}, $r_9=d_9/\sqrt{1-h_{99}}=d_9/0.708$. The raw residual $e_9=7.420$ is the largest of all, although its variance $\sigma^2(1-h_{99})$ is the smallest. So the point is more unusual than $e_9$ alone suggests. In \eqref{eq:t}, $t_9$ replaces $\MSRes=10.624$ by $S_{(9)}^2=5.905$, the variance estimate without observation 9, so the outlier no longer inflates the denominator.
 \end{frame}
 
 
@@ -280,6 +299,127 @@ round(res[c(1, 9, 22), ], 3)
 \end{frame}
 
 
+\section{Linearity of the Mean Function}
+
+
+\subsection{Residuals Against Fitted Values}
+
+
+\begin{frame}{Residuals Against Fitted Values}
+    We check the mean function first. If it is wrong, the residuals contain the part of the mean that the model missed. Some $e_i^2$ are then large, so the tests for constant variance can reject even when the variance is constant.
+    \begin{itemize}
+        \item Plot $r_i$ (or $e_i$) against $\hat y_i$
+        \item If the model is adequate, the points form a horizontal band around zero with no structure
+        \item Any systematic pattern points to a violated assumption
+    \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Question: Why Plot Against $\hat y_i$ and Not $y_i$?}
+    The residuals could also be plotted against the observed $y_i$. Why do we use $\hat y_i$?
+
+    \pause
+
+    \svspace{1em}
+
+    In a model with an intercept, the residuals are uncorrelated with the fitted values, since $\sum_{i=1}^n e_i\hat y_i=0$. But they are positively correlated with $y_i$, because
+    \[
+        \sum_{i=1}^n e_iy_i = \sum_{i=1}^n e_i(\hat y_i+e_i) = \sum_{i=1}^n e_i^2 = \SSRes > 0 .
+    \]
+    So a plot against $y_i$ shows an upward trend even when the model is right.
+\end{frame}
+
+
+\begin{frame}{Pattern (a): Satisfactory}
+    \begin{columns}[T]
+        \column{0.45\textwidth}
+        \begin{itemize}
+            \item Horizontal band centered at zero
+            \item No trend, no change in spread
+            \item No evidence against linearity or constant variance
+        \end{itemize}
+        \column{0.52\textwidth}
+        \centering
+        \mode<presentation>{\includegraphics[width=\linewidth]{figures/pat-ok}}\mode<article>{\includegraphics[width=0.7\linewidth]{figures/pat-ok}}
+    \end{columns}
+\end{frame}
+
+
+\begin{frame}{Pattern (b): Curvature}
+    \begin{columns}[T]
+        \column{0.45\textwidth}
+        \begin{itemize}
+            \item Residuals are systematically positive in one range of $\hat y_i$ and negative in another
+            \item The mean function is wrong: the linear model is inadequate
+            \item Remedies: add higher-order or interaction terms, transform the regressors or $y$
+        \end{itemize}
+        \column{0.52\textwidth}
+        \centering
+        \mode<presentation>{\includegraphics[width=\linewidth]{figures/pat-nonlinear}}\mode<article>{\includegraphics[width=0.7\linewidth]{figures/pat-nonlinear}}
+    \end{columns}
+\end{frame}
+
+
+\begin{frame}{Question: What Do These Two Patterns Suggest?}
+    Which assumption does each plot call into question?
+
+    \begin{columns}[T]
+        \column{0.5\textwidth}
+        \centering
+        (i)\par\nobreak
+        \mode<presentation>{\includegraphics[height=0.42\textheight]{figures/q-mean-1}}\mode<article>{\includegraphics[width=0.6\linewidth]{figures/q-mean-1}}
+        \column{0.5\textwidth}
+        \centering
+        (ii)\par\nobreak
+        \mode<presentation>{\includegraphics[height=0.42\textheight]{figures/q-mean-2}}\mode<article>{\includegraphics[width=0.6\linewidth]{figures/q-mean-2}}
+    \end{columns}
+
+    \pause
+    Both plots show curvature, so the mean function is wrong. The curves bend in opposite directions: a term in $x^2$ is missing, with a positive coefficient in (i) and a negative coefficient in (ii).
+\end{frame}
+
+
+\begin{frame}{Delivery Time Data: Residuals Against $\hat y_i$}
+    \begin{columns}[T]
+        \column{0.45\textwidth}
+        \begin{itemize}
+            \item Most residuals are positive for $\hat y_i<20$ (10 of 14) and negative for $20<\hat y_i<60$ (8 of 10)
+            \item Observation 9 is far above zero, and observations 9 and 22 stand apart at large fitted values
+            \item Do the signs show curvature, or does the pattern depend on one point?
+        \end{itemize}
+        \column{0.52\textwidth}
+        \centering
+        \mode<presentation>{\includegraphics[width=\linewidth]{figures/rvf-delivery}}\mode<article>{\includegraphics[width=0.7\linewidth]{figures/rvf-delivery}}
+    \end{columns}
+\end{frame}
+
+
+\subsection{Residuals Against Regressors}
+
+
+\begin{frame}{Residuals Against Regressors}
+    Plot $r_i$ against each regressor $x_j$.
+    \begin{itemize}
+        \item Curvature: $x_j$ enters the mean function in a nonlinear way, add a higher-order term or transform $x_j$
+        \item Spread that changes with $x_j$: the variance depends on $x_j$
+        \item A plot against a regressor not in the model: a pattern means that regressor should be added
+    \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Delivery Time Data: Residuals Against $x_1$ and $x_2$}
+    \begin{columns}[T]
+        \column{0.5\textwidth}
+        \centering
+        \mode<presentation>{\includegraphics[width=0.78\linewidth]{figures/rvx1-delivery}}\mode<article>{\includegraphics[width=0.58\linewidth]{figures/rvx1-delivery}}
+        \column{0.5\textwidth}
+        \centering
+        \mode<presentation>{\includegraphics[width=0.78\linewidth]{figures/rvx2-delivery}}\mode<article>{\includegraphics[width=0.58\linewidth]{figures/rvx2-delivery}}
+    \end{columns}
+    The signs change as in the plot against $\hat y_i$, which hints at curvature. But observation 9 is isolated at the extreme of both regressors. Adding $x_1^2$, $x_2^2$ and $x_1x_2$ lowers $\SSRes$ from $233.7$ to $119.9$. Without observation 9, it falls only from $124.0$ to $119.0$, so the hint depends on that one point.
+\end{frame}
+
+
 \section{Normality}
 
 
@@ -288,10 +428,10 @@ round(res[c(1, 9, 22), ], 3)
 
 \begin{frame}{Normal Probability Plot: Construction}
     \begin{itemize}
-        \item Order the residuals: $e_{[1]}\le e_{[2]}\le\dots\le e_{[n]}$
-        \item Plot $e_{[i]}$ against the normal quantile $\Phi^{-1}\!\left(\dfrac{i-1/2}{n}\right)$
+        \item Use the studentized residuals, because they all have the same variance
+        \item Order them: $r_{[1]}\le r_{[2]}\le\dots\le r_{[n]}$. Square brackets mean ordered, while round brackets, as in $e_{(i)}$, mean left out
+        \item About a fraction $(i-1/2)/n$ of the residuals lie below $r_{[i]}$. So plot $r_{[i]}$ against $\Phi^{-1}\!\left(\dfrac{i-1/2}{n}\right)$, the standard normal value with that fraction below it
         \item If the errors are normal, the points fall close to a straight line
-        \item Use studentized or R-student residuals so that all residuals have the same variance
     \end{itemize}
 \end{frame}
 
@@ -373,46 +513,7 @@ round(res[c(1, 9, 22), ], 3)
 \subsection{Residuals Against Fitted Values}
 
 
-\begin{frame}{Residuals Against Fitted Values}
-    \begin{itemize}
-        \item Plot $r_i$ (or $e_i$) against $\hat y_i$
-        \item If the model is adequate, the points form a horizontal band around zero with no structure
-        \item Any systematic pattern points to a violated assumption
-    \end{itemize}
-\end{frame}
-
-
-\begin{frame}{Question: Why Plot Against $\hat y_i$ and Not $y_i$?}
-    The residuals could also be plotted against the observed $y_i$. Why do we use $\hat y_i$?
-
-    \pause
-
-    \svspace{1em}
-
-    In a model with an intercept, the residuals are uncorrelated with the fitted values, since $\sum_{i=1}^n e_i\hat y_i=0$. But they are positively correlated with $y_i$, because
-    \[
-        \sum_{i=1}^n e_iy_i = \sum_{i=1}^n e_i(\hat y_i+e_i) = \sum_{i=1}^n e_i^2 = \SSRes > 0 .
-    \]
-    So a plot against $y_i$ shows an upward trend even when the model is right.
-\end{frame}
-
-
-\begin{frame}{Pattern (a): Satisfactory}
-    \begin{columns}[T]
-        \column{0.45\textwidth}
-        \begin{itemize}
-            \item Horizontal band centered at zero
-            \item No trend, no change in spread
-            \item No evidence against linearity or constant variance
-        \end{itemize}
-        \column{0.52\textwidth}
-        \centering
-        \mode<presentation>{\includegraphics[width=\linewidth]{figures/pat-ok}}\mode<article>{\includegraphics[width=0.7\linewidth]{figures/pat-ok}}
-    \end{columns}
-\end{frame}
-
-
-\begin{frame}{Pattern (b): Funnel}
+\begin{frame}{Pattern (c): Funnel}
     \begin{columns}[T]
         \column{0.45\textwidth}
         \begin{itemize}
@@ -427,7 +528,7 @@ round(res[c(1, 9, 22), ], 3)
 \end{frame}
 
 
-\begin{frame}{Pattern (c): Double Bow}
+\begin{frame}{Pattern (d): Double Bow}
     \begin{columns}[T]
         \column{0.45\textwidth}
         \begin{itemize}
@@ -442,13 +543,13 @@ round(res[c(1, 9, 22), ], 3)
 \end{frame}
 
 
-\begin{frame}{Delivery Time Data: Residuals Against $\hat y_i$}
+\begin{frame}{Delivery Time Data: Spread of the Residuals}
     \begin{columns}[T]
         \column{0.45\textwidth}
         \begin{itemize}
-            \item Most residuals are positive for $\hat y_i<20$ (10 of 14) and negative for $20<\hat y_i<60$ (8 of 10)
-            \item Observation 9 is far above zero, and observations 9 and 22 stand apart at large fitted values
-            \item Is the spread at large $\hat y_i$ real, or driven by these two points?
+            \item The residuals are larger in size for $20<\hat y_i<60$ than for $\hat y_i<20$
+            \item Observation 9 has the largest residual and the largest fitted value
+            \item Is the spread at large $\hat y_i$ real, or driven by observations 9 and 22?
         \end{itemize}
         \column{0.52\textwidth}
         \centering
@@ -488,19 +589,19 @@ round(res[c(1, 9, 22), ], 3)
 
 
 \begin{frame}{Why a Test?}
-    A funnel plot is a judgment call. Formal tests of
+    Whether a plot shows a funnel is a judgment call. A formal test compares
     \begin{align*}
         H_0&: \Var(\varepsilon_i)=\sigma^2 \text{ for all } i \\
         H_1&: \text{the variance depends on the regressors}
     \end{align*}
-    Two common choices: Breusch--Pagan and White.
+    Since $\E[\varepsilon_i]=0$, we have $\Var(\varepsilon_i)=\E[\varepsilon_i^2]$. So if the variance depends on the regressors, they should explain part of $e_i^2$. The Breusch--Pagan and White tests both use this idea.
 \end{frame}
 
 
 \begin{frame}{Breusch--Pagan Test}
     \begin{enumerate}
         \item Fit the model and obtain the residuals $e_i$
-        \item Regress $e_i^2$ on the $k$ regressors and record $\Raux$
+        \item Regress $e_i^2$ on the $k$ regressors. This second regression is called the auxiliary regression, and $\Raux$ is its $R^2$
         \item Compute
         \begin{align}
             \boxed{\LM=n\,\Raux} \label{eq:lm}
@@ -571,72 +672,6 @@ bptest(fit, ~ cases * distance + I(cases^2) + I(distance^2),
 \end{frame}
 
 
-\section{Linearity of the Mean Function}
-
-
-\subsection{Residuals Against Fitted Values}
-
-
-\begin{frame}{Pattern (d): Curvature}
-    \begin{columns}[T]
-        \column{0.45\textwidth}
-        \begin{itemize}
-            \item Residuals are systematically positive in one range of $\hat y_i$ and negative in another
-            \item The mean function is wrong: the linear model is inadequate
-            \item Remedies: add higher-order or interaction terms, transform the regressors or $y$
-        \end{itemize}
-        \column{0.52\textwidth}
-        \centering
-        \mode<presentation>{\includegraphics[width=\linewidth]{figures/pat-nonlinear}}\mode<article>{\includegraphics[width=0.7\linewidth]{figures/pat-nonlinear}}
-    \end{columns}
-\end{frame}
-
-
-\begin{frame}{Question: What Do These Two Patterns Suggest?}
-    Which assumption does each plot call into question?
-
-    \begin{columns}[T]
-        \column{0.5\textwidth}
-        \centering
-        (i)\par\nobreak
-        \mode<presentation>{\includegraphics[height=0.42\textheight]{figures/q-mean-1}}\mode<article>{\includegraphics[width=0.6\linewidth]{figures/q-mean-1}}
-        \column{0.5\textwidth}
-        \centering
-        (ii)\par\nobreak
-        \mode<presentation>{\includegraphics[height=0.42\textheight]{figures/q-mean-2}}\mode<article>{\includegraphics[width=0.6\linewidth]{figures/q-mean-2}}
-    \end{columns}
-
-    \pause
-    Both plots show curvature, so the mean function is wrong. The curves bend in opposite directions: a term in $x^2$ is missing, with a positive coefficient in (i) and a negative coefficient in (ii).
-\end{frame}
-
-
-\subsection{Residuals Against Regressors}
-
-
-\begin{frame}{Residuals Against Regressors}
-    Plot $r_i$ against each regressor $x_j$.
-    \begin{itemize}
-        \item Curvature: $x_j$ enters the mean function in a nonlinear way, add a higher-order term or transform $x_j$
-        \item Funnel: the variance depends on $x_j$
-        \item A plot against a regressor not in the model: a pattern means that regressor should be added
-    \end{itemize}
-\end{frame}
-
-
-\begin{frame}{Delivery Time Data: Residuals Against $x_1$ and $x_2$}
-    \begin{columns}[T]
-        \column{0.5\textwidth}
-        \centering
-        \mode<presentation>{\includegraphics[width=0.78\linewidth]{figures/rvx1-delivery}}\mode<article>{\includegraphics[width=0.58\linewidth]{figures/rvx1-delivery}}
-        \column{0.5\textwidth}
-        \centering
-        \mode<presentation>{\includegraphics[width=0.78\linewidth]{figures/rvx2-delivery}}\mode<article>{\includegraphics[width=0.58\linewidth]{figures/rvx2-delivery}}
-    \end{columns}
-    The signs change as in the plot against $\hat y_i$, which hints at curvature. But observation 9 is isolated at the extreme of both regressors. Adding $x_1^2$, $x_2^2$ and $x_1x_2$ lowers $\SSRes$ from $233.7$ to $119.9$. Without observation 9, it falls only from $124.0$ to $119.0$, so the hint depends on that one point.
-\end{frame}
-
-
 \section{Uncorrelated Errors}
 
 
@@ -671,12 +706,13 @@ bptest(fit, ~ cases * distance + I(cases^2) + I(distance^2),
     \[
         \varepsilon_t=\phi\,\varepsilon_{t-1}+a_t, \qquad |\phi|<1, \qquad a_t \overset{iid}{\sim} N(0,\sigma_a^2)
     \]
-    \begin{align*}
-        \E[\varepsilon_t] &= 0 \\
-        \Var(\varepsilon_t) &= \frac{\sigma_a^2}{1-\phi^2} \\
-        \Corr(\varepsilon_t,\varepsilon_{t+j}) &= \phi^{\,j}
-    \end{align*}
-    $\phi>0$: neighboring errors are similar (positive autocorrelation). $\phi<0$: they tend to alternate in sign.
+    $\phi$ measures how strongly each error depends on the previous one. If $\phi>0$, neighboring errors are similar (positive autocorrelation). If $\phi<0$, they tend to alternate in sign.
+
+    The model gives \prooflink{app-ar}
+    \[
+        \E[\varepsilon_t]=0, \qquad \Var(\varepsilon_t)=\frac{\sigma_a^2}{1-\phi^2}, \qquad \Corr(\varepsilon_t,\varepsilon_{t+j})=\phi^{\,j} .
+    \]
+    The mean is still zero and the variance is still constant. But the errors are correlated unless $\phi=0$, so the assumption of uncorrelated errors fails.
 \end{frame}
 
 
@@ -717,6 +753,8 @@ bptest(fit, ~ cases * distance + I(cases^2) + I(distance^2),
         \item $\DW>d_U$: do not reject $H_0$
         \item $d_L\le \DW\le d_U$: inconclusive
     \end{itemize}
+    The exact critical value depends on the regressor values. It always lies between $d_L$ and $d_U$, so between them the table cannot decide.
+
     For $H_1:\phi<0$ apply the same rule to $4-\DW$, with $\DW$ from \eqref{eq:dw}.
 \end{frame}
 
@@ -811,9 +849,9 @@ dwtest(fit_sales)
             \toprule
             Tool & Checks & Typical remedy \\
             \midrule
+            Plot vs $\hat y_i$ and vs $x_j$ & Mean function & Add terms, transform \\
             Normal plot, Shapiro--Wilk & Normal errors & Transform $y$ \\
             Plot vs $\hat y_i$, Breusch--Pagan, White & Constant variance & Transform $y$, WLS \\
-            Plot vs $\hat y_i$ and vs $x_j$ & Mean function & Add terms, transform \\
             Plot vs time, Durbin--Watson & Uncorrelated errors & Add regressor \\
             $r_i$, $t_i$, $e_{(i)}$ & Unusual observations & Investigate \\
             \bottomrule
@@ -825,7 +863,7 @@ dwtest(fit_sales)
 \begin{frame}{Workflow and Key Messages}
     \begin{enumerate}
         \item Fit the model and compute studentized and R-student residuals
-        \item Plot: normal probability plot, against $\hat y_i$, against regressors, against time order
+        \item Plot the residuals: against $\hat y_i$ and each regressor, in a normal probability plot, and against time order
         \item Use formal tests to back up what the plots suggest
         \item Apply a remedy, refit, and check again
     \end{enumerate}
@@ -833,4 +871,87 @@ dwtest(fit_sales)
         \item Residuals are not the errors: they have unequal variances and are correlated
         \item Plots first, tests second; tests depend heavily on $n$
     \end{itemize}
+\end{frame}
+
+
+
+\appendix
+\section*{Appendix}
+
+
+\section{Leaving Out One Observation}
+
+
+\begin{frame}{The PRESS Residual Without a Refit}
+    \mode<presentation>{\small\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}}
+    \linktarget{app-press}\proofnote{Why is $e_{(i)}$ equal to $e_i/(1-h_{ii})$ in ``PRESS Residual: Leave-One-Out Prediction Error''? The proof changes one response instead of leaving it out.}
+    \svspace{0.35em}
+
+    Fit the model without observation $i$, and let $\hat y_{(i)}$ be its prediction of $y_i$. Now replace $y_i$ by $\hat y_{(i)}$ and fit all $n$ observations. The coefficients do not change: they already minimize the sum of squares of the other $n-1$ observations, and the new point lies exactly on the fitted surface, so it adds zero.
+
+    So the new fitted value at $\bx_i$ is $\hat y_{(i)}$. Since $\hat y_i=\sum_j h_{ij}y_j$ and only the $i$th response changed, by $\hat y_{(i)}-y_i=-e_{(i)}$,
+    \[
+        \hat y_{(i)} = \hat y_i - h_{ii}\,e_{(i)}
+    \]
+    Subtract both sides from $y_i$ and solve for $e_{(i)}$:
+    \[
+        e_{(i)} = e_i + h_{ii}\,e_{(i)}
+        \quad\Longrightarrow\quad
+        e_{(i)} = \frac{e_i}{1-h_{ii}}
+    \]
+\end{frame}
+
+
+\begin{frame}{The Variance Estimate Without a Refit}
+    \mode<presentation>{\small\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}}
+    \linktarget{app-s2i}\proofnote{The formula for $S_{(i)}^2$ in ``Removing Observation $i$ From the Variance Estimate'' comes from the same changed data as in the previous proof.}
+    \svspace{0.35em}
+
+    The changed response vector is $\by^*=\by-e_{(i)}\mathbf{u}$, where $\mathbf{u}$ has $1$ in position $i$ and $0$ elsewhere. The changed point has residual zero, so $\by^*$ has the same residual sum of squares as the fit without observation $i$:
+    \begin{align*}
+        \by^{*\prime}(\bI-\bH)\by^*
+        &= \by'(\bI-\bH)\by - 2e_{(i)}\,\mathbf{u}'(\bI-\bH)\by + e_{(i)}^2\,\mathbf{u}'(\bI-\bH)\mathbf{u} \\
+        &= \SSRes - 2e_{(i)}e_i + e_{(i)}^2(1-h_{ii}) \\
+        &= \SSRes - \frac{e_i^2}{1-h_{ii}}
+    \end{align*}
+    The last step uses $e_{(i)}=e_i/(1-h_{ii})$. The fit without observation $i$ has $n-1-p$ degrees of freedom. Dividing by them, with $\SSRes=(n-p)\MSRes$, gives $S_{(i)}^2$.
+\end{frame}
+
+
+\begin{frame}{The Distribution of R-Student}
+    \mode<presentation>{\small\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}}
+    \linktarget{app-t}\proofnote{``R-Student Residuals'' says that $t_i\sim t_{n-p-1}$ when the errors are normal. We need a standard normal variable, an independent $\chi^2$ variable, and their ratio.}
+    \svspace{0.35em}
+
+    The first comes from $e_{(i)}=e_i/(1-h_{ii})$ with $e_i\sim N\big(0,\sigma^2(1-h_{ii})\big)$. The second comes from Lecture~5, applied to the fit without observation $i$:
+    \[
+        \frac{e_{(i)}}{\sigma/\sqrt{1-h_{ii}}} \sim N(0,1), \qquad
+        \frac{(n-p-1)\,S_{(i)}^2}{\sigma^2}\sim\chi^2_{n-p-1}
+    \]
+    Lecture~5 also says that $S_{(i)}^2$ is independent of the coefficients of that fit. It is independent of $y_i$ too, because that fit does not use $y_i$. So it is independent of $e_{(i)}=y_i-\hat y_{(i)}$, and
+    \[
+        \frac{e_{(i)}\sqrt{1-h_{ii}}}{\sqrt{S_{(i)}^2}} = \frac{e_i}{\sqrt{S_{(i)}^2(1-h_{ii})}} = t_i \sim t_{n-p-1}
+    \]
+\end{frame}
+
+
+\section{Autoregressive Errors}
+
+
+\begin{frame}{Mean, Variance and Correlation of Autoregressive Errors}
+    \mode<presentation>{\small\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}}
+    \linktarget{app-ar}\proofnote{These are the three results in ``First-Order Autoregressive Errors''. We assume that the mean and the variance of $\varepsilon_t$ are the same at every time $t$. The new term $a_t$ is independent of all earlier errors.}
+    \svspace{0.35em}
+
+    Take expectations of $\varepsilon_t=\phi\,\varepsilon_{t-1}+a_t$. The mean $\mu$ satisfies $\mu=\phi\mu$, so $\mu=0$ because $\phi\ne 1$. For the variance $V$, the two terms on the right are independent:
+    \[
+        V = \phi^2V+\sigma_a^2
+        \quad\Longrightarrow\quad
+        V = \frac{\sigma_a^2}{1-\phi^2}
+    \]
+    For errors $j$ steps apart, $a_{t+j}$ is independent of $\varepsilon_t$, so
+    \[
+        \Cov(\varepsilon_t,\varepsilon_{t+j}) = \phi\,\Cov(\varepsilon_t,\varepsilon_{t+j-1}) = \dots = \phi^{\,j}\,\Cov(\varepsilon_t,\varepsilon_t) = \phi^{\,j}\,V
+    \]
+    Dividing by $V$ gives $\Corr(\varepsilon_t,\varepsilon_{t+j})=\phi^{\,j}$.
 \end{frame}
