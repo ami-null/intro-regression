@@ -243,8 +243,8 @@ coef(fit_sd)                                   # 1608.5, 20.091
 e_sd <- unname(resid(fit_sd))
 d_stat <- sum(diff(e_sd)^2) / sum(e_sd^2)      # 1.08
 r1 <- sum(e_sd[-1] * e_sd[-length(e_sd)]) / sum(e_sd^2)
-# The approximation 2(1 - r1) leaves out the first and last residuals: 1.33 against d = 1.08
-c(d = d_stat, two_times_1_minus_r1 = 2 * (1 - r1),
+# The approximation 2(1 - phi_hat) leaves out the first and last residuals: 1.33 against DW = 1.08
+c(DW = d_stat, two_times_1_minus_phi_hat = 2 * (1 - r1),
   end_terms = (e_sd[1]^2 + e_sd[length(e_sd)]^2) / sum(e_sd^2))
 
 # H1: positive autocorrelation (default alternative = "greater")
@@ -301,7 +301,7 @@ results <- capture.output({
 
     cat("\n\nSOFT DRINK SALES DATA   |   sales in units, advertising in thousands of dollars\n")
     print(coef(fit_sd))
-    print(c(n = nrow(softdrink), d = d_stat, r1 = r1, approx_2_1_minus_r1 = 2 * (1 - r1),
+    print(c(n = nrow(softdrink), DW = d_stat, phi_hat = r1, approx_2_1_minus_phi_hat = 2 * (1 - r1),
             p = unname(dwtest(fit_sd)$p.value)))
     cat("Tabulated bounds (alpha = 0.05, n = 20, k = 1): d_L = 1.20, d_U = 1.41\n")
     cat("\nResiduals in time order\n")

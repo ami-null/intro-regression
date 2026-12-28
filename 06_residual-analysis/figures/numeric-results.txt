@@ -73,8 +73,10 @@ LEVERAGE PLOT (simulated data)
 SOFT DRINK SALES DATA   |   sales in units, advertising in thousands of dollars
 (Intercept)           x
  1608.50778    20.09096
-                  n                   d                  r1 approx_2_1_minus_r1                   p
-       20.000000000         1.080049818         0.335444451         1.329111097         0.006108435
+                       n                       DW                  phi_hat approx_2_1_minus_phi_hat
+            20.000000000              1.080049818              0.335444451              1.329111097
+                       p
+             0.006108435
 Tabulated bounds (alpha = 0.05, n = 20, k = 1): d_L = 1.20, d_U = 1.41
 
 Residuals in time order
