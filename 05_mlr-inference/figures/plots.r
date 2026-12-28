@@ -92,10 +92,6 @@ bands_plot <- ggplot(bands, aes(cases, estimate)) +
   geom_ribbon(aes(ymin = new_lo, ymax = new_hi, fill = "One new delivery"), alpha = .22) +
   geom_ribbon(aes(ymin = mean_lo, ymax = mean_hi, fill = "Mean time"), alpha = .55) +
   geom_line(colour = blue, linewidth = .8) +
-  geom_errorbar(data = eight, aes(ymin = new_lo, ymax = new_hi), width = .4,
-                colour = purple, linewidth = .8) +
-  geom_errorbar(data = eight, aes(ymin = mean_lo, ymax = mean_hi), width = .4,
-                colour = orange, linewidth = 1.1) +
   scale_fill_manual("95% intervals", values = c("One new delivery" = purple,
                                                 "Mean time" = orange)) +
   scale_x_continuous(breaks = seq(3, 13, 2)) +
