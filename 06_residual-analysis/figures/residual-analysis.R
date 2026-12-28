@@ -302,6 +302,45 @@ save_pdf("softdrink-time", {
 
 
 # ---------------------------------------------------------------------------
+# 6b. More Examples
+# ---------------------------------------------------------------------------
+all_resid <- function(model) {
+    e <- resid(model); h <- hatvalues(model)
+    data.frame(yhat = fitted(model), h = h, e = e, d = e / sigma(model), r = rstandard(model),
+               PRESS = e / (1 - h), S2 = influence(model)$sigma^2, Rstudent = rstudent(model))
+}
+press_of <- function(model) sum((resid(model) / (1 - hatvalues(model)))^2)
+rs_plot <- function(model) {
+    plot(fitted(model), rstandard(model), pch = 19, xlab = expression(hat(y)), ylab = "Studentized residual")
+    abline(h = 0, lty = 2)
+}
+
+# Example 1: five observations from Lectures 4 and 5
+small <- data.frame(x1 = c(-1, -1, 1, 1, 0), x2 = c(-1, 1, -1, 1, 0), y = c(3, 5, 8, 12, 7))
+fit_small <- lm(y ~ x1 + x2, data = small)
+
+# Example 2: cherry trees, without and with the square of the diameter
+fit_trees  <- lm(Volume ~ Girth + Height, data = trees)
+fit_trees2 <- lm(Volume ~ Girth + Height + I(Girth^2), data = trees)
+save_pdf("ex-trees-1", rs_plot(fit_trees))
+save_pdf("ex-trees-2", rs_plot(fit_trees2))
+
+# Example 3: stopping distances of cars
+fit_cars <- lm(dist ~ speed, data = cars)
+aux_cars <- summary(lm(resid(fit_cars)^2 ~ speed, data = cars))$r.squared
+save_pdf("ex-cars", rs_plot(fit_cars))
+
+# Example 4: annual level of Lake Huron, 1875 to 1972
+huron <- data.frame(level = as.numeric(LakeHuron), year = as.numeric(time(LakeHuron)))
+fit_huron <- lm(level ~ year, data = huron)
+e_huron <- unname(resid(fit_huron))
+save_pdf("ex-huron", {
+    plot(huron$year, e_huron, type = "b", pch = 19, cex = 0.6, xlab = "Year", ylab = "Residual (ft)")
+    abline(h = 0, lty = 2)
+})
+
+
+# ---------------------------------------------------------------------------
 # 7. Save the numbers used in the lecture
 # ---------------------------------------------------------------------------
 white <- ~ x1 + x2 + I(x1^2) + I(x2^2) + x1:x2
@@ -356,6 +395,29 @@ results <- capture.output({
     cat("Tabulated bounds (alpha = 0.05, n = 20, k = 1): d_L = 1.20, d_U = 1.41\n")
     cat("\nResiduals in time order\n")
     print(round(e_sd, 4))
+
+    cat("\n\nEXAMPLE 1: FIVE OBSERVATIONS\n")
+    print(round(all_resid(fit_small), 4))
+    print(c(PRESS = press_of(fit_small), SSRes = deviance(fit_small), tcrit_1df = qt(0.975, 1)))
+
+    cat("\n\nEXAMPLE 2: CHERRY TREES   |   volume on diameter and height, then with diameter squared\n")
+    print(rbind("without square" = c(PRESS = press_of(fit_trees), SSRes = deviance(fit_trees), bp_row(bptest(fit_trees))),
+                "with square" = c(press_of(fit_trees2), deviance(fit_trees2), bp_row(bptest(fit_trees2)))))
+    print(c(chisq_3df = qchisq(0.95, 3)))
+    print(table(fitted = cut(fitted(fit_trees), c(0, 10, 23, 45, 70)),
+                sign = ifelse(resid(fit_trees) > 0, "positive", "negative")))
+
+    cat("\n\nEXAMPLE 3: STOPPING DISTANCES\n")
+    print(coef(fit_cars))
+    print(c(n = nrow(cars), R2_aux = aux_cars, bp_row(bptest(fit_cars)), chisq_1df = qchisq(0.95, 1)))
+    print(sw_row(fit_cars))
+    print(round(tail(sort(rstudent(fit_cars)), 3), 2))
+
+    cat("\n\nEXAMPLE 4: LAKE HURON\n")
+    print(coef(summary(fit_huron)))
+    print(c(n = nrow(huron), sum_diff2 = sum(diff(e_huron)^2), sum_e2 = sum(e_huron^2),
+            sum_lag = sum(e_huron[-1] * e_huron[-nrow(huron)])))
+    print(c(DW = unname(dwtest(fit_huron)$statistic), phi_hat = sum(e_huron[-1] * e_huron[-nrow(huron)]) / sum(e_huron^2)))
 })
 options(old)
 writeLines(trimws(results, which = "right"), file.path(out, "numeric-results.txt"))

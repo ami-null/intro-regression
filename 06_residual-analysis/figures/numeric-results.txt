@@ -90,3 +90,49 @@ Tabulated bounds (alpha = 0.05, n = 20, k = 1): d_L = 1.20, d_U = 1.41
 Residuals in time order
  [1] -32.3298 -26.6027   2.2154 -16.9665  -1.1484  -2.5123  -1.9671  11.6691  -0.5128  27.0324
 [11]  -4.4224  40.0318  23.5770  33.9403  -2.7874  -8.6060   0.5753   6.8476 -18.9710 -29.0625
+
+
+EXAMPLE 1: FIVE OBSERVATIONS
+  yhat   h    e       d      r   PRESS     S2 Rstudent
+1  2.5 0.7  0.5  0.7071  1.291  1.6667 0.1667   2.2361
+2  5.5 0.7 -0.5 -0.7071 -1.291 -1.6667 0.1667  -2.2361
+3  8.5 0.7 -0.5 -0.7071 -1.291 -1.6667 0.1667  -2.2361
+4 11.5 0.7  0.5  0.7071  1.291  1.6667 0.1667   2.2361
+5  7.0 0.2  0.0  0.0000  0.000  0.0000 1.0000   0.0000
+    PRESS     SSRes tcrit_1df
+ 11.11111   1.00000  12.70620
+
+
+EXAMPLE 2: CHERRY TREES   |   volume on diameter and height, then with diameter squared
+                  PRESS    SSRes        LM df           p
+without square 562.8927 421.9214  2.468143  2 0.291104927
+with square    235.2174 186.0118 11.414745  3 0.009682136
+chisq_3df
+ 7.814728
+         sign
+fitted    negative positive
+  (0,10]         0        3
+  (10,23]        7        4
+  (23,45]        8        3
+  (45,70]        2        4
+
+
+EXAMPLE 3: STOPPING DISTANCES
+(Intercept)       speed
+ -17.579095    3.932409
+          n      R2_aux          LM          df           p   chisq_1df
+50.00000000  0.06429760  3.21487993  1.00000000  0.07297155  3.84145882
+         W          p
+0.94517545 0.02169517
+  35   23   49
+2.10 3.02 3.18
+
+
+EXAMPLE 4: LAKE HURON
+                Estimate  Std. Error   t value     Pr(>|t|)
+(Intercept) 625.55491791 7.764293095 80.568174 5.808677e-90
+year         -0.02420111 0.004036108 -5.996151 3.545230e-08
+        n sum_diff2    sum_e2   sum_lag
+ 98.00000  53.90148 122.64463  93.40570
+       DW   phi_hat
+0.4394932 0.7615963
