@@ -51,18 +51,7 @@
         \item The errors are uncorrelated
         \item The errors are normally distributed (needed for the inference). Uncorrelated errors that are jointly normal are also independent
     \end{itemize}
-    Least squares returns estimates whether or not these assumptions hold.
-\end{frame}
-
-
-\begin{frame}{Question: What Can We Observe?}
-    The errors $\varepsilon_i$ are never observed. What can we observe instead?
-
-    \pause
-
-    \svspace{1em}
-
-    The residuals $e_i=y_i-\hat y_i$. If the model is adequate, they behave approximately like the errors, so a departure from the assumptions should show up in them.
+    Least squares returns estimates whether or not these assumptions hold, and we never observe the errors. But if the model is adequate, the residuals $e_i=y_i-\hat y_i$ behave approximately like the errors. So a departure from the assumptions should show up in them.
 \end{frame}
 
 
@@ -81,31 +70,23 @@
 
 
 \begin{frame}{Leverage}
-    The hat matrix is $\bH=\bX(\bX'\bX)^{-1}\bX'$ with diagonal elements
+    The leverage of observation $i$ is the $i$th diagonal element of the hat matrix $\bH=\bX(\bX'\bX)^{-1}\bX'$
     \[
-        h_{ii}=\bx_i'(\bX'\bX)^{-1}\bx_i .
+        h_{ii}=\bx_i'(\bX'\bX)^{-1}\bx_i
     \]
-    Here $\bx_i'$ is the $i$th row of $\bX$, including the 1 for the intercept.
-    \begin{itemize}
-        \item $h_{ii}$ measures how far $\bx_i$ is from the centroid of the regressor values
-        \item Points with unusual $\bx_i$-values have more ``leverage" to pull the fitted surface toward their own $y_i$
-        \item $0\le h_{ii}\le 1$ and $\sum_{i=1}^n h_{ii}=p$, where $p$ is the number of model parameters
-        \item $\hat y_i=\sum_j h_{ij}y_j$, so $h_{ii}$ is the weight of $y_i$ in its own fitted value
-    \end{itemize}
-\end{frame}
-
-
-\begin{frame}{Leverage: Geometric Intuition}
+    where $\bx_i'$ is the $i$th row of $\bX$, including the 1 for the intercept.
     \begin{columns}[T]
-        \column{0.45\textwidth}
+        \column{0.53\textwidth}
         \begin{itemize}
-            \item Leverage depends only on the location of $\bx_i$, not on $y_i$
-            \item A point far from $\bar x$ has high leverage, whatever its $y$-value
-            \item Here the red point is far from the rest of the data in $x$, yet close to the fitted line: high leverage, small residual
+            \item $h_{ii}$ measures how far $\bx_i$ is from the center of the regressor values, whatever $y_i$ is
+            \item $\hat y_i=\sum_j h_{ij}y_j$, so $h_{ii}$ is the weight of $y_i$ in its own fitted value. A large $h_{ii}$ can pull the fit toward $y_i$
+            \item $0\le h_{ii}\le 1$ and $\sum_{i=1}^n h_{ii}=p$, the number of model parameters
         \end{itemize}
-        \column{0.52\textwidth}
+        \column{0.44\textwidth}
         \centering
-        \mode<presentation>{\includegraphics[width=\linewidth]{figures/leverage-geometry}}\mode<article>{\includegraphics[width=0.7\linewidth]{figures/leverage-geometry}}
+        \mode<presentation>{\includegraphics[width=0.76\linewidth]{figures/leverage-geometry}}\mode<article>{\includegraphics[width=0.7\linewidth]{figures/leverage-geometry}}
+
+        High leverage, small residual
     \end{columns}
 \end{frame}
 
@@ -182,29 +163,21 @@
 
 \begin{frame}{PRESS Residual: Leave-One-Out Prediction Error}
     \eqplace{eq:press}%
+    \mode<presentation>{\small}%
     The PRESS residual is the error when $y_i$ is predicted from the model fitted to the other $n-1$ observations
     \begin{align}
         \boxed{e_{(i)} = y_i-\hat y_{(i)} = \frac{e_i}{1-h_{ii}}} \label{eq:press}
     \end{align}
     \begin{itemize}
+        \mode<presentation>{\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}}
         \item The identity \prooflink{app-press} avoids refitting the model $n$ times
-        \item A large $h_{ii}$ inflates the gap between $e_{(i)}$ and $e_i$
-    \end{itemize}
-\end{frame}
-
-
-\begin{frame}{Variance of PRESS Residuals and the PRESS Statistic}
-    \begin{align*}
-        \Var(e_{(i)}) &= \frac{\sigma^2}{1-h_{ii}} \\
-        \PRESS &= \sum_{i=1}^n e_{(i)}^2
-    \end{align*}
-    \begin{itemize}
-        \item PRESS measures predictive ability: among models for the same $y$, smaller is better
-        \item Dividing $e_{(i)}$ by its standard deviation, with $\MSRes$ in place of $\sigma^2$, returns the studentized residual
+        \item A large $h_{ii}$ widens the gap between $e_{(i)}$ and $e_i$
+        \item $\Var(e_{(i)})=\sigma^2/(1-h_{ii})$. Dividing $e_{(i)}$ by its estimated standard deviation gives the studentized residual again
     \end{itemize}
     \[
         \frac{e_{(i)}}{\sqrt{\MSRes/(1-h_{ii})}} = \frac{e_i}{\sqrt{\MSRes\,(1-h_{ii})}} = r_i
     \]
+    The PRESS statistic $\PRESS=\sum_{i=1}^n e_{(i)}^2$ measures predictive ability. Among models for the same $y$, smaller is better.
 \end{frame}
 
 
@@ -257,22 +230,9 @@
 \section{Example: Delivery Time Data}
 
 
-\begin{frame}{Delivery Time Data}
-    \begin{itemize}
-        \item $y$: delivery time (minutes) of a route driver servicing vending machines
-        \item $x_1$: number of cases of product stocked
-        \item $x_2$: distance walked by the driver (feet)
-        \item $n=25$ observations, $p=3$
-    \end{itemize}
-    Fitted model
-    \[
-        \hat y = 2.341 + 1.616\,x_1 + 0.0144\,x_2, \qquad \MSRes=10.624, \quad \hat\sigma=3.259 .
-    \]
-\end{frame}
-
-
 \begin{frame}{Delivery Time Data: Residuals}
     \mode<presentation>{\small}
+    For the delivery time data from Lecture~4 ($n=25$, $p=3$), the model is $\hat y = 2.341 + 1.616\,x_1 + 0.0144\,x_2$ with $\hat\sigma^2=\MSRes=10.624$. Here $y$ is the time in minutes, $x_1$ the number of cases and $x_2$ the distance in feet. The table shows six of the 25 observations.
     \begin{center}
         \begin{tabular}{rrrrrrr}
             \toprule
@@ -287,9 +247,9 @@
             \bottomrule
         \end{tabular}
     \end{center}
-    Six of the 25 observations. $d_i$ standardized, $r_i$ studentized, $e_{(i)}$ PRESS, $t_i$ R-student.
+    Here $d_i$ is standardized, $r_i$ studentized, $e_{(i)}$ PRESS and $t_i$ R-student.
 
-    $\PRESS=459.04$. With cases only, $\PRESS=733.55$, so adding distance improves prediction.
+    $\PRESS$ is $459.04$, against $733.55$ with cases only, so adding distance helps.
 \end{frame}
 
 
@@ -337,52 +297,29 @@ round(res[c(1, 9, 22), ], 3)
         \item Plot $r_i$ (or $e_i$) against $\hat y_i$
         \item If the model is adequate, the points form a horizontal band around zero with no structure
         \item Any systematic pattern points to a violated assumption
+        \item We use $\hat y_i$ because the residuals are uncorrelated with the fitted values. In a model with an intercept, $\sum_i e_i\hat y_i=0$
+        \item Do not plot against $y_i$. The residuals are positively correlated with $y_i$ even when the model is right, because $\sum_i e_iy_i=\sum_i e_i(\hat y_i+e_i)=\SSRes>0$
     \end{itemize}
 \end{frame}
 
 
-\begin{frame}{Question: Why Plot Against $\hat y_i$ and Not $y_i$?}
-    The residuals could also be plotted against the observed $y_i$. Why do we use $\hat y_i$?
-
-    \pause
-
-    \svspace{1em}
-
-    In a model with an intercept, the residuals are uncorrelated with the fitted values, since $\sum_{i=1}^n e_i\hat y_i=0$. But they are positively correlated with $y_i$, because
-    \[
-        \sum_{i=1}^n e_iy_i = \sum_{i=1}^n e_i(\hat y_i+e_i) = \sum_{i=1}^n e_i^2 = \SSRes > 0 .
-    \]
-    So a plot against $y_i$ shows an upward trend even when the model is right.
-\end{frame}
-
-
-\begin{frame}{Pattern (a): Satisfactory}
+\begin{frame}{Patterns (a) and (b): Satisfactory and Curvature}
     \begin{columns}[T]
-        \column{0.45\textwidth}
-        \begin{itemize}
-            \item Horizontal band centered at zero
-            \item No trend, no change in spread
-            \item No evidence against linearity or constant variance
-        \end{itemize}
-        \column{0.52\textwidth}
+        \column{0.48\textwidth}
         \centering
-        \mode<presentation>{\includegraphics[width=\linewidth]{figures/pat-ok}}\mode<article>{\includegraphics[width=0.7\linewidth]{figures/pat-ok}}
-    \end{columns}
-\end{frame}
+        \mode<presentation>{\includegraphics[width=0.75\linewidth]{figures/pat-ok}}\mode<article>{\includegraphics[width=0.58\linewidth]{figures/pat-ok}}
 
-
-\begin{frame}{Pattern (b): Curvature}
-    \begin{columns}[T]
-        \column{0.45\textwidth}
-        \begin{itemize}
-            \item Residuals are systematically positive in one range of $\hat y_i$ and negative in another
-            \item The mean function is wrong: the linear model is inadequate
-            \item Remedies: add higher-order or interaction terms, transform the regressors or $y$
-        \end{itemize}
-        \column{0.52\textwidth}
+        (a) A horizontal band around zero. No evidence against linearity or constant variance.
+        \column{0.48\textwidth}
         \centering
-        \mode<presentation>{\includegraphics[width=\linewidth]{figures/pat-nonlinear}}\mode<article>{\includegraphics[width=0.7\linewidth]{figures/pat-nonlinear}}
+        \mode<presentation>{\includegraphics[width=0.75\linewidth]{figures/pat-nonlinear}}\mode<article>{\includegraphics[width=0.58\linewidth]{figures/pat-nonlinear}}
+
+        (b) The residuals are positive in one range of $\hat y_i$ and negative in another. The mean function is wrong.
     \end{columns}
+
+    \svspace{0.5em}
+
+    For (b), add higher-order or interaction terms, or transform a variable.
 \end{frame}
 
 
@@ -409,9 +346,9 @@ round(res[c(1, 9, 22), ], 3)
     \begin{columns}[T]
         \column{0.45\textwidth}
         \begin{itemize}
-            \item Most residuals are positive for $\hat y_i<20$ (10 of 14) and negative for $20<\hat y_i<60$ (8 of 10)
-            \item Observation 9 is far above zero, and observations 9 and 22 stand apart at large fitted values
-            \item Do the signs show curvature, or does the pattern depend on one point?
+            \item Most residuals are positive for $\hat y_i<20$ (10 of 14) and negative for $20<\hat y_i<60$ (8 of 10). Is this curvature?
+            \item They are also larger in size for $20<\hat y_i<60$ than for $\hat y_i<20$. Does the variance change?
+            \item Observations 9 and 22 stand apart at large $\hat y_i$. Do the patterns depend on them?
         \end{itemize}
         \column{0.52\textwidth}
         \centering
@@ -479,21 +416,6 @@ round(res[c(1, 9, 22), ], 3)
 \end{frame}
 
 
-\begin{frame}{Normal Probability Plot: Delivery Time Data}
-    \begin{columns}[T]
-        \column{0.45\textwidth}
-        \begin{itemize}
-            \item The central points follow the line
-            \item Observation 9 ($r_9=3.21$) lies far above the line in the upper tail
-            \item Is the departure from normality serious, or is it one point?
-        \end{itemize}
-        \column{0.52\textwidth}
-        \centering
-        \mode<presentation>{\includegraphics[width=\linewidth]{figures/qq-delivery}}\mode<article>{\includegraphics[width=0.7\linewidth]{figures/qq-delivery}}
-    \end{columns}
-\end{frame}
-
-
 \subsection{Shapiro--Wilk Test}
 
 
@@ -519,14 +441,18 @@ round(res[c(1, 9, 22), ], 3)
 \end{frame}
 
 
-\begin{frame}{Delivery Time Data: Shapiro--Wilk}
-    The Shapiro--Wilk statistic for the studentized residuals is $W=0.923$, $p$-value $0.060$.
-    \begin{itemize}
-        \item Do not reject normality at the 5\% level, but the evidence is borderline
-        \item The plot located the problem: observation 9
-        \item Refitting without observation 9 (diagnostic only): $W=0.970$, $p$-value $0.68$
-        \item Is the departure from normality serious, or is it one point? It is mainly one point, because without observation 9 there is no evidence against normality
-    \end{itemize}
+\begin{frame}{Delivery Time Data: Normality}
+    \begin{columns}[T]
+        \column{0.5\textwidth}
+        \begin{itemize}
+            \item The central points follow the line, but observation 9 ($r_9=3.21$) lies far above it
+            \item The Shapiro--Wilk test ($W=0.923$, $p$-value $0.060$) does not reject normality at the 5\% level, but it is borderline
+            \item Without observation 9 (diagnostic only), $W=0.970$ with $p$-value $0.68$, so the departure is mainly one point
+        \end{itemize}
+        \column{0.47\textwidth}
+        \centering
+        \mode<presentation>{\includegraphics[width=\linewidth]{figures/qq-delivery}}\mode<article>{\includegraphics[width=0.7\linewidth]{figures/qq-delivery}}
+    \end{columns}
 \end{frame}
 
 
@@ -536,48 +462,23 @@ round(res[c(1, 9, 22), ], 3)
 \subsection{Residuals Against Fitted Values}
 
 
-\begin{frame}{Pattern (c): Funnel}
+\begin{frame}{Patterns (c) and (d): Funnel and Double Bow}
     \begin{columns}[T]
-        \column{0.45\textwidth}
-        \begin{itemize}
-            \item Spread of the residuals grows with $\hat y_i$
-            \item The variance is not constant, typically $\Var(y)$ increases with $\E[y]$
-            \item Remedies: variance-stabilizing transformation of $y$, weighted least squares
-        \end{itemize}
-        \column{0.52\textwidth}
+        \column{0.48\textwidth}
         \centering
-        \mode<presentation>{\includegraphics[width=\linewidth]{figures/pat-funnel}}\mode<article>{\includegraphics[width=0.7\linewidth]{figures/pat-funnel}}
-    \end{columns}
-\end{frame}
+        \mode<presentation>{\includegraphics[width=0.75\linewidth]{figures/pat-funnel}}\mode<article>{\includegraphics[width=0.58\linewidth]{figures/pat-funnel}}
 
-
-\begin{frame}{Pattern (d): Double Bow}
-    \begin{columns}[T]
-        \column{0.45\textwidth}
-        \begin{itemize}
-            \item Spread is largest in the middle and smallest at both ends
-            \item Typical when $y$ is a proportion with mean $\pi$, where $\Var(y)\propto \pi(1-\pi)$
-            \item Remedy: transformation of $y$
-        \end{itemize}
-        \column{0.52\textwidth}
+        (c) The variance grows with $\hat y_i$. Typically $\Var(y)$ increases with $\E[y]$.
+        \column{0.48\textwidth}
         \centering
-        \mode<presentation>{\includegraphics[width=\linewidth]{figures/pat-bow}}\mode<article>{\includegraphics[width=0.7\linewidth]{figures/pat-bow}}
-    \end{columns}
-\end{frame}
+        \mode<presentation>{\includegraphics[width=0.75\linewidth]{figures/pat-bow}}\mode<article>{\includegraphics[width=0.58\linewidth]{figures/pat-bow}}
 
-
-\begin{frame}{Delivery Time Data: Spread of the Residuals}
-    \begin{columns}[T]
-        \column{0.45\textwidth}
-        \begin{itemize}
-            \item The residuals are larger in size for $20<\hat y_i<60$ than for $\hat y_i<20$
-            \item Observation 9 has the largest residual and the largest fitted value
-            \item Is the spread at large $\hat y_i$ real, or driven by observations 9 and 22?
-        \end{itemize}
-        \column{0.52\textwidth}
-        \centering
-        \mode<presentation>{\includegraphics[width=\linewidth]{figures/rvf-delivery}}\mode<article>{\includegraphics[width=0.7\linewidth]{figures/rvf-delivery}}
+        (d) The variance is largest in the middle. This is typical when $y$ is a proportion.
     \end{columns}
+
+    \svspace{0.5em}
+
+    The remedies are a variance-stabilizing transformation of $y$ or, for (c), weighted least squares (WLS).
 \end{frame}
 
 
@@ -666,7 +567,7 @@ round(res[c(1, 9, 22), ], 3)
         \item Both reject constant variance at the 5\% level
         \item Refitting without observation 9 (diagnostic only) gives Breusch--Pagan $\LM=3.22$ with $p$-value $0.20$, so we do not reject
         \item Refitting without observations 9 and 22 gives $\LM=6.38$ with $p$-value $0.041$, so we reject again
-        \item Is the spread at large $\hat y_i$ real, or driven by these two points? We cannot tell from 25 observations, because the result changes when one or two points are left out
+        \item Is the spread at large $\hat y_i$ real, or driven by these two points? We cannot tell from 25 observations, because the result changes when one or two points are left out. Check this before choosing a remedy
     \end{itemize}
 \end{frame}
 
@@ -687,15 +588,6 @@ bptest(fit, ~ cases * distance + I(cases^2) + I(distance^2),
 ## BP = 14.962, df = 5, p-value = 0.01052
     \end{verbatim}
     Only the line with the result is shown for each test. The last call is the White test, because its formula adds the squares and the cross-product.
-\end{frame}
-
-
-\begin{frame}{If the Variance Is Not Constant}
-    \begin{itemize}
-        \item Variance-stabilizing transformation of $y$
-        \item Weighted least squares (WLS)
-    \end{itemize}
-    Before either, check whether the test result changes when one or two unusual observations are left out, as in the delivery time data.
 \end{frame}
 
 
@@ -744,35 +636,27 @@ bptest(fit, ~ cases * distance + I(cases^2) + I(distance^2),
 \end{frame}
 
 
-\begin{frame}{Consequences of Autocorrelated Errors}
+\begin{frame}{Autocorrelated Errors: Consequences and Remedies}
     \begin{itemize}
         \item The least-squares estimators are still unbiased, but no longer have minimum variance
         \item With positive autocorrelation, $\MSRes$ typically underestimates $\sigma^2$, and the standard errors of the coefficients are typically too small
         \item Confidence intervals and $t$, $F$ tests are no longer valid
     \end{itemize}
+    To correct this, first look for a missing regressor, often a time-related one. Otherwise use a method for autocorrelated errors (MPV, Chapter~14).
 \end{frame}
 
 
 \begin{frame}{Durbin--Watson Statistic}
     \eqplace{eq:dw}%
     \begin{align}
-        \boxed{\DW = \frac{\sum_{i=2}^n (e_i-e_{i-1})^2}{\sum_{i=1}^n e_i^2}} \approx 2(1-\hat\phi) \label{eq:dw}
+        \boxed{\DW = \frac{\sum_{i=2}^n (e_i-e_{i-1})^2}{\sum_{i=1}^n e_i^2}} \approx 2(1-\hat\phi), \qquad \hat\phi = \frac{\sum_{i=2}^n e_ie_{i-1}}{\sum_{i=1}^n e_i^2} \label{eq:dw}
     \end{align}
-    Here $\hat\phi$ estimates $\phi$ from each residual and the one before it
-    \[
-        \hat\phi = \frac{\sum_{i=2}^n e_ie_{i-1}}{\sum_{i=1}^n e_i^2}
-    \]
-\end{frame}
-
-
-\begin{frame}{Interpreting the Durbin--Watson Statistic}
-    The numerator of $\DW$ adds up the squared changes from one residual to the next, and $0\le \DW\le 4$.
+    Here $\hat\phi$ estimates $\phi$. The numerator of $\DW$ adds up the squared changes from one residual to the next, and $0\le \DW\le 4$.
     \begin{itemize}
         \item $\DW$ well below 2 suggests positive autocorrelation. Neighboring residuals are similar, so the changes are small
         \item $\DW$ near 2 suggests no autocorrelation
         \item $\DW$ well above 2 suggests negative autocorrelation. Neighboring residuals tend to have opposite signs, so the changes are large
     \end{itemize}
-    This agrees with $\DW\approx 2(1-\hat\phi)$, because $\hat\phi$ is positive, close to zero and negative in the three cases.
 \end{frame}
 
 
@@ -836,14 +720,6 @@ dwtest(fit_sales)
 \end{frame}
 
 
-\begin{frame}{If the Errors Are Autocorrelated}
-    \begin{itemize}
-        \item First look for a missing regressor, often a time-related one
-        \item Otherwise use a method for autocorrelated errors (MPV, Chapter 14)
-    \end{itemize}
-\end{frame}
-
-
 \section{Summary}
 
 
@@ -879,7 +755,15 @@ dwtest(fit_sales)
 \end{frame}
 
 
-\begin{frame}{Diagnostics at a Glance}
+\begin{frame}{Workflow and Diagnostics}
+    \begin{enumerate}
+        \item Fit the model and compute studentized and R-student residuals
+        \item Plot the residuals: against $\hat y_i$ and each regressor, in a normal probability plot, and against time order
+        \item Use formal tests to back up what the plots suggest
+        \item Apply a remedy, refit, and check again
+    \end{enumerate}
+    \svspace{0.5em}
+
     \mode<presentation>{\footnotesize}
     \begin{center}
         \begin{tabular}{lll}
@@ -894,16 +778,6 @@ dwtest(fit_sales)
             \bottomrule
         \end{tabular}
     \end{center}
-\end{frame}
-
-
-\begin{frame}{Workflow}
-    \begin{enumerate}
-        \item Fit the model and compute studentized and R-student residuals
-        \item Plot the residuals: against $\hat y_i$ and each regressor, in a normal probability plot, and against time order
-        \item Use formal tests to back up what the plots suggest
-        \item Apply a remedy, refit, and check again
-    \end{enumerate}
 \end{frame}
 
 
