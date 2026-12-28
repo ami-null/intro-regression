@@ -1,8 +1,13 @@
 if (!requireNamespace("lmtest", quietly = TRUE)) install.packages("lmtest")
 library(lmtest)
 
+# Run with Rscript from the repository, lecture or figures directory.
+dirs <- c("06_residual-analysis/figures", "figures", ".")
+out <- dirs[file.exists(file.path(dirs, "residual-analysis.R"))][1]
+stopifnot(!is.na(out))
+
 save_pdf <- function(name, expr, width = 4.5, height = 3.6) {
-    pdf(file.path(paste0(name, ".pdf")), width = width, height = height, pointsize = 11)
+    pdf(file.path(out, paste0(name, ".pdf")), width = width, height = height, pointsize = 11)
     on.exit(dev.off())
     par(mar = c(4, 4, 1.5, 1))
     force(expr)
@@ -81,6 +86,21 @@ fit_no9 <- lm(y ~ x1 + x2, data = delivery[-9, ])
 bptest(fit_no9)                       # LM = 3.22, p = 0.20
 shapiro.test(rstandard(fit_no9))      # W = 0.970, p = 0.68
 
+# Without observations 9 and 22 the Breusch-Pagan test rejects again: LM = 6.38, p = 0.041
+fit_no9_22 <- lm(y ~ x1 + x2, data = delivery[-c(9, 22), ])
+bptest(fit_no9_22)
+
+# Sign pattern in the plot against fitted values:
+# 10 of 14 residuals are positive for fitted values below 20, and 8 of 10 are negative
+# for fitted values from 20 to 60. Observation 9 is the only one above 60.
+table(cut(fitted(fit), c(0, 20, 60, 80)), ifelse(resid(fit) > 0, "positive", "negative"))
+
+# Squared and interaction terms: SS_Res with all observations and without observation 9
+# all 25: 233.7 -> 119.9; without observation 9: 124.0 -> 119.0
+quadratic <- y ~ x1 + x2 + I(x1^2) + I(x2^2) + x1:x2
+c(linear = deviance(fit), quadratic = deviance(lm(quadratic, data = delivery)))
+c(linear = deviance(fit_no9), quadratic = deviance(lm(quadratic, data = delivery[-9, ])))
+
 
 # ---------------------------------------------------------------------------
 # 3b. Leverage: geometric intuition (synthetic simple-regression data)
@@ -95,7 +115,7 @@ y_far <- 1 + 1.2 * x_far + 0.3    # close to the trend line despite being far in
 x_all <- c(x_lev, x_far)
 y_all <- c(y_lev, y_far)
 fit_lev <- lm(y_all ~ x_all)
-h_far <- hatvalues(fit_lev)[length(y_all)]     # 0.733
+h_far <- hatvalues(fit_lev)[length(y_all)]     # 0.787
 cutoff_lev <- 2 * 2 / (n_lev + 1)              # 0.211
 c(h_far = h_far, cutoff = cutoff_lev)
 
@@ -104,9 +124,9 @@ save_pdf("leverage-geometry", {
          xlab = "x", ylab = "y")
     points(x_far, y_far, pch = 19, col = "red")
     abline(fit_lev, lty = 2)
-    abline(v = mean(x_lev), lty = 3, col = "blue")
-    text(mean(x_lev), max(y_all) + 0.7, expression(bar(x)), col = "blue")
-    legend("topleft", legend = c("typical points", "high-leverage point"),
+    abline(v = mean(x_all), lty = 3, col = "blue")    # mean of all points, including the far one
+    text(mean(x_all), max(y_all) + 0.7, expression(bar(x)), col = "blue", pos = 4)
+    legend("bottomright", legend = c("typical points", "high-leverage point"),
            col = c("black", "red"), pch = 19, bty = "n", cex = 0.8)
 })
 
@@ -115,12 +135,12 @@ save_pdf("leverage-geometry", {
 # 4. Delivery time figures (studentized residuals)
 # ---------------------------------------------------------------------------
 rs <- rstandard(fit)
-label_obs <- function(x, y, obs = c(9, 22)) text(x[obs], y[obs], labels = obs, pos = 2, cex = 0.8)
+label_obs <- function(x, y, obs = c(9, 22), pos = 2) text(x[obs], y[obs], labels = obs, pos = pos, cex = 0.8)
 
 save_pdf("qq-delivery", {
     q <- qqnorm(rs, main = "", xlab = "Theoretical quantiles", ylab = "Studentized residual", pch = 19)
     qqline(rs)
-    label_obs(q$x, q$y)
+    label_obs(q$x, q$y, pos = c(2, 1))
 })
 
 save_pdf("rvf-delivery", {
@@ -145,6 +165,10 @@ save_pdf("rvx2-delivery", {
 # ---------------------------------------------------------------------------
 # 5. Simulated patterns
 # ---------------------------------------------------------------------------
+# Heavy-tailed sample with its own seed, chosen so that both tails are visible
+set.seed(18)
+heavy <- rt(100, df = 3)
+
 set.seed(2025)
 m <- 80
 
@@ -156,7 +180,8 @@ qq_panel <- function(x, main) {
 save_pdf("qq-patterns", {
     par(mfrow = c(2, 2), mar = c(4, 4, 2, 1))
     qq_panel(rnorm(100), "Normal")
-    qq_panel(rt(100, df = 3), "Heavy-tailed")
+    invisible(rt(100, df = 3))    # unused draw, keeps the samples below unchanged
+    qq_panel(heavy, "Heavy-tailed")
     qq_panel(runif(100, -1, 1), "Light-tailed")
     qq_panel(rexp(100) - 1, "Right-skewed")
 }, width = 6, height = 5)
@@ -175,7 +200,7 @@ p_hat <- sort(runif(m, 0.05, 0.95))
 save_pdf("pat-bow", res_plot(p_hat, rnorm(m, sd = 0.2 * sqrt(p_hat * (1 - p_hat)))))
 
 x_nl  <- runif(m, 0, 10)
-y_nl  <- 2 + 3 * x_nl - 0.3 * x_nl^2 + rnorm(m, sd = 0.7)
+y_nl  <- 2 + 5 * x_nl - 0.3 * x_nl^2 + rnorm(m, sd = 0.7)
 fit_nl <- lm(y_nl ~ x_nl)
 save_pdf("pat-nonlinear", res_plot(fitted(fit_nl), resid(fit_nl)))
 
@@ -218,7 +243,9 @@ coef(fit_sd)                                   # 1608.5, 20.091
 e_sd <- unname(resid(fit_sd))
 d_stat <- sum(diff(e_sd)^2) / sum(e_sd^2)      # 1.08
 r1 <- sum(e_sd[-1] * e_sd[-length(e_sd)]) / sum(e_sd^2)
-c(d = d_stat, two_times_1_minus_r1 = 2 * (1 - r1))
+# The approximation 2(1 - r1) leaves out the first and last residuals: 1.33 against d = 1.08
+c(d = d_stat, two_times_1_minus_r1 = 2 * (1 - r1),
+  end_terms = (e_sd[1]^2 + e_sd[length(e_sd)]^2) / sum(e_sd^2))
 
 # H1: positive autocorrelation (default alternative = "greater")
 dwtest(fit_sd)
@@ -228,3 +255,57 @@ save_pdf("softdrink-time", {
     plot(softdrink$year, e_sd, type = "b", pch = 19, cex = 0.7, xlab = "Year", ylab = "Residual")
     abline(h = 0, lty = 2)
 })
+
+
+# ---------------------------------------------------------------------------
+# 7. Save the numbers used in the lecture
+# ---------------------------------------------------------------------------
+white <- ~ x1 + x2 + I(x1^2) + I(x2^2) + x1:x2
+bp_row <- function(test) c(LM = unname(test$statistic), df = unname(test$parameter), p = unname(test$p.value))
+sw_row <- function(model) { s <- shapiro.test(rstandard(model)); c(W = unname(s$statistic), p = s$p.value) }
+
+old <- options(digits = 7, width = 100)
+results <- capture.output({
+    cat("DELIVERY TIME DATA   |   time in minutes, distance in feet\n")
+    print(coef(fit))
+    print(c(n = n, p = p, SSRes = sum(e^2), MSRes = mse, sigma_hat = sqrt(mse), PRESS = press))
+
+    cat("\nLeverage cutoff 2p/n and the observations above it\n")
+    print(c(cutoff = 2 * p / n, setNames(h, paste0("h", seq_len(n)))[h > 2 * p / n]))
+
+    cat("\nResiduals: raw e, standardized d, studentized r, PRESS, R-student\n")
+    print(cbind(i = seq_len(n), format(round(resid_table[-1], 4), nsmall = 4)), row.names = FALSE)
+
+    cat("\nObservation 9\n")
+    print(c(MSRes = mse, S2_9 = s2i[9], sqrt_1_minus_h9 = sqrt(1 - h[9])))
+
+    cat("\nShapiro-Wilk test on the studentized residuals\n")
+    print(rbind("all 25" = sw_row(fit), "without 9" = sw_row(fit_no9)))
+
+    cat("\nTests for nonconstant variance\n")
+    print(rbind("Breusch-Pagan, all 25" = bp_row(bptest(fit)),
+                "White, all 25" = bp_row(bptest(fit, white, data = delivery)),
+                "Breusch-Pagan, without 9" = bp_row(bptest(fit_no9)),
+                "Breusch-Pagan, without 9 and 22" = bp_row(bptest(fit_no9_22))))
+
+    cat("\nSigns of the residuals by fitted value\n")
+    print(table(fitted = cut(fitted(fit), c(0, 20, 60, 80)),
+                sign = ifelse(resid(fit) > 0, "positive", "negative")))
+
+    cat("\nSS_Res of the fitted model, and with squared and interaction terms added\n")
+    print(rbind("all 25" = c(linear = deviance(fit), quadratic = deviance(lm(quadratic, data = delivery))),
+                "without 9" = c(deviance(fit_no9), deviance(lm(quadratic, data = delivery[-9, ])))))
+
+    cat("\n\nLEVERAGE PLOT (simulated data)\n")
+    print(c(mean_x = mean(x_all), h_far = unname(h_far), cutoff = cutoff_lev))
+
+    cat("\n\nSOFT DRINK SALES DATA   |   sales in units, advertising in thousands of dollars\n")
+    print(coef(fit_sd))
+    print(c(n = nrow(softdrink), d = d_stat, r1 = r1, approx_2_1_minus_r1 = 2 * (1 - r1),
+            p = unname(dwtest(fit_sd)$p.value)))
+    cat("Tabulated bounds (alpha = 0.05, n = 20, k = 1): d_L = 1.20, d_U = 1.41\n")
+    cat("\nResiduals in time order\n")
+    print(round(e_sd, 4))
+})
+options(old)
+writeLines(trimws(results, which = "right"), file.path(out, "numeric-results.txt"))
