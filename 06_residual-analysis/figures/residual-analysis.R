@@ -227,6 +227,44 @@ save_pdf("time-negative", time_plot(ar1(-0.9)))
 
 
 # ---------------------------------------------------------------------------
+# 5b. New plots for the question slides, with their own seed
+# ---------------------------------------------------------------------------
+set.seed(61)
+m_q <- 120
+ols_plot <- function(x, y) {
+    model <- lm(y ~ x)
+    res_plot(fitted(model), resid(model))
+}
+funnel_q <- function(lo, hi, sd_fun) {
+    x <- runif(m_q, lo, hi)
+    ols_plot(x, x + rnorm(m_q, sd = sd_fun(x)))
+}
+bow_q <- function(size) {                                # observed proportions out of `size` trials
+    x <- rbeta(200, 0.7, 0.7)                            # more points near 0 and 1
+    ols_plot(x, rbinom(200, size, x) / size)
+}
+curve_q <- function(b1, b2, sd) {
+    x <- runif(m_q, 0, 10)
+    ols_plot(x, 20 + b1 * x + b2 * x^2 + rnorm(m_q, sd = sd))
+}
+
+# Which plots show nonconstant variance?
+save_pdf("q-variance-1", funnel_q(10, 50, function(x) 0.12 * (55 - x)))     # spread falls
+save_pdf("q-variance-2", funnel_q(10, 50, function(x) 2))                   # satisfactory
+save_pdf("q-variance-3", bow_q(60))                                         # double bow
+
+# What do these two patterns suggest?
+save_pdf("q-mean-1", curve_q(-1, 0.4, 1.8))                                 # x^2 term with a positive coefficient
+save_pdf("q-mean-2", curve_q(9, -0.5, 2.2))                                 # x^2 term with a negative coefficient
+
+# Which assumption is violated in each plot?
+save_pdf("q-review-1", bow_q(25))                                           # double bow
+save_pdf("q-review-2", curve_q(12, -0.6, 3))                                # curvature
+save_pdf("q-review-3", funnel_q(100, 300, function(x) 15))                  # satisfactory
+save_pdf("q-review-4", funnel_q(100, 300, function(x) 0.15 * (x - 80)))     # spread grows
+
+
+# ---------------------------------------------------------------------------
 # 6. Soft drink sales data: Durbin-Watson test
 # ---------------------------------------------------------------------------
 softdrink <- data.frame(
