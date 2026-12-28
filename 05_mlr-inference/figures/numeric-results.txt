@@ -58,3 +58,70 @@ Largest hat value at observation 9
 With and without rounding first
     F_rounded       F_exact     t_rounded       t_exact
 261.277227723 261.235108661   9.466315173   9.464421378
+
+Examples 1 and 2: five observations
+
+Call:
+lm(formula = y ~ x1 + x2, data = small)
+
+Residuals:
+            1             2             3             4             5
+ 5.000000e-01 -5.000000e-01 -5.000000e-01  5.000000e-01  2.498002e-16
+
+Coefficients:
+             Estimate Std. Error  t value  Pr(>|t|)
+(Intercept) 7.0000000  0.3162278 22.13594 0.0020346 **
+x1          3.0000000  0.3535534  8.48528 0.0136061 *
+x2          1.5000000  0.3535534  4.24264 0.0513167 .
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 0.7071068 on 2 degrees of freedom
+Multiple R-squared:  0.9782609,	Adjusted R-squared:  0.9565217
+F-statistic:       45 on 2 and 2 DF,  p-value: 0.02173913
+
+                     2.5 %      97.5 %
+(Intercept)  5.63938173933 8.360618261
+x1           1.47878253885 4.521217461
+x2          -0.02121746115 3.021217461
+      Fcrit       tcrit       h_max
+19.00000000  4.30265273  0.70000000
+   x1  x2   h00
+1 0.5 0.5 0.325
+2 2.0 2.0 2.200
+3 1.2 0.0 0.560
+      fit         lwr         upr
+mean 9.25 7.515545235 10.98445477
+new  9.25 5.747894406 12.75210559
+
+Example 3: cherry trees
+
+Call:
+lm(formula = Volume ~ Girth + Height, data = trees)
+
+Residuals:
+       Min         1Q     Median         3Q        Max
+-6.4064819 -2.6493289 -0.2875813  2.2003156  8.4846952
+
+Coefficients:
+               Estimate  Std. Error  t value      Pr(>|t|)
+(Intercept) -57.9876589   8.6382259 -6.71291 0.00000027495 ***
+Girth         4.7081605   0.2642646 17.81608    < 2.22e-16 ***
+Height        0.3392512   0.1301512  2.60659      0.014491 *
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 3.881832 on 28 degrees of freedom
+Multiple R-squared:   0.94795,	Adjusted R-squared:  0.9442322
+F-statistic: 254.9723 on 2 and 28 DF,  p-value: < 2.2204e-16
+
+                      2.5 %         97.5 %
+(Intercept) -75.68226247331 -40.2930553635
+Girth         4.16683898976   5.2494820163
+Height        0.07264862619   0.6058538423
+           n        Fcrit        tcrit
+31.000000000  3.340385558  2.048407142
+
+Example 4: H0: beta_1 = 1.5 against beta_1 > 1.5
+          t0        tcrit            p
+0.6788723231 1.7171443744 0.2521492443

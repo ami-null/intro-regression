@@ -127,6 +127,19 @@ for (key in names(plots)) {
          width = sizes[[key]][1], height = sizes[[key]][2], bg = "transparent")
 }
 
+# Examples 1 and 2: the five observations from Lecture 4
+small <- data.frame(x1 = c(-1, -1, 1, 1, 0), x2 = c(-1, 1, -1, 1, 0), y = c(3, 5, 8, 12, 7))
+small_fit <- lm(y ~ x1 + x2, data = small)
+small_C <- solve(crossprod(model.matrix(small_fit)))
+small_points <- data.frame(x1 = c(.5, 2, 1.2), x2 = c(.5, 2, 0))
+small_h00 <- apply(cbind(1, as.matrix(small_points)), 1, function(x) drop(x %*% small_C %*% x))
+
+# Example 3: volume of cherry trees
+trees_fit <- lm(Volume ~ Girth + Height, data = trees)
+
+# Example 4: H0: beta_1 = 1.5 against beta_1 > 1.5
+t_claim <- (sm$coefficients[2, 1] - 1.5) / sm$coefficients[2, 2]
+
 # Numerical checks and slide-ready source values
 options(digits = 10, width = 110, scipen = 5)
 results <- capture.output({
@@ -155,5 +168,18 @@ results <- capture.output({
   cat("\nWith and without rounding first\n")
   print(c(F_rounded = (0.9596 / 2) / (0.0404 / 22), F_exact = F0,
           t_rounded = 1.6159 / 0.1707, t_exact = sm$coefficients[2, 3]))
+  cat("\nExamples 1 and 2: five observations\n")
+  print(summary(small_fit))
+  print(confint(small_fit))
+  print(c(Fcrit = qf(.95, 2, 2), tcrit = qt(.975, 2), h_max = max(hatvalues(small_fit))))
+  print(data.frame(small_points, h00 = small_h00))
+  print(rbind(mean = predict(small_fit, small_points[1, ], interval = "confidence")[1, ],
+              new = predict(small_fit, small_points[1, ], interval = "prediction")[1, ]))
+  cat("\nExample 3: cherry trees\n")
+  print(summary(trees_fit))
+  print(confint(trees_fit))
+  print(c(n = nrow(trees), Fcrit = qf(.95, 2, 28), tcrit = qt(.975, 28)))
+  cat("\nExample 4: H0: beta_1 = 1.5 against beta_1 > 1.5\n")
+  print(c(t0 = t_claim, tcrit = qt(.95, df), p = pt(t_claim, df, lower.tail = FALSE)))
 })
 writeLines(trimws(results, which = "right"), file.path(out, "numeric-results.txt"))
