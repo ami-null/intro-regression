@@ -16,7 +16,11 @@
 \begin{frame}{Question: What Can We Observe?}
     The errors $\varepsilon_i$ are never observed. What can we observe instead?
 
-    % The residuals $e_i=y_i-\hat y_i$. If the model is adequate they behave approximately like the errors, so departures from the assumptions should show up in the residuals.
+    \pause
+
+    \svspace{1em}
+
+    The residuals $e_i=y_i-\hat y_i$. If the model is adequate, they behave approximately like the errors, so a departure from the assumptions should show up in them.
 \end{frame}
 
 
@@ -344,7 +348,11 @@ round(res[c(1, 9, 22), ], 3)
 \begin{frame}{Question: Should We Trust the Test or the Plot?}
     With $n=100{,}000$ the Shapiro--Wilk test rejects for negligible departures from normality; with $n=10$ it rarely rejects. Which should we trust, the test or the plot?
 
-    % Neither alone. The plot shows the kind and size of the departure; the test only measures how strong the evidence is, which depends heavily on $n$. Look at the plot first, then use the test to back up what the plot suggests.
+    \pause
+
+    \svspace{1em}
+
+    Neither alone. The plot shows the kind and size of the departure. The test measures the strength of the evidence, which depends heavily on $n$. Look at the plot first, then use the test to back up what the plot suggests.
 \end{frame}
 
 
@@ -354,6 +362,7 @@ round(res[c(1, 9, 22), ], 3)
         \item Do not reject normality at the 5\% level, but the evidence is borderline
         \item The plot located the problem: observation 9
         \item Refitting without observation 9 (diagnostic only): $W=0.970$, $p$-value $0.68$
+        \item Is the departure from normality serious, or is it one point? It is mainly one point, because without observation 9 there is no evidence against normality
     \end{itemize}
 \end{frame}
 
@@ -370,9 +379,21 @@ round(res[c(1, 9, 22), ], 3)
         \item If the model is adequate, the points form a horizontal band around zero with no structure
         \item Any systematic pattern points to a violated assumption
     \end{itemize}
-    % Why $\hat y_i$ and not $y_i$?
+\end{frame}
 
-    % $\Cov(\be,\hat{\by})=\bzero$, but $\Cov(\be,\by)=\sigma^2(\bI-\bH)\neq\bzero$. Plotting against $y_i$ builds in a spurious positive relation between residual and abscissa.
+
+\begin{frame}{Question: Why Plot Against $\hat y_i$ and Not $y_i$?}
+    The residuals could also be plotted against the observed $y_i$. Why do we use $\hat y_i$?
+
+    \pause
+
+    \svspace{1em}
+
+    In a model with an intercept, the residuals are uncorrelated with the fitted values, since $\sum_{i=1}^n e_i\hat y_i=0$. But they are positively correlated with $y_i$, because
+    \[
+        \sum_{i=1}^n e_iy_i = \sum_{i=1}^n e_i(\hat y_i+e_i) = \sum_{i=1}^n e_i^2 = \SSRes > 0 .
+    \]
+    So a plot against $y_i$ shows an upward trend even when the model is right.
 \end{frame}
 
 
@@ -437,24 +458,29 @@ round(res[c(1, 9, 22), ], 3)
 
 
 \begin{frame}{Question: Which Plots Show Nonconstant Variance?}
-    Which assumption does each plot call into question?
+    In which of these plots does the variance change, and how?
 
     \begin{columns}[T]
         \column{0.32\textwidth}
         \centering
         (i)\par\nobreak
-        \mode<presentation>{\includegraphics[width=\linewidth]{figures/pat-funnel}}\mode<article>{\includegraphics[width=0.58\linewidth]{figures/pat-funnel}}
+        \mode<presentation>{\includegraphics[width=\linewidth]{figures/q-variance-1}}\mode<article>{\includegraphics[width=0.58\linewidth]{figures/q-variance-1}}
         \column{0.32\textwidth}
         \centering
         (ii)\par\nobreak
-        \mode<presentation>{\includegraphics[width=\linewidth]{figures/pat-bow}}\mode<article>{\includegraphics[width=0.58\linewidth]{figures/pat-bow}}
+        \mode<presentation>{\includegraphics[width=\linewidth]{figures/q-variance-2}}\mode<article>{\includegraphics[width=0.58\linewidth]{figures/q-variance-2}}
         \column{0.32\textwidth}
         \centering
         (iii)\par\nobreak
-        \mode<presentation>{\includegraphics[width=\linewidth]{figures/pat-ok}}\mode<article>{\includegraphics[width=0.58\linewidth]{figures/pat-ok}}
+        \mode<presentation>{\includegraphics[width=\linewidth]{figures/q-variance-3}}\mode<article>{\includegraphics[width=0.58\linewidth]{figures/q-variance-3}}
     \end{columns}
 
-    % (i) funnel: nonconstant variance, the spread grows with the mean. (ii) double bow: nonconstant variance, the spread is largest in the middle. (iii) satisfactory: no evidence against constant variance.
+    \pause
+    \begin{itemize}
+        \item (i) Funnel: the variance falls as $\hat y_i$ grows
+        \item (ii) Satisfactory: no evidence against constant variance
+        \item (iii) Double bow: the variance is largest in the middle
+    \end{itemize}
 \end{frame}
 
 
@@ -512,7 +538,7 @@ round(res[c(1, 9, 22), ], 3)
         \item Both reject constant variance at the 5\% level
         \item Refitting without observation 9 (diagnostic only) gives Breusch--Pagan $\LM=3.22$ with $p$-value $0.20$, so we do not reject
         \item Refitting without observations 9 and 22 gives $\LM=6.38$ with $p$-value $0.041$, so we reject again
-        \item With only 25 observations, the result changes when one or two points are left out, so the evidence against constant variance is not clear-cut
+        \item Is the spread at large $\hat y_i$ real, or driven by these two points? We cannot tell from 25 observations, because the result changes when one or two points are left out
     \end{itemize}
 \end{frame}
 
@@ -573,14 +599,15 @@ bptest(fit, ~ cases * distance + I(cases^2) + I(distance^2),
         \column{0.5\textwidth}
         \centering
         (i)\par\nobreak
-        \mode<presentation>{\includegraphics[height=0.6\textheight]{figures/pat-nonlinear}}\mode<article>{\includegraphics[width=0.6\linewidth]{figures/pat-nonlinear}}
+        \mode<presentation>{\includegraphics[height=0.42\textheight]{figures/q-mean-1}}\mode<article>{\includegraphics[width=0.6\linewidth]{figures/q-mean-1}}
         \column{0.5\textwidth}
         \centering
         (ii)\par\nobreak
-        \mode<presentation>{\includegraphics[height=0.6\textheight]{figures/pat-nonlinear2}}\mode<article>{\includegraphics[width=0.6\linewidth]{figures/pat-nonlinear2}}
+        \mode<presentation>{\includegraphics[height=0.42\textheight]{figures/q-mean-2}}\mode<article>{\includegraphics[width=0.6\linewidth]{figures/q-mean-2}}
     \end{columns}
 
-    % Both show curvature: the mean function is wrong in both cases, just bowing in opposite directions. (i) suggests a negative quadratic term is missing; (ii) suggests a positive one. Either way the linear model is inadequate.
+    \pause
+    Both plots show curvature, so the mean function is wrong. The curves bend in opposite directions: a term in $x^2$ is missing, with a positive coefficient in (i) and a negative coefficient in (ii).
 \end{frame}
 
 
@@ -746,31 +773,34 @@ dwtest(fit_sales)
 
 
 \begin{frame}{Question: Which Assumption Is Violated in Each Plot?}
+    The residuals of four models are plotted against the fitted values. Which assumption, if any, is violated in each plot?
+
     \begin{columns}[T]
-        \column{0.5\textwidth}
+        \column{0.245\textwidth}
         \centering
         (i)\par\nobreak
-        \mode<presentation>{\includegraphics[height=0.31\textheight]{figures/pat-bow}}\mode<article>{\includegraphics[width=0.41\linewidth]{figures/pat-bow}}
-        \column{0.5\textwidth}
+        \mode<presentation>{\includegraphics[width=\linewidth]{figures/q-review-1}}\mode<article>{\includegraphics[width=0.41\linewidth]{figures/q-review-1}}
+        \column{0.245\textwidth}
         \centering
         (ii)\par\nobreak
-        \mode<presentation>{\includegraphics[height=0.31\textheight]{figures/pat-nonlinear}}\mode<article>{\includegraphics[width=0.41\linewidth]{figures/pat-nonlinear}}
-    \end{columns}
-
-    \svspace{0.8em}
-
-    \begin{columns}[T]
-        \column{0.5\textwidth}
+        \mode<presentation>{\includegraphics[width=\linewidth]{figures/q-review-2}}\mode<article>{\includegraphics[width=0.41\linewidth]{figures/q-review-2}}
+        \column{0.245\textwidth}
         \centering
         (iii)\par\nobreak
-        \mode<presentation>{\includegraphics[height=0.31\textheight]{figures/pat-ok}}\mode<article>{\includegraphics[width=0.41\linewidth]{figures/pat-ok}}
-        \column{0.5\textwidth}
+        \mode<presentation>{\includegraphics[width=\linewidth]{figures/q-review-3}}\mode<article>{\includegraphics[width=0.41\linewidth]{figures/q-review-3}}
+        \column{0.245\textwidth}
         \centering
         (iv)\par\nobreak
-        \mode<presentation>{\includegraphics[height=0.31\textheight]{figures/pat-funnel}}\mode<article>{\includegraphics[width=0.41\linewidth]{figures/pat-funnel}}
+        \mode<presentation>{\includegraphics[width=\linewidth]{figures/q-review-4}}\mode<article>{\includegraphics[width=0.41\linewidth]{figures/q-review-4}}
     \end{columns}
 
-    % (i) double bow: nonconstant variance. (ii) curvature: the mean function is wrong. (iii) satisfactory: no violation. (iv) funnel: nonconstant variance.
+    \pause
+    \begin{itemize}
+        \item (i) Double bow: the variance is not constant
+        \item (ii) Curvature: the mean function is wrong
+        \item (iii) Satisfactory: no violation is visible
+        \item (iv) Funnel: the variance is not constant
+    \end{itemize}
 \end{frame}
 
 
