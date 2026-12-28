@@ -4,11 +4,10 @@
 \begin{frame}{Assumptions Behind the Fitted Model}
     The linear model $\by=\bX\bbeta+\bvarepsilon$ is fitted under the following assumptions:
     \begin{itemize}
-        \item The relationship between $y$ and the regressors is (approximately) linear
-        \item $\E[\varepsilon_i]=0$
+        \item The relationship between $y$ and the regressors is (approximately) linear, so that $\E[\varepsilon_i]=0$ for all $i$
         \item $\Var(\varepsilon_i)=\sigma^2$ for all $i$ (constant variance)
-        \item The errors are uncorrelated (independence)
-        \item The errors are normally distributed (needed for the inference)
+        \item The errors are uncorrelated
+        \item The errors are normally distributed (needed for the inference). Uncorrelated errors that are jointly normal are also independent
     \end{itemize}
     Least squares returns estimates whether or not these assumptions hold.
 \end{frame}
@@ -57,7 +56,7 @@
     \]
     \begin{itemize}
         \item Delivery time data: $p=3$, $n=25$, so the cutoff is $2p/n = 2(3)/25 = 0.24$
-        \item Observation 9: $h_{99}=0.498 > 0.24$, flagged as high leverage
+        \item Observations 9 ($h_{99}=0.498$) and 22 ($h_{22,22}=0.392$) are above the cutoff, so both have high leverage
         \item High leverage is about an unusual $\bx_i$, not an unusual $y_i$: a flagged point can still have a small residual if $y_i$ happens to agree with the trend at that $\bx_i$
     \end{itemize}
 \end{frame}
@@ -98,7 +97,7 @@
 
     \svspace{1em}
 
-    No. $\Var(e_i)=\sigma^2(1-h_{ii})$ differs across $i$ whenever the $h_{ii}$ differ, $\Cov(e_i,e_j)=-\sigma^2h_{ij}\neq 0$, and the residuals satisfy the $p$ linear constraints $\bX'\be=\bzero$ (in particular $\sum_i e_i=0$ when the model has an intercept).
+    No. $\Var(e_i)=\sigma^2(1-h_{ii})$ differs across $i$ whenever the $h_{ii}$ differ, $\Cov(e_i,e_j)=-\sigma^2h_{ij}$ is usually not zero, and the residuals satisfy the $p$ linear constraints $\bX'\be=\bzero$ (in particular $\sum_i e_i=0$ when the model has an intercept).
 \end{frame}
 
 
@@ -110,9 +109,10 @@
         d_i = \frac{e_i}{\sqrt{\MSRes}}, \qquad \MSRes=\frac{\SSRes}{n-p} \label{eq:d}
     \end{align}
     \begin{itemize}
-        \item $\E[d_i]=0$ and $\Var(d_i)\approx 1$, and $d_i$ is free of the units of $y$
+        \item $d_i$ is free of the units of $y$, and $\E[d_i]=0$
+        \item With normal errors $\Var(d_i)=1-h_{ii}$, which is close to 1 when the leverage is small
         \item Rule of thumb: $|d_i|>3$ marks a potential outlier
-        \item $d_i$ ignores that $\Var(e_i)=\sigma^2(1-h_{ii})$ differs across observations, see \eqref{eq:var-e}
+        \item $d_i$ ignores that $\Var(e_i)=\sigma^2(1-h_{ii})$ differs across observations, see \eqref{eq:var-e}. So the rule can miss an outlier with high leverage: in the delivery time data, observation 9 has $h_{99}=0.498$ and only $d_9=2.28$
     \end{itemize}
 \end{frame}
 
@@ -148,10 +148,10 @@
     \end{align*}
     \begin{itemize}
         \item PRESS measures predictive ability: smaller is better
-        \item Standardizing $e_{(i)}$ by its standard deviation returns the studentized residual
+        \item Dividing $e_{(i)}$ by its standard deviation, with $\MSRes$ in place of $\sigma^2$, returns the studentized residual
     \end{itemize}
     \[
-        \frac{e_{(i)}}{\sqrt{\Var(e_{(i)})}} = \frac{e_i}{\sqrt{\sigma^2(1-h_{ii})}}
+        \frac{e_{(i)}}{\sqrt{\MSRes/(1-h_{ii})}} = \frac{e_i}{\sqrt{\MSRes\,(1-h_{ii})}} = r_i
     \]
 \end{frame}
 
@@ -179,14 +179,14 @@
 
 
 \begin{frame}{Types of Residuals}
-    \mode<presentation>{\footnotesize}
+    \mode<presentation>{\footnotesize\setlength{\tabcolsep}{4pt}}
     \begin{center}
         \begin{tabular}{llll}
             \toprule
             Residual & Formula & Variance / distribution & Note \\
             \midrule
             Raw & $e_i$ & $\sigma^2(1-h_{ii})$ & Unequal variances \\
-            Standardized & $e_i/\sqrt{\MSRes}$ & $\approx 1$ & Ignores $h_{ii}$ \\
+            Standardized & $e_i/\sqrt{\MSRes}$ & $1-h_{ii}$ & Ignores $h_{ii}$ \\
             Studentized & $e_i/\sqrt{\MSRes(1-h_{ii})}$ & $1$ & Accounts for leverage \\
             PRESS & $e_i/(1-h_{ii})$ & $\sigma^2/(1-h_{ii})$ & Leave-one-out error \\
             R-student & $e_i/\sqrt{S_{(i)}^2(1-h_{ii})}$ & $t_{n-p-1}$ & Outlier detection \\
@@ -276,9 +276,9 @@
         \column{0.42\textwidth}
         \begin{itemize}
             \item Straight line: consistent with normality
-            \item Heavy tails: ends bend away from the line (S-shape)
-            \item Light tails: ends bend toward the center (reversed S)
-            \item Skewness: one-sided curvature
+            \item Heavy tails: left end below the line, right end above it
+            \item Light tails: left end above the line, right end below it
+            \item Right skew: both ends above the line
             \item Isolated points at the ends: outliers
         \end{itemize}
         \column{0.55\textwidth}
@@ -309,12 +309,13 @@
 \begin{frame}{Shapiro--Wilk Test}
     $H_0$: the errors are normally distributed, against $H_1$: they are not.
     \[
-        W=\frac{\left(\sum_{i=1}^n a_i\,e_{[i]}\right)^2}{\sum_{i=1}^n (e_i-\bar e)^2}
+        W=\frac{\left(\sum_{i=1}^n a_i\,r_{[i]}\right)^2}{\sum_{i=1}^n (r_i-\bar r)^2}
     \]
     \begin{itemize}
-        \item $e_{[i]}$ are the ordered residuals; the constants $a_i$ come from the expected order statistics of a normal sample and are supplied by software
+        \item $r_{[i]}$ are the ordered studentized residuals; the constants $a_i$ come from the expected order statistics of a normal sample and are supplied by software
         \item $W$ is closely related to the squared correlation between ordered residuals and normal scores
         \item $0<W\le 1$: values near 1 are consistent with normality, small $W$ rejects $H_0$
+        \item The test assumes independent observations, so it is only approximate for residuals
     \end{itemize}
 \end{frame}
 
@@ -403,8 +404,8 @@
     \begin{columns}[T]
         \column{0.45\textwidth}
         \begin{itemize}
-            \item Most points form a roughly horizontal band
-            \item Observations 9 and 22 stand apart at large fitted values
+            \item Most residuals are positive for $\hat y_i<20$ (10 of 14) and negative for $20<\hat y_i<60$ (8 of 10)
+            \item Observation 9 is far above zero, and observations 9 and 22 stand apart at large fitted values
             \item Is the spread at large $\hat y_i$ real, or driven by these two points?
         \end{itemize}
         \column{0.52\textwidth}
@@ -420,15 +421,15 @@
     \begin{columns}[T]
         \column{0.32\textwidth}
         \centering
-        (i)\par
+        (i)\par\nobreak
         \mode<presentation>{\includegraphics[width=\linewidth]{figures/pat-funnel}}\mode<article>{\includegraphics[width=0.58\linewidth]{figures/pat-funnel}}
         \column{0.32\textwidth}
         \centering
-        (ii)\par
+        (ii)\par\nobreak
         \mode<presentation>{\includegraphics[width=\linewidth]{figures/pat-bow}}\mode<article>{\includegraphics[width=0.58\linewidth]{figures/pat-bow}}
         \column{0.32\textwidth}
         \centering
-        (iii)\par
+        (iii)\par\nobreak
         \mode<presentation>{\includegraphics[width=\linewidth]{figures/pat-ok}}\mode<article>{\includegraphics[width=0.58\linewidth]{figures/pat-ok}}
     \end{columns}
 
@@ -485,7 +486,9 @@
     \end{center}
     \begin{itemize}
         \item Both reject constant variance at the 5\% level
-        \item The rejection is driven by observation 9: refitting without it (diagnostic only) gives Breusch--Pagan $\LM=3.22$, $p=0.20$
+        \item Refitting without observation 9 (diagnostic only) gives Breusch--Pagan $\LM=3.22$ with $p$-value $0.20$, so we do not reject
+        \item Refitting without observations 9 and 22 gives $\LM=6.38$ with $p$-value $0.041$, so we reject again
+        \item With only 25 observations, the result changes when one or two points are left out, so the evidence against constant variance is not clear-cut
     \end{itemize}
 \end{frame}
 
@@ -495,7 +498,7 @@
         \item Variance-stabilizing transformation of $y$
         \item Weighted least squares (WLS)
     \end{itemize}
-    Before either, check whether a single unusual observation, as in the delivery time data, produced the rejection.
+    Before either, check whether the test result changes when one or two unusual observations are left out, as in the delivery time data.
 \end{frame}
 
 
@@ -526,11 +529,11 @@
     \begin{columns}[T]
         \column{0.5\textwidth}
         \centering
-        (i)\par
+        (i)\par\nobreak
         \mode<presentation>{\includegraphics[height=0.6\textheight]{figures/pat-nonlinear}}\mode<article>{\includegraphics[width=0.6\linewidth]{figures/pat-nonlinear}}
         \column{0.5\textwidth}
         \centering
-        (ii)\par
+        (ii)\par\nobreak
         \mode<presentation>{\includegraphics[height=0.6\textheight]{figures/pat-nonlinear2}}\mode<article>{\includegraphics[width=0.6\linewidth]{figures/pat-nonlinear2}}
     \end{columns}
 
@@ -555,12 +558,12 @@
     \begin{columns}[T]
         \column{0.5\textwidth}
         \centering
-        \mode<presentation>{\includegraphics[width=\linewidth]{figures/rvx1-delivery}}\mode<article>{\includegraphics[width=0.58\linewidth]{figures/rvx1-delivery}}
+        \mode<presentation>{\includegraphics[width=0.78\linewidth]{figures/rvx1-delivery}}\mode<article>{\includegraphics[width=0.58\linewidth]{figures/rvx1-delivery}}
         \column{0.5\textwidth}
         \centering
-        \mode<presentation>{\includegraphics[width=\linewidth]{figures/rvx2-delivery}}\mode<article>{\includegraphics[width=0.58\linewidth]{figures/rvx2-delivery}}
+        \mode<presentation>{\includegraphics[width=0.78\linewidth]{figures/rvx2-delivery}}\mode<article>{\includegraphics[width=0.58\linewidth]{figures/rvx2-delivery}}
     \end{columns}
-    Neither plot shows clear curvature. Observation 9 is isolated at the extreme of both regressors.
+    The signs change as in the plot against $\hat y_i$, which hints at curvature. But observation 9 is isolated at the extreme of both regressors. Adding $x_1^2$, $x_2^2$ and $x_1x_2$ lowers $\SSRes$ from $233.7$ to $119.9$. Without observation 9, it falls only from $124.0$ to $119.0$, so the hint depends on that one point.
 \end{frame}
 
 
@@ -610,8 +613,7 @@
 \begin{frame}{Consequences of Autocorrelated Errors}
     \begin{itemize}
         \item The least-squares estimators are still unbiased, but no longer have minimum variance
-        \item MSE typically underestimates $\sigma^2$
-        \item The standard errors of the coefficients are underestimated
+        \item With positive autocorrelation, $\MSRes$ typically underestimates $\sigma^2$, and the standard errors of the coefficients are typically too small
         \item Confidence intervals and $t$, $F$ tests are no longer valid
     \end{itemize}
 \end{frame}
@@ -625,7 +627,8 @@
     \begin{itemize}
         \item $r_1$ is the lag-1 sample autocorrelation of the residuals
         \item $0\le d\le 4$
-        \item $d\approx 2$: no autocorrelation; $d<2$: positive; $d>2$: negative
+        \item $d$ near 2 suggests no autocorrelation, $d$ well below 2 positive and $d$ well above 2 negative autocorrelation
+        \item The approximation leaves out the term $(e_1^2+e_n^2)/\sum_{t=1}^n e_t^2$, which can matter when $n$ is small. The test uses $d$ itself
     \end{itemize}
 \end{frame}
 
@@ -652,18 +655,20 @@
     \begin{columns}[T]
         \column{0.5\textwidth}
         \begin{itemize}
-            \item $y$: annual sales in a sales region, $x$: annual advertising expenditure, $n=20$ years
+            \item $y$: annual sales (units) in a region, $x$: annual advertising expenditure (thousands of dollars), $n=20$ years
             \item Fitted model: $\hat y=1608.5+20.091\,x$
-            \item $d=1.08$
+            \item $d=1.08$, while $2(1-r_1)=1.33$
             \item $\alpha=0.05$, $n=20$, $k=1$: $d_L=1.20$, $d_U=1.41$
             \item $d<d_L$: reject $H_0$, evidence of positive autocorrelation
         \end{itemize}
         \column{0.47\textwidth}
         \centering
-        \mode<presentation>{\includegraphics[width=\linewidth]{figures/softdrink-time}}\mode<article>{\includegraphics[width=0.55\linewidth]{figures/softdrink-time}}
+        \mode<presentation>{\includegraphics[width=0.88\linewidth]{figures/softdrink-time}}\mode<article>{\includegraphics[width=0.55\linewidth]{figures/softdrink-time}}
 
-        The plot alone is hard to judge by eye.
+        The residuals rise from about $-30$ to $40$, then fall back to about $-30$.
     \end{columns}
+
+    {\mode<presentation>{\footnotesize}In the R package \texttt{MPV}, \texttt{softdrink} is the delivery time data, not these data.\par}
 \end{frame}
 
 
@@ -682,16 +687,25 @@
     \begin{columns}[T]
         \column{0.5\textwidth}
         \centering
-        (i)\par
-        \mode<presentation>{\includegraphics[height=0.35\textheight]{figures/pat-bow}}\mode<article>{\includegraphics[width=0.45\linewidth]{figures/pat-bow}}\par
-        (iii)\par
-        \mode<presentation>{\includegraphics[height=0.35\textheight]{figures/pat-ok}}\mode<article>{\includegraphics[width=0.45\linewidth]{figures/pat-ok}}
+        (i)\par\nobreak
+        \mode<presentation>{\includegraphics[height=0.31\textheight]{figures/pat-bow}}\mode<article>{\includegraphics[width=0.41\linewidth]{figures/pat-bow}}
         \column{0.5\textwidth}
         \centering
-        (ii)\par
-        \mode<presentation>{\includegraphics[height=0.35\textheight]{figures/pat-nonlinear}}\mode<article>{\includegraphics[width=0.45\linewidth]{figures/pat-nonlinear}}\par
-        (iv)\par
-        \mode<presentation>{\includegraphics[height=0.35\textheight]{figures/pat-funnel}}\mode<article>{\includegraphics[width=0.45\linewidth]{figures/pat-funnel}}
+        (ii)\par\nobreak
+        \mode<presentation>{\includegraphics[height=0.31\textheight]{figures/pat-nonlinear}}\mode<article>{\includegraphics[width=0.41\linewidth]{figures/pat-nonlinear}}
+    \end{columns}
+
+    \svspace{0.8em}
+
+    \begin{columns}[T]
+        \column{0.5\textwidth}
+        \centering
+        (iii)\par\nobreak
+        \mode<presentation>{\includegraphics[height=0.31\textheight]{figures/pat-ok}}\mode<article>{\includegraphics[width=0.41\linewidth]{figures/pat-ok}}
+        \column{0.5\textwidth}
+        \centering
+        (iv)\par\nobreak
+        \mode<presentation>{\includegraphics[height=0.31\textheight]{figures/pat-funnel}}\mode<article>{\includegraphics[width=0.41\linewidth]{figures/pat-funnel}}
     \end{columns}
 
     % (i) double bow: nonconstant variance. (ii) curvature: the mean function is wrong. (iii) satisfactory: no violation. (iv) funnel: nonconstant variance.
