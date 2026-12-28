@@ -1,6 +1,9 @@
 % Text links from the main slides to the proofs in the appendix
 % \linktarget{name} marks a proof and \prooflink{name} points to it.
 % Defined separately for each mode because \mode inside a sentence starts a new paragraph.
+% \eqplace{label} marks the frame of an equation, and \eqon{label} gives its slide or page and its number.
+% \eqspan{first}{last} gives the slides or pages from one equation to another.
+% The slides need \eqplace because \pageref would give the PDF page, not the slide number in the corner.
 % \proofnote{text} opens a proof by saying what it shows and where we use it.
 \newcommand{\proofnote}[1]{\begingroup\small\noindent #1\par\endgroup}
 \colorlet{linktext}{airforceblue!80!black}
@@ -8,10 +11,18 @@
 \mode<presentation>{
 	\newcommand{\linktarget}[1]{\hypertarget{#1}{}}
 	\newcommand{\prooflink}[2][proof in appendix]{(\textlink{#2}{#1})}
+	\makeatletter
+	\newcommand{\eqplace}[1]{{\edef\@currentlabel{\insertframenumber}\label{frame-#1}}}
+	\makeatother
+	\newcommand{\eqon}[1]{slide~\ref*{frame-#1}, equation~\eqref{#1}}
+	\newcommand{\eqspan}[2]{slides~\ref*{frame-#1} to~\ref*{frame-#2}}
 }
 \mode<article>{
 	\newcommand{\linktarget}[1]{\hypertarget{#1}{}\label{#1}}
 	\newcommand{\prooflink}[2][proof in appendix]{(\textlink{#2}{#1}, page~\pageref*{#2})}
+	\newcommand{\eqplace}[1]{}
+	\newcommand{\eqon}[1]{page~\pageref*{#1}, equation~\eqref{#1}}
+	\newcommand{\eqspan}[2]{\ifnum\getpagerefnumber{#1}=\getpagerefnumber{#2} page~\pageref*{#1}\else pages~\pageref*{#1} to~\pageref*{#2}\fi}
 }
 
 
@@ -19,7 +30,7 @@
     By the end of this lecture you should be able to:
     \begin{itemize}
         \item explain why the residuals have unequal variances and are correlated, even when the errors are not;
-        \item use the leverage $h_{ii}$ to find observations with unusual regressor values;
+        \item explain what the leverage $h_{ii}$ measures;
         \item compute standardized, studentized, PRESS and R-student residuals, and say what each one corrects;
         \item choose a plot to check each model assumption, and recognize the common patterns;
         \item carry out the Shapiro--Wilk, Breusch--Pagan, White and Durbin--Watson tests;
@@ -65,7 +76,7 @@
         &= (\bI-\bH)(\bX \bbeta + \bvarepsilon) \\
         &= (\bI-\bH)\bvarepsilon ,
     \end{align*}
-    where the last step uses $(\bI-\bH)\bX=\bzero$.
+    where the last step uses $(\bI-\bH)\bX=\bzero$. So each residual is a linear combination of all $n$ errors, not just its own.
 \end{frame}
 
 
@@ -74,24 +85,12 @@
     \[
         h_{ii}=\bx_i'(\bX'\bX)^{-1}\bx_i .
     \]
+    Here $\bx_i'$ is the $i$th row of $\bX$, including the 1 for the intercept.
     \begin{itemize}
         \item $h_{ii}$ measures how far $\bx_i$ is from the centroid of the regressor values
         \item Points with unusual $\bx_i$-values have more ``leverage" to pull the fitted surface toward their own $y_i$
         \item $0\le h_{ii}\le 1$ and $\sum_{i=1}^n h_{ii}=p$, where $p$ is the number of model parameters
         \item $\hat y_i=\sum_j h_{ij}y_j$, so $h_{ii}$ is the weight of $y_i$ in its own fitted value
-    \end{itemize}
-\end{frame}
-
-
-\begin{frame}{Flagging High-Leverage Points}
-    Rule of thumb: observation $i$ has high leverage if
-    \[
-        h_{ii} > \frac{2p}{n} .
-    \]
-    \begin{itemize}
-        \item Delivery time data: $p=3$, $n=25$, so the cutoff is $2p/n = 2(3)/25 = 0.24$
-        \item Observations 9 ($h_{99}=0.498$) and 22 ($h_{22,22}=0.392$) are above the cutoff, so both have high leverage
-        \item High leverage is about an unusual $\bx_i$, not an unusual $y_i$: a flagged point can still have a small residual if $y_i$ happens to agree with the trend at that $\bx_i$
     \end{itemize}
 \end{frame}
 
@@ -102,7 +101,7 @@
         \begin{itemize}
             \item Leverage depends only on the location of $\bx_i$, not on $y_i$
             \item A point far from $\bar x$ has high leverage, whatever its $y$-value
-            \item Here the flagged point sits far from the rest of the data in $x$, yet close to the fitted line: high leverage, small residual
+            \item Here the red point is far from the rest of the data in $x$, yet close to the fitted line: high leverage, small residual
         \end{itemize}
         \column{0.52\textwidth}
         \centering
@@ -112,12 +111,15 @@
 
 
 \begin{frame}{Mean and Covariance of the Residuals}
+    \eqplace{eq:var-e}%
     Since $\be=(\bI-\bH)\bvarepsilon$,
     \begin{align}
         \E[\be] &= (\bI-\bH)\E[\bvarepsilon] = \bzero \notag \\
         \Var(\be) &= (\bI-\bH)\,\sigma^2\bI\,(\bI-\bH)' = \sigma^2(\bI-\bH) \label{eq:var-e}
     \end{align}
-    The last step holds because $\bI-\bH$ is symmetric and idempotent (Lecture~4). Element by element
+    The last step holds because $\bI-\bH$ is symmetric and idempotent (Lecture~4).
+
+    $\Var(\be)$ is an $n\times n$ covariance matrix. Its $i$th diagonal entry is the variance of $e_i$, and cell $(i,j)$ is the covariance between $e_i$ and $e_j$
     \begin{align*}
         \Var(e_i) &= \sigma^2(1-h_{ii}) \\
         \Cov(e_i,e_j) &= -\sigma^2 h_{ij}, \qquad i\neq j .
@@ -151,31 +153,35 @@
 
 
 \begin{frame}{Standardized Residuals}
+    \eqplace{eq:d}%
     \begin{align}
         d_i = \frac{e_i}{\sqrt{\MSRes}}, \qquad \MSRes=\frac{\SSRes}{n-p} \label{eq:d}
     \end{align}
     \begin{itemize}
+        \item $\MSRes$ estimates $\sigma^2$, so $d_i$ is the residual measured in estimated error standard deviations
         \item $d_i$ is free of the units of $y$, and $\E[d_i]=0$
         \item With normal errors $\Var(d_i)=1-h_{ii}$, which is close to 1 when the leverage is small
         \item Rule of thumb: $|d_i|>3$ marks a potential outlier
-        \item $d_i$ ignores that $\Var(e_i)=\sigma^2(1-h_{ii})$ differs across observations, see \eqref{eq:var-e}. So the rule can miss an outlier with high leverage: in the delivery time data, observation 9 has $h_{99}=0.498$ and only $d_9=2.28$
+        \item $d_i$ ignores that $\Var(e_i)=\sigma^2(1-h_{ii})$ differs across observations (see equation~\ref{eq:var-e}). So the rule can miss an outlier with high leverage: in the delivery time data, observation 9 has $h_{99}=0.498$ and only $d_9=2.28$
     \end{itemize}
 \end{frame}
 
 
 \begin{frame}{Studentized Residuals}
+    \eqplace{eq:r}%
     \begin{align}
         \boxed{r_i = \frac{e_i}{\sqrt{\MSRes\,(1-h_{ii})}}} = \frac{d_i}{\sqrt{1-h_{ii}}} \label{eq:r}
     \end{align}
     \begin{itemize}
-        \item Divides $e_i$ by its own estimated standard deviation from \eqref{eq:var-e}, so $\Var(r_i)=1$ for every $i$, whatever the location of $\bx_i$
-        \item $|r_i|\ge|d_i|$, with $d_i$ from \eqref{eq:d}
+        \item Divides $e_i$ by its own estimated standard deviation, from the covariance matrix of the residuals (see equation~\ref{eq:var-e}), so $\Var(r_i)=1$ for every $i$, whatever the location of $\bx_i$
+        \item $|r_i|\ge|d_i|$, where $d_i$ is the standardized residual (from equation~\ref{eq:d})
         \item $r_i\approx d_i$ when $h_{ii}$ is small, and they differ noticeably for high-leverage points
     \end{itemize}
 \end{frame}
 
 
 \begin{frame}{PRESS Residual: Leave-One-Out Prediction Error}
+    \eqplace{eq:press}%
     The PRESS residual is the error when $y_i$ is predicted from the model fitted to the other $n-1$ observations
     \begin{align}
         \boxed{e_{(i)} = y_i-\hat y_{(i)} = \frac{e_i}{1-h_{ii}}} \label{eq:press}
@@ -203,20 +209,26 @@
 
 
 \begin{frame}{Removing Observation $i$ From the Variance Estimate}
-    $\MSRes$ uses all $n$ observations, including observation $i$: a large $e_i$ inflates $\MSRes$ and shrinks $r_i$. Instead use the variance estimate from the fit without observation $i$
+    \eqplace{eq:s2i}%
+    The studentized residual $r_i$ has a weakness. $\MSRes$ uses all $n$ observations, so a large $e_i$ inflates $\MSRes$ and shrinks $r_i$.
+
+    Instead use the variance estimate from the fit without observation $i$
     \begin{align}
         S_{(i)}^2 = \frac{(n-p)\,\MSRes - e_i^2/(1-h_{ii})}{n-p-1} , \label{eq:s2i}
     \end{align}
-    which also needs no refit \prooflink{app-s2i}.
+    which also needs no refit \prooflink{app-s2i}. The numerator is $\SSRes$ of the fit without observation $i$, and $n-p-1$ is its degrees of freedom.
+
+    Using $S_{(i)}^2$ in place of $\MSRes$ in $r_i$ gives the R-student residual on \eqon{eq:t}.
 \end{frame}
 
 
 \begin{frame}{R-Student Residuals}
+    \eqplace{eq:t}%
     \begin{align}
         \boxed{t_i = \frac{e_i}{\sqrt{S_{(i)}^2\,(1-h_{ii})}}} \label{eq:t}
     \end{align}
     \begin{itemize}
-        \item Replaces $\MSRes$ in \eqref{eq:r} by $S_{(i)}^2$ from \eqref{eq:s2i}
+        \item Replaces $\MSRes$ in the studentized residual (see equation~\ref{eq:r}) by $S_{(i)}^2$, the variance estimate without observation $i$ (from equation~\ref{eq:s2i})
         \item If the errors are normal, $t_i\sim t_{n-p-1}$ \prooflink{app-t}. The reason is that $S_{(i)}^2$ is computed without $y_i$, so it is independent of $e_i$. This is not true of $\MSRes$ in $r_i$
         \item More sensitive to an outlier than $r_i$: the outlier no longer inflates its own denominator
         \item Used to test for outliers (Lecture~11)
@@ -288,7 +300,7 @@
 
     \svspace{1em}
 
-    By \eqref{eq:r}, $r_9=d_9/\sqrt{1-h_{99}}=d_9/0.708$. The raw residual $e_9=7.420$ is the largest of all, although its variance $\sigma^2(1-h_{99})$ is the smallest. So the point is more unusual than $e_9$ alone suggests. In \eqref{eq:t}, $t_9$ replaces $\MSRes=10.624$ by $S_{(9)}^2=5.905$, the variance estimate without observation 9, so the outlier no longer inflates the denominator.
+    From the studentized residual on \eqon{eq:r}, $r_9=d_9/\sqrt{1-h_{99}}=d_9/0.708$. The raw residual $e_9=7.420$ is the largest of all, although its variance $\sigma^2(1-h_{99})$ is the smallest. So the point is more unusual than $e_9$ alone suggests. The R-student residual $t_9$ on \eqon{eq:t}, replaces $\MSRes=10.624$ by $S_{(9)}^2=5.905$, the variance estimate without observation 9, so the outlier no longer inflates the denominator.
 \end{frame}
 
 
@@ -511,7 +523,7 @@ round(res[c(1, 9, 22), ], 3)
 
 
 \begin{frame}{Delivery Time Data: Shapiro--Wilk}
-    The test statistic \eqref{eq:w} for the studentized residuals is $W=0.923$, $p$-value $0.060$.
+    The Shapiro--Wilk statistic (see equation~\ref{eq:w}) for the studentized residuals is $W=0.923$, $p$-value $0.060$.
     \begin{itemize}
         \item Do not reject normality at the 5\% level, but the evidence is borderline
         \item The plot located the problem: observation 9
@@ -613,6 +625,7 @@ round(res[c(1, 9, 22), ], 3)
 
 
 \begin{frame}{Breusch--Pagan Test}
+    \eqplace{eq:lm}%
     \begin{enumerate}
         \item Fit the model and obtain the residuals $e_i$
         \item Regress $e_i^2$ on the $k$ regressors. This second regression is called the auxiliary regression, and $\Raux$ is its $R^2$
@@ -620,6 +633,7 @@ round(res[c(1, 9, 22), ], 3)
         \begin{align}
             \boxed{\LM=n\,\Raux} \label{eq:lm}
         \end{align}
+        $\LM$ stands for Lagrange multiplier. It is large when the regressors explain much of the variation in $e_i^2$
         \item Under $H_0$, $\LM\sim\chi^2_k$ approximately for large $n$; reject for large $\LM$
     \end{enumerate}
     This is the studentized form, the default in \texttt{bptest} in R.
@@ -693,7 +707,7 @@ bptest(fit, ~ cases * distance + I(cases^2) + I(distance^2),
 
 
 \begin{frame}{Residuals Against Time Order}
-    Plot $e_t$ (or $r_t$) against the order in which the data were collected.
+    Plot $e_i$ (or $r_i$) against the order in which the data were collected.
     \begin{columns}[T]
         \column{0.5\textwidth}
         \centering
@@ -716,17 +730,18 @@ bptest(fit, ~ cases * distance + I(cases^2) + I(distance^2),
 \subsection{Durbin--Watson Test}
 
 
-\begin{frame}{First-Order Autoregressive Errors}
+\begin{frame}{What Is Autocorrelation?}
+    When data are collected over time, the error of one observation can depend on the error of the one before it. This is called autocorrelation. Number the observations in time order. A simple model is
     \[
-        \varepsilon_t=\phi\,\varepsilon_{t-1}+a_t, \qquad |\phi|<1, \qquad a_t \overset{iid}{\sim} N(0,\sigma_a^2)
+        \varepsilon_i=\phi\,\varepsilon_{i-1}+a_i, \qquad |\phi|<1
     \]
-    $\phi$ measures how strongly each error depends on the previous one. If $\phi>0$, neighboring errors are similar (positive autocorrelation). If $\phi<0$, they tend to alternate in sign.
-
-    The model gives \prooflink{app-ar}
-    \[
-        \E[\varepsilon_t]=0, \qquad \Var(\varepsilon_t)=\frac{\sigma_a^2}{1-\phi^2}, \qquad \Corr(\varepsilon_t,\varepsilon_{t+j})=\phi^{\,j} .
-    \]
-    The mean is still zero and the variance is still constant. But the errors are correlated unless $\phi=0$, so the assumption of uncorrelated errors fails.
+    where $\phi$ measures how strongly each error depends on the previous one, and $a_i$ is the new random part.
+    \begin{itemize}
+        \item If $\phi>0$, neighboring errors are similar (positive autocorrelation)
+        \item If $\phi<0$, they tend to alternate in sign (negative autocorrelation)
+        \item If $\phi=0$, the errors are uncorrelated, as the regression model assumes
+    \end{itemize}
+    Many books, including MPV, write $t$ instead of $i$ when the observations are in time order.
 \end{frame}
 
 
@@ -740,23 +755,32 @@ bptest(fit, ~ cases * distance + I(cases^2) + I(distance^2),
 
 
 \begin{frame}{Durbin--Watson Statistic}
+    \eqplace{eq:dw}%
     \begin{align}
-        \boxed{\DW = \frac{\sum_{t=2}^n (e_t-e_{t-1})^2}{\sum_{t=1}^n e_t^2}} &\approx 2(1-\hat\phi) \label{eq:dw} \\
-        \hat\phi &= \frac{\sum_{t=2}^n e_te_{t-1}}{\sum_{t=1}^n e_t^2} \notag
+        \boxed{\DW = \frac{\sum_{i=2}^n (e_i-e_{i-1})^2}{\sum_{i=1}^n e_i^2}} \approx 2(1-\hat\phi) \label{eq:dw}
     \end{align}
+    Here $\hat\phi$ estimates $\phi$ from each residual and the one before it
+    \[
+        \hat\phi = \frac{\sum_{i=2}^n e_ie_{i-1}}{\sum_{i=1}^n e_i^2}
+    \]
+\end{frame}
+
+
+\begin{frame}{Interpreting the Durbin--Watson Statistic}
+    The numerator of $\DW$ adds up the squared changes from one residual to the next, and $0\le \DW\le 4$.
     \begin{itemize}
-        \item $\hat\phi$, the lag-1 sample autocorrelation of the residuals, estimates $\phi$
-        \item $0\le \DW\le 4$
-        \item $\DW$ near 2 suggests no autocorrelation, $\DW$ well below 2 positive and $\DW$ well above 2 negative autocorrelation
-        \item The approximation leaves out the term $(e_1^2+e_n^2)/\sum_{t=1}^n e_t^2$, which can matter when $n$ is small. The test uses $\DW$ itself
+        \item $\DW$ well below 2 suggests positive autocorrelation. Neighboring residuals are similar, so the changes are small
+        \item $\DW$ near 2 suggests no autocorrelation
+        \item $\DW$ well above 2 suggests negative autocorrelation. Neighboring residuals tend to have opposite signs, so the changes are large
     \end{itemize}
+    This agrees with $\DW\approx 2(1-\hat\phi)$, because $\hat\phi$ is positive, close to zero and negative in the three cases.
 \end{frame}
 
 
 % \begin{frame}{Why $\DW\approx 2(1-\hat\phi)$?}
-%     Start from the numerator of \eqref{eq:dw}, $\sum_{t=2}^n (e_t-e_{t-1})^2$. Where does $2(1-\hat\phi)$ come from?
+%     Start from the numerator of \eqref{eq:dw}, $\sum_{i=2}^n (e_i-e_{i-1})^2$. Where does $2(1-\hat\phi)$ come from?
 
-%     % Expand $(e_t-e_{t-1})^2=e_t^2+e_{t-1}^2-2e_te_{t-1}$. Sums of $e_t^2$ and $e_{t-1}^2$ over $t=2,\dots,n$ each differ from $\sum_{t=1}^n e_t^2$ by a single end term, so the numerator is approximately $2\sum e_t^2-2\sum e_te_{t-1}$. Dividing by $\sum e_t^2$ gives $2-2\hat\phi$.
+%     % Expand $(e_i-e_{i-1})^2=e_i^2+e_{i-1}^2-2e_ie_{i-1}$. Sums of $e_i^2$ and $e_{i-1}^2$ over $i=2,\dots,n$ each differ from $\sum_{i=1}^n e_i^2$ by a single end term, so the numerator is approximately $2\sum e_i^2-2\sum e_ie_{i-1}$. Dividing by $\sum e_i^2$ gives $2-2\hat\phi$.
 % \end{frame}
 
 
@@ -769,7 +793,7 @@ bptest(fit, ~ cases * distance + I(cases^2) + I(distance^2),
     \end{itemize}
     The exact critical value depends on the regressor values. It always lies between $d_L$ and $d_U$, so between them the table cannot decide.
 
-    For $H_1:\phi<0$ apply the same rule to $4-\DW$, with $\DW$ from \eqref{eq:dw}.
+    For $H_1:\phi<0$ apply the same rule to $4-\DW$, where $\DW$ is the Durbin--Watson statistic (from equation~\ref{eq:dw}).
 \end{frame}
 
 
@@ -779,7 +803,7 @@ bptest(fit, ~ cases * distance + I(cases^2) + I(distance^2),
         \begin{itemize}
             \item $y$: annual sales (units) in a region, $x$: annual advertising expenditure (thousands of dollars), $n=20$ years
             \item Fitted model: $\hat y=1608.5+20.091\,x$
-            \item $\DW=1.08$, while $2(1-\hat\phi)=1.33$
+            \item $\DW=1.08$
             \item $\alpha=0.05$, $n=20$, $k=1$: $d_L=1.20$, $d_U=1.41$
             \item $\DW<d_L$: reject $H_0$
         \end{itemize}
@@ -886,8 +910,8 @@ dwtest(fit_sales)
 
 \begin{frame}{Key Takeaways}
     \begin{itemize}
-        \item Residuals are not the errors. By \eqref{eq:var-e}, they have unequal variances and are correlated.
-        \item The studentized residual \eqref{eq:r} allows for the unequal variances. R-student \eqref{eq:t} also leaves observation $i$ out of the variance estimate, so an outlier cannot hide itself.
+        \item Residuals are not the errors. They have unequal variances and are correlated. See their covariance matrix on \eqon{eq:var-e}.
+        \item The studentized residual on \eqon{eq:r}, allows for the unequal variances. The R-student residual on \eqon{eq:t}, also leaves observation $i$ out of the variance estimate, so an outlier cannot hide itself.
         \item Check the mean function first. If it is wrong, the other checks can mislead.
         \item Look at the plots first and use the tests to back them up. The result of a test depends heavily on $n$.
         \item One or two observations can decide the result of a test. Refit without them to see whether the conclusion changes.
@@ -923,7 +947,7 @@ dwtest(fit_sales)
 
 
 \begin{frame}{Example 1: Solution}
-    \mode<presentation>{\small\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}}
+    \mode<presentation>{\small\setlength{\abovedisplayskip}{3.5pt}\setlength{\belowdisplayskip}{3.5pt}}
     \begin{enumerate}
         \item The fitted values are $2.5,\ 5.5,\ 8.5,\ 11.5,\ 7$, so the residuals are $0.5,\ -0.5,\ -0.5,\ 0.5,\ 0$. Since $(\bX'\bX)^{-1}$ is diagonal,
         \[
@@ -931,13 +955,13 @@ dwtest(fit_sales)
         \]
         Observations 2, 3 and 4 also have $h_{ii}=0.7$, so the sum is $3 = p$.
         \pause
-        \item From \eqref{eq:d}, \eqref{eq:r} and \eqref{eq:press},
+        \item From the formulas for the standardized, studentized and PRESS residuals on \eqspan{eq:d}{eq:press}, equations \eqref{eq:d}, \eqref{eq:r} and \eqref{eq:press},
         \[
             d_1 = \frac{0.5}{\sqrt{0.5}} \approx 0.71, \qquad
             r_1 = \frac{0.5}{\sqrt{0.5(0.3)}} \approx 1.29, \qquad
             e_{(1)} = \frac{0.5}{0.3} \approx 1.67
         \]
-        For $t_1$ we first need \eqref{eq:s2i}:
+        For $t_1$ we need the variance estimate $S_{(1)}^2$ on \eqon{eq:s2i},
         \[
             S_{(1)}^2 = \frac{2(0.5) - 0.5^2/0.3}{5-3-1} = \frac16, \qquad
             t_1 = \frac{0.5}{\sqrt{(1/6)(0.3)}} \approx 2.24
@@ -1021,7 +1045,7 @@ dwtest(fit_sales)
 
 \begin{frame}{Example 3: Solution}
     \begin{enumerate}
-        \item By \eqref{eq:lm}, $\LM = 50(0.0643) \approx 3.21$. Since $3.21 < \chi^2_{0.05,\,1} = 3.84$, we do not reject constant variance ($p$-value $0.073$).
+        \item From the Breusch--Pagan statistic on \eqon{eq:lm}, $\LM = 50(0.0643) \approx 3.21$. Since $3.21 < \chi^2_{0.05,\,1} = 3.84$, we do not reject constant variance ($p$-value $0.073$).
         \pause
         \item We reject normality at the 5\% level. The plot shows why: the largest residuals are positive, with two close to $3$, and no residual is below $-2$. The distribution is skewed to the right.
         \pause
@@ -1036,9 +1060,9 @@ dwtest(fit_sales)
         \column{0.5\textwidth}
         The R data set \texttt{LakeHuron} gives the lake level (feet) for 1875 to 1972 ($n = 98$). A regression on the year gives the slope $-0.0242$ with standard error $0.0040$. The residuals have
         \begin{align*}
-            \textstyle\sum_{t=2}^n (e_t-e_{t-1})^2 &= 53.90 \\
-            \textstyle\sum_{t=2}^n e_te_{t-1} &= 93.41 \\
-            \textstyle\sum_{t=1}^n e_t^2 &= 122.64
+            \textstyle\sum_{i=2}^n (e_i-e_{i-1})^2 &= 53.90 \\
+            \textstyle\sum_{i=2}^n e_ie_{i-1} &= 93.41 \\
+            \textstyle\sum_{i=1}^n e_i^2 &= 122.64
         \end{align*}
         \column{0.47\textwidth}
         \centering
@@ -1053,7 +1077,7 @@ dwtest(fit_sales)
 
 \begin{frame}{Example 4: Solution}
     \begin{enumerate}
-        \item From \eqref{eq:dw},
+        \item From the Durbin--Watson statistic on \eqon{eq:dw},
         \[
             \hat\phi = \frac{93.41}{122.64} \approx 0.76, \qquad \DW = \frac{53.90}{122.64} \approx 0.44
         \]
@@ -1073,7 +1097,7 @@ dwtest(fit_sales)
     \svspace{0.25em}
     \begin{itemize}
         \item \textbf{4.1:} NFL data, games won $y$ against opponents' rushing yards $x_8$ (fit from 2.1): normal probability plot, and residuals against $\hat y$ and against $x_2$. Should $x_2$ be added?
-        \item \textbf{4.2(a--c, e):} NFL data with $x_2$, $x_7$ and $x_8$ (fit from 3.1): the same plots, with one plot for each regressor, and studentized and R-student residuals. Which observations have high leverage?
+        \item \textbf{4.2(a--c, e):} NFL data with $x_2$, $x_7$ and $x_8$ (fit from 3.1): the same plots, with one plot for each regressor, and studentized and R-student residuals.
         \item \textbf{4.6, 4.8:} Oxygen purity and steam usage (fits from 2.7 and 2.12): normal probability plot and residuals against $\hat y$. For the steam data, also plot the residuals in time order.
     \end{itemize}
 \end{frame}
@@ -1148,26 +1172,4 @@ dwtest(fit_sales)
     \[
         \frac{e_{(i)}\sqrt{1-h_{ii}}}{\sqrt{S_{(i)}^2}} = \frac{e_i}{\sqrt{S_{(i)}^2(1-h_{ii})}} = t_i \sim t_{n-p-1}
     \]
-\end{frame}
-
-
-\section{Autoregressive Errors}
-
-
-\begin{frame}{Mean, Variance and Correlation of Autoregressive Errors}
-    \mode<presentation>{\small\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}}
-    \linktarget{app-ar}\proofnote{These are the three results in ``First-Order Autoregressive Errors''. We assume that the mean and the variance of $\varepsilon_t$ are the same at every time $t$. The new term $a_t$ is independent of all earlier errors.}
-    \svspace{0.35em}
-
-    Take expectations of $\varepsilon_t=\phi\,\varepsilon_{t-1}+a_t$. The mean $\mu$ satisfies $\mu=\phi\mu$, so $\mu=0$ because $\phi\ne 1$. For the variance $V$, the two terms on the right are independent:
-    \[
-        V = \phi^2V+\sigma_a^2
-        \quad\Longrightarrow\quad
-        V = \frac{\sigma_a^2}{1-\phi^2}
-    \]
-    For errors $j$ steps apart, $a_{t+j}$ is independent of $\varepsilon_t$, so
-    \[
-        \Cov(\varepsilon_t,\varepsilon_{t+j}) = \phi\,\Cov(\varepsilon_t,\varepsilon_{t+j-1}) = \dots = \phi^{\,j}\,\Cov(\varepsilon_t,\varepsilon_t) = \phi^{\,j}\,V
-    \]
-    Dividing by $V$ gives $\Corr(\varepsilon_t,\varepsilon_{t+j})=\phi^{\,j}$.
 \end{frame}
