@@ -1,3 +1,20 @@
+% Text links from the main slides to the proofs in the appendix
+% \linktarget{name} marks a proof and \prooflink{name} points to it.
+% Defined separately for each mode because \mode inside a sentence starts a new paragraph.
+% \proofnote{text} opens a proof by saying what it shows and where we use it.
+\newcommand{\proofnote}[1]{\begingroup\small\noindent #1\par\endgroup}
+\colorlet{linktext}{airforceblue!80!black}
+\newcommand{\textlink}[2]{\hyperlink{#1}{\textcolor{linktext}{#2}}}
+\mode<presentation>{
+	\newcommand{\linktarget}[1]{\hypertarget{#1}{}}
+	\newcommand{\prooflink}[2][proof in appendix]{(\textlink{#2}{#1})}
+}
+\mode<article>{
+	\newcommand{\linktarget}[1]{\hypertarget{#1}{}\label{#1}}
+	\newcommand{\prooflink}[2][proof in appendix]{(\textlink{#2}{#1}, page~\pageref*{#2})}
+}
+
+
 \section{Introduction}
 
 
@@ -37,7 +54,8 @@
     \end{align*}
     \begin{itemize}
         \item $\MSRes$ is independent of $\hat{\bbeta}$
-        \item Normal divided by an independent $\sqrt{\chi^2/\df}$ gives a $t$ distribution
+        \item Lecture~2 proved both results for SLR, and they also hold for MLR \prooflink{app-ssres}
+        \item A standard normal divided by an independent $\sqrt{\chi^2/\df}$ gives a $t$ distribution
     \end{itemize}
 \end{frame}
 
@@ -128,14 +146,28 @@
 \end{frame}
 
 
-\begin{frame}{Distributional results}
-    Under $H_0$ and normal errors,
+\begin{frame}{What would we expect if all slopes were zero?}
+    Even if $\beta_1 = \cdots = \beta_k = 0$, the fitted slopes would rarely be exactly zero, so $\MSR$ would still be positive. How large would we expect it to be?
     \begin{align*}
-        \frac{\SSR}{\sigma^2} \sim \chi^2_k, \qquad \frac{\SSRes}{\sigma^2} \sim \chi^2_{n-p}, \qquad \SSR \perp \SSRes
+        \E[\MSRes] &= \sigma^2 \\
+        \E[\MSR] &= \sigma^2 \text{ if all slopes are zero, and larger than } \sigma^2 \text{ otherwise}
+    \end{align*}
+    For SLR, Lecture~2 gave $\E[\MSR] = \sigma^2 + \beta_1^2 S_{xx}$. For MLR, the extra term involves all $k$ slopes \prooflink{app-emsr}.
+    \begin{itemize}
+        \item If $H_0$ is true, both mean squares estimate $\sigma^2$, so we expect $\MSR/\MSRes$ to be near 1
+        \item If $H_0$ is false, $\MSR$ tends to be larger than $\MSRes$, so only large values of the ratio are evidence against $H_0$
+    \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Distributional results}
+    How large must $\MSR/\MSRes$ be before we reject $H_0$? If $H_0$ is true and the errors are normal,
+    \begin{align*}
+        \frac{\SSR}{\sigma^2} \sim \chi^2_k, \qquad \frac{\SSRes}{\sigma^2} \sim \chi^2_{n-p}, \qquad \SSR \text{ and } \SSRes \text{ are independent}
     \end{align*}
     \begin{itemize}
-        \item Under $H_1$, $\SSR/\sigma^2$ has a noncentral $\chi^2_k$ distribution
-        \item We state these results without proof
+        \item Lecture~2 proved these results for SLR, where $k=1$. The same idea works for MLR \prooflink{app-ssreg}
+        \item The ratio of two independent $\chi^2$ variables, each divided by its degrees of freedom, has an $F$ distribution
     \end{itemize}
 \end{frame}
 
@@ -145,20 +177,6 @@
         F_0 = \frac{\SSR/k}{\SSRes/(n-p)} = \frac{\MSR}{\MSRes} \sim F_{k,\,n-p} \quad \text{under } H_0
     \end{align*}
     Reject $H_0$ at level $\alpha$ if $F_0 > F_{\alpha,\,k,\,n-p}$, or equivalently if the $p$-value $P(F_{k,n-p} > F_0)$ is below $\alpha$.
-\end{frame}
-
-
-\begin{frame}{Why a large $F_0$ is evidence against $H_0$}
-    Let $\bbeta^* = (\beta_1,\dots,\beta_k)'$ and let $\bX_c$ be the regressor matrix with columns centered at their means.
-    \begin{align*}
-        \E[\MSRes] &= \sigma^2 \\
-        \E[\MSR] &= \sigma^2 + \frac{\bbeta^{*\prime}\bX_c'\bX_c\bbeta^*}{k}
-    \end{align*}
-    \begin{itemize}
-        \item Under $H_0$ both mean squares estimate $\sigma^2$, so $F_0$ is near 1
-        \item Under $H_1$ the extra term is positive, so $F_0$ tends to be large
-        \item The test is one-sided: only large values of $F_0$ reject
-    \end{itemize}
 \end{frame}
 
 
@@ -266,6 +284,7 @@
     \begin{itemize}
         \item This is a \emph{marginal} (partial) test: it assesses the contribution of $x_j$ given that all the other regressors are already in the model
         \item Changing the other regressors in the model changes the test
+        \item If we do not reject $H_0$, the data do not show that $x_j$ is needed once the other regressors are in the model. $x_j$ may still be related to $y$ on its own
     \end{itemize}
 \end{frame}
 
@@ -361,6 +380,8 @@ summary(lm(time ~ cases + distance, data = delivery))
 \end{frame}
 
 
+% Keep the heading with its table in the article
+\mode<article>{\Needspace{16\baselineskip}}
 \begin{frame}{Explaining the output}
     \begin{center}
         \mode<presentation>{\footnotesize}
@@ -443,6 +464,7 @@ summary(lm(time ~ cases + distance, data = delivery))
             \bottomrule
         \end{tabular}
     \end{center}
+    We are 95\% confident that, for a fixed distance, one more case is associated with $1.26$ to $1.97$ more minutes on average.
 \end{frame}
 
 
@@ -518,7 +540,7 @@ summary(lm(time ~ cases + distance, data = delivery))
     \begin{align*}
         \hat y_0 = \bx_0'\hat{\bbeta}
     \end{align*}
-    estimates both $\E[y \mid \bx_0]$ and the new observation $y_0$.
+    estimates the mean $\E[y \mid \bx_0]$ and predicts the new observation $y_0$.
     \begin{align*}
         \bx_0 = (1, 8, 275)' \;\Rightarrow\; \hat y_0 = 2.3412 + 1.6159(8) + 0.014385(275) = 19.22 \text{ min}
     \end{align*}
@@ -526,29 +548,35 @@ summary(lm(time ~ cases + distance, data = delivery))
 
 
 \begin{frame}{Variance of $\hat y_0$ and its distribution}
+    Lecture~4 gave the rule $\Var(\mathbf{B}\bz) = \mathbf{B}\,\Var(\bz)\,\mathbf{B}'$. Since $\hat y_0 = \bx_0'\hat{\bbeta}$, we use it with $\mathbf{B} = \bx_0'$ and $\bz = \hat{\bbeta}$:
     \[
-        \Var(\hat y_0) = \sigma^2\, \bx_0'(\bX'\bX)^{-1}\bx_0
+        \Var(\hat y_0) = \bx_0'\,\Var(\hat{\bbeta})\,\bx_0 = \sigma^2 h_{00}, \qquad h_{00} = \bx_0'(\bX'\bX)^{-1}\bx_0
     \]
+    $h_{00}$ is the MLR version of $h(x_0)$ in Lecture~2. It depends only on $\bx_0$ and the observed regressors.
 
+    \svspace{0.5em}
+
+    $\hat{\bbeta}$ is normal and independent of $\MSRes$, so $\hat y_0$ is too. Therefore
     \[
-        \frac{\hat y_0 - \E[y \mid \bx_0]}{\sqrt{\MSRes\, \bx_0'(\bX'\bX)^{-1}\bx_0}} \sim t_{n-p}
+        \frac{\hat y_0 - \E[y \mid \bx_0]}{\sqrt{\MSRes\, h_{00}}} \sim t_{n-p}
     \]
 \end{frame}
 
 
 \begin{frame}{Confidence interval on the mean response}
     \begin{align*}
-        \hat y_0 \pm t_{\alpha/2,\,n-p}\sqrt{\MSRes\, \bx_0'(\bX'\bX)^{-1}\bx_0}
+        \hat y_0 \pm t_{\alpha/2,\,n-p}\sqrt{\MSRes\, h_{00}}
     \end{align*}
 \end{frame}
 
 
 \begin{frame}{Delivery time data at $\bx_0 = (1, 8, 275)'$}
-    Here $\bx_0'(\bX'\bX)^{-1}\bx_0 = 0.05397$.
+    Here $h_{00} = \bx_0'(\bX'\bX)^{-1}\bx_0 = 0.05397$.
     \begin{align*}
         \text{half-width} &= 2.074\sqrt{10.6242 \times 0.05397} = 1.570 \\
         \text{95\% CI} &= 19.22 \pm 1.57 = (17.65,\, 20.79)
     \end{align*}
+    We are 95\% confident that the mean time for all deliveries with $8$ cases and $275$ ft is between $17.65$ and $20.79$ minutes.
 \end{frame}
 
 
@@ -557,24 +585,33 @@ summary(lm(time ~ cases + distance, data = delivery))
 
 
 \begin{frame}{The forecast error for a new observation}
-    \begin{align*}
-        y_0 = \bx_0'\bbeta + \varepsilon_0, \qquad \varepsilon_0 \sim N(0,\sigma^2), \quad \varepsilon_0 \perp \hat{\bbeta}
-    \end{align*}
-    \begin{align*}
-        y_0 - \hat y_0 &\sim N\!\left(0,\; \sigma^2\left[1 + \bx_0'(\bX'\bX)^{-1}\bx_0\right]\right)
-    \end{align*}
+    \mode<presentation>{\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}}
+    The new observation is $y_0 = \bx_0'\bbeta + \varepsilon_0$ with $\varepsilon_0 \sim N(0,\sigma^2)$, so
+    \[
+        y_0 - \hat y_0 = (\bx_0'\bbeta - \hat y_0) + \varepsilon_0
+    \]
+    The new delivery is independent of the data used in the fit, so $\varepsilon_0$ is independent of $\hat y_0$ and the variances add:
+    \[
+        \Var(y_0 - \hat y_0) = \Var(\hat y_0) + \Var(\varepsilon_0) = \sigma^2 h_{00} + \sigma^2 = \sigma^2(1 + h_{00})
+    \]
+    Both parts are normal with mean zero, so
+    \[
+        y_0 - \hat y_0 \sim N\!\left(0,\; \sigma^2(1 + h_{00})\right)
+    \]
     The extra $\sigma^2$ is the variance of the new observation's own noise $\varepsilon_0$.
 \end{frame}
 
 
 \begin{frame}{Prediction interval}
+    As for the mean response, replacing $\sigma^2$ with $\MSRes$ gives a $t_{n-p}$ distribution, so the interval is
     \begin{align*}
-        \hat y_0 \pm t_{\alpha/2,\,n-p}\sqrt{\MSRes\left[1 + \bx_0'(\bX'\bX)^{-1}\bx_0\right]}
+        \hat y_0 \pm t_{\alpha/2,\,n-p}\sqrt{\MSRes(1 + h_{00})}
     \end{align*}
     \begin{align*}
         \text{Delivery time data: half-width} &= 2.074\sqrt{10.6242 \times 1.05397} = 6.94 \\
         \text{95\% PI} &= 19.22 \pm 6.94 = (12.28,\, 26.16)
     \end{align*}
+    One such delivery is predicted to take between $12.28$ and $26.16$ minutes.
 \end{frame}
 
 
@@ -585,8 +622,8 @@ summary(lm(time ~ cases + distance, data = delivery))
             \toprule
              & Target & Variance term inside $\sqrt{\cdot}$ & Delivery data at $\bx_0$ \\
             \midrule
-            CI & $\E[y \mid \bx_0]$ & $\bx_0'(\bX'\bX)^{-1}\bx_0$ & $(17.65,\, 20.79)$ \\
-            PI & $y_0$ & $1 + \bx_0'(\bX'\bX)^{-1}\bx_0$ & $(12.28,\, 26.16)$ \\
+            CI & $\E[y \mid \bx_0]$ & $h_{00}$ & $(17.65,\, 20.79)$ \\
+            PI & $y_0$ & $1 + h_{00}$ & $(12.28,\, 26.16)$ \\
             \bottomrule
         \end{tabular}
     \end{center}
@@ -599,7 +636,7 @@ summary(lm(time ~ cases + distance, data = delivery))
     \pause
 
     \begin{itemize}
-        \item $\bx_0'(\bX'\bX)^{-1}\bx_0 \to 0$, so the CI shrinks to a point: we learn the mean exactly
+        \item $h_{00} \to 0$, so the CI shrinks to a point: we learn the mean exactly
         \item The PI does not shrink to a point: it tends to $\E[y \mid \bx_0] \pm z_{\alpha/2}\sigma$, because a new observation still carries its own noise $\varepsilon_0$
     \end{itemize}
 \end{frame}
@@ -663,16 +700,16 @@ predict(fit, new, interval = "prediction")
 
 
 \begin{frame}{Regressor variable hull}
+    Is $\bx_0$ far from the data? For observation $i$, the same formula gives $h_{ii} = \bx_i'(\bX'\bX)^{-1}\bx_i$, the $i$th diagonal element of the hat matrix $\bH$. The largest of these, $h_{\max}$, belongs to the most extreme observation.
     \begin{columns}[T]
-        \column{0.4\textwidth}
-        Define $h_{00} = \bx_0'(\bX'\bX)^{-1}\bx_0$ and let $h_{\max}$ be the largest diagonal element of the hat matrix $\bX(\bX'\bX)^{-1}\bX'$.
+        \column{0.5\textwidth}
         \begin{itemize}
             \item $h_{00} > h_{\max}$: $\bx_0$ is an extrapolation
             \item $h_{00} \le h_{\max}$: $\bx_0$ is no farther out than the most extreme observation, but it can still lie outside the dashed polygon around the data, so check the plot too
         \end{itemize}
-        \column{0.58\textwidth}
+        \column{0.48\textwidth}
         \begin{center}
-            \mode<presentation>{\includegraphics[width=\linewidth]{figures/fig-data-region.pdf}}
+            \mode<presentation>{\includegraphics[width=.96\linewidth]{figures/fig-data-region.pdf}}
             \mode<article>{\includegraphics[width=.6\linewidth]{figures/fig-data-region.pdf}}
         \end{center}
     \end{columns}
@@ -719,4 +756,91 @@ predict(fit, new, interval = "prediction")
         \end{tabular}
     \end{center}
     with $h_{00} = \bx_0'(\bX'\bX)^{-1}\bx_0$.
+\end{frame}
+
+
+
+\appendix
+
+
+\section{Distributions of the Sums of Squares}
+
+
+\begin{frame}{New coordinates for the errors}
+    \mode<presentation>{\small\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}}
+    \proofnote{The $t$ and $F$ results in this lecture need the distributions of $\SSRes$ and $\SSR$. Lecture~2 found them for SLR by describing the errors with new coordinates. The proofs below do the same for MLR.}
+    \svspace{0.35em}
+
+    Choose $n$ vectors $\mathbf{q}_1,\dots,\mathbf{q}_n$ of length one, each orthogonal to all the others, such that
+    \begin{itemize}
+        \item $\mathbf{q}_1 = \bone/\sqrt n$, where $\bone$ is the column of ones in $\bX$
+        \item $\mathbf{q}_1,\dots,\mathbf{q}_p$ are linear combinations of the $p$ columns of $\bX$
+        \item $\mathbf{q}_{p+1},\dots,\mathbf{q}_n$ are orthogonal to every column of $\bX$
+    \end{itemize}
+    Let $a_i = \mathbf{q}_i'\bvarepsilon/\sigma$. Each $a_i$ is normal with mean zero, and
+    \[
+        \Cov(a_i, a_j) = \mathbf{q}_i'\mathbf{q}_j
+    \]
+    This is $1$ when $i = j$ and $0$ otherwise. So $a_1,\dots,a_n$ are independent $N(0,1)$ variables, and $\bvarepsilon = \sigma\sum_{i=1}^n a_i\mathbf{q}_i$.
+\end{frame}
+
+
+\begin{frame}{The distribution of $\SSRes$}
+    \mode<presentation>{\small\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}}
+    \linktarget{app-ssres}\proofnote{``Estimating $\sigma^2$'' says that $\SSRes/\sigma^2 \sim \chi^2_{n-p}$ and that $\MSRes$ is independent of $\hat{\bbeta}$. The proof shows that $\SSRes$ and $\hat{\bbeta}$ depend on different coordinates.}
+    \svspace{0.35em}
+
+    From Lecture~4, $\be = (\bI-\bH)\bvarepsilon$ and $\bH\bX = \bX$. So $\bH\mathbf{q}_i = \mathbf{q}_i$ for $i \le p$, and $\bH\mathbf{q}_i = \bX(\bX'\bX)^{-1}\bX'\mathbf{q}_i = \bzero$ for $i > p$. Only the last $n-p$ terms remain in the residuals:
+    \[
+        \be = \sigma\sum_{i=p+1}^n a_i\mathbf{q}_i
+        \quad\Longrightarrow\quad
+        \frac{\SSRes}{\sigma^2} = \frac{\be'\be}{\sigma^2} = \sum_{i=p+1}^n a_i^2 \sim \chi^2_{n-p}
+    \]
+    The estimator uses only the first $p$ terms, because $\bX'\mathbf{q}_i = \bzero$ for $i > p$:
+    \[
+        \hat{\bbeta} = \bbeta + (\bX'\bX)^{-1}\bX'\bvarepsilon = \bbeta + \sigma\sum_{i=1}^p a_i(\bX'\bX)^{-1}\bX'\mathbf{q}_i
+    \]
+    The two groups of $a_i$ are independent, so $\SSRes$ and $\MSRes$ are independent of $\hat{\bbeta}$.
+\end{frame}
+
+
+\begin{frame}{The distribution of $\SSR$ under $H_0$}
+    \mode<presentation>{\small\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}}
+    \linktarget{app-ssreg}\proofnote{What remains for ``Distributional results'' is $\SSR$ when all slopes are zero. It uses the coordinates $a_2,\dots,a_p$.}
+    \svspace{0.35em}
+
+    Under $H_0$, $\by = \beta_0\bone + \bvarepsilon$. Since $\bH\bone = \bone$,
+    \[
+        \hat{\by} = \bH\by = \beta_0\bone + \bH\bvarepsilon = \beta_0\bone + \sigma\sum_{i=1}^p a_i\mathbf{q}_i
+    \]
+    The mean of the responses uses only the first coordinate:
+    \[
+        \bar y\,\bone = \beta_0\bone + \bar\varepsilon\,\bone = \beta_0\bone + \sigma a_1\mathbf{q}_1
+    \]
+    Subtracting removes the terms in $\beta_0$ and $a_1$, which leaves $p-1 = k$ terms:
+    \[
+        \hat{\by} - \bar y\,\bone = \sigma\sum_{i=2}^p a_i\mathbf{q}_i
+        \quad\Longrightarrow\quad
+        \frac{\SSR}{\sigma^2} = \sum_{i=2}^p a_i^2 \sim \chi^2_k
+    \]
+    $\SSRes$ uses only $a_{p+1},\dots,a_n$, so $\SSR$ and $\SSRes$ are independent.
+\end{frame}
+
+
+\begin{frame}{The expected value of $\MSR$}
+    \mode<presentation>{\small\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}}
+    \linktarget{app-emsr}\proofnote{If some slopes are not zero, $\SSR$ has an extra part. This gives the claim about $\E[\MSR]$ in ``What would we expect if all slopes were zero?''}
+    \svspace{0.35em}
+
+    Let $\bbeta^* = (\beta_1,\dots,\beta_k)'$, and let $\bX_c$ contain the $k$ regressor columns, each with its mean subtracted. The formula for $\hat{\by} - \bar y\,\bone$ in the previous proof then becomes
+    \[
+        \hat{\by} - \bar y\,\bone = \bX_c\bbeta^* + \sigma\sum_{i=2}^p a_i\mathbf{q}_i
+    \]
+    Square both sides and take expectations. $\E[a_i] = 0$ removes the cross terms, and $\E[a_i^2] = 1$:
+    \[
+        \E[\SSR] = \bbeta^{*\prime}\bX_c'\bX_c\bbeta^* + k\sigma^2
+        \quad\Longrightarrow\quad
+        \E[\MSR] = \sigma^2 + \frac{\bbeta^{*\prime}\bX_c'\bX_c\bbeta^*}{k}
+    \]
+    The extra term is a sum of squares divided by $k$, so it is never negative. It is zero only when all slopes are zero, because no regressor is a linear combination of the others and the intercept. For SLR it is $\beta_1^2 S_{xx}$.
 \end{frame}
