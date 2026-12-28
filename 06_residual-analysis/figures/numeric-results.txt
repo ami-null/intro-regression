@@ -4,6 +4,10 @@ DELIVERY TIME DATA   |   time in minutes, distance in feet
          n          p      SSRes      MSRes  sigma_hat      PRESS
  25.000000   3.000000 233.731677  10.624167   3.259473 459.039315
 
+PRESS with cases only, and with cases and distance
+         cases cases_distance
+      733.5500       459.0393
+
 Leverage cutoff 2p/n and the observations above it
    cutoff        h9       h22
 0.2400000 0.4982922 0.3915752
@@ -58,6 +62,10 @@ fitted    negative positive
   (0,20]         4       10
   (20,60]        8        2
   (60,80]        0        1
+
+Mean square of the studentized residuals by fitted value
+    (0,20]    (20,60]    (60,80]
+ 0.3818275  1.4001849 10.3282712
 
 SS_Res of the fitted model, and with squared and interaction terms added
             linear quadratic

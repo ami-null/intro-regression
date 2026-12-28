@@ -49,6 +49,11 @@ ti  <- e / sqrt(s2i * (1 - h))                  # R-student (R: rstudent)
 press <- sum(pe^2)                              # 459.04
 press
 
+# PRESS for the model with cases only, for comparison: 733.55
+fit_cases <- lm(y ~ x1, data = delivery)
+press_cases <- sum((resid(fit_cases) / (1 - hatvalues(fit_cases)))^2)
+press_cases
+
 # Agreement with the built-in functions
 # (note the naming: R's rstandard() is the studentized residual r_i,
 #  R's rstudent() is the R-student residual t_i)
@@ -192,12 +197,7 @@ res_plot <- function(fv, res) {
     abline(h = 0, lty = 2)
 }
 
-f <- sort(runif(m, 5, 30))
-save_pdf("pat-ok",     res_plot(f, rnorm(m)))
-save_pdf("pat-funnel", res_plot(f, rnorm(m, sd = f / 12)))
-
-p_hat <- sort(runif(m, 0.05, 0.95))
-save_pdf("pat-bow", res_plot(p_hat, rnorm(m, sd = 0.2 * sqrt(p_hat * (1 - p_hat)))))
+invisible({ runif(m); rnorm(2 * m); runif(m); rnorm(m) })    # unused draws, keep the plots below unchanged
 
 x_nl  <- runif(m, 0, 10)
 y_nl  <- 2 + 5 * x_nl - 0.3 * x_nl^2 + rnorm(m, sd = 0.7)
@@ -263,6 +263,12 @@ save_pdf("q-review-2", curve_q(12, -0.6, 3))                                # cu
 save_pdf("q-review-3", funnel_q(100, 300, function(x) 15))                  # satisfactory
 save_pdf("q-review-4", funnel_q(100, 300, function(x) 0.15 * (x - 80)))     # spread grows
 
+# The patterns as they are first shown: satisfactory, funnel, double bow
+set.seed(21)
+save_pdf("pat-ok",     funnel_q(5, 30, function(x) 1))
+save_pdf("pat-funnel", funnel_q(5, 30, function(x) 0.15 * (x - 3)))
+save_pdf("pat-bow",    bow_q(40))
+
 
 # ---------------------------------------------------------------------------
 # 6. Soft drink sales data: Durbin-Watson test
@@ -308,6 +314,9 @@ results <- capture.output({
     print(coef(fit))
     print(c(n = n, p = p, SSRes = sum(e^2), MSRes = mse, sigma_hat = sqrt(mse), PRESS = press))
 
+    cat("\nPRESS with cases only, and with cases and distance\n")
+    print(c(cases = press_cases, cases_distance = press))
+
     cat("\nLeverage cutoff 2p/n and the observations above it\n")
     print(c(cutoff = 2 * p / n, setNames(h, paste0("h", seq_len(n)))[h > 2 * p / n]))
 
@@ -329,6 +338,9 @@ results <- capture.output({
     cat("\nSigns of the residuals by fitted value\n")
     print(table(fitted = cut(fitted(fit), c(0, 20, 60, 80)),
                 sign = ifelse(resid(fit) > 0, "positive", "negative")))
+
+    cat("\nMean square of the studentized residuals by fitted value\n")
+    print(tapply(r^2, cut(fitted(fit), c(0, 20, 60, 80)), mean))
 
     cat("\nSS_Res of the fitted model, and with squared and interaction terms added\n")
     print(rbind("all 25" = c(linear = deviance(fit), quadratic = deviance(lm(quadratic, data = delivery))),
