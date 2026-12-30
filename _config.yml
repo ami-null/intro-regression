@@ -1,29 +1,39 @@
 title: Regression Analysis
 description: ""
-show_title: false
+show_title: true
 show_description: false
 theme_toggle: true
 
 remote_theme: ami-null/simple-ghp-theme
 plugins:
   - jekyll-remote-theme
-  
+  - jekyll-readme-index
+  - jekyll-default-layout
+
+titles_from_headings:
+  enabled: false
+
 header:
   floating: false   # false = plain full-width bar
   sticky: true      # false = scrolls away instead of staying pinned
+  nav_align: right  # center | right
 
 #favicon:
 
 #font:
 #  name:
 
-#nav_links:
-#  - text: Course GitHub Repo
-#    url: https://github.com/ami-null/intro-regression
+nav_links:
+  - text: Md. Aminul Islam Shazid
+    url: https://github.com/ami-null
+    sticky: true    # stays visible on small screens
 
 toc:
   enabled: false
   position: right
+
+syntax_highlighting:
+  enabled: false
 
 math:
   enabled: true
