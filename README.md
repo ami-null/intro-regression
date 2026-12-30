@@ -46,3 +46,7 @@ Download link for each lecture is given below (work in progress).
 | 13-15 | Weighted Least Squares, Polynomial, Nonlinear and Robust Regression | [Download](https://raw.githubusercontent.com/ami-null/intro-regression/main/13-15_wls_non-linear_robust/13-15_wls_non-linear_robust_presentation.pdf) | [Download](https://raw.githubusercontent.com/ami-null/intro-regression/main/13-15_wls_non-linear_robust/13-15_wls_non-linear_robust_article.pdf) |
 
 <!-- LECTURES:END -->
+
+## License
+
+&copy; 2026 Md. Aminul Islam Shazid. The course materials are licensed under the [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License](https://creativecommons.org/licenses/by-nc-sa/4.0/) (CC BY-NC-SA 4.0). The full text is in the [LICENSE](https://github.com/ami-null/intro-regression/blob/main/LICENSE) file.
