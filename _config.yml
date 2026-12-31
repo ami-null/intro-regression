@@ -17,6 +17,8 @@ header:
   sticky: true      # false = scrolls away instead of staying pinned
   layout: inside    # inside | outside | full
 
+max_width: 1000px    # width of the content column; theme default is 800px
+
 #favicon:
 
 #font:
