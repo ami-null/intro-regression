@@ -15,7 +15,7 @@ titles_from_headings:
 
 header:
   sticky: true      # false = scrolls away instead of staying pinned
-  layout: full      # inside | outside | full
+  layout: inside    # inside | outside | full
 
 #favicon:
 
@@ -29,7 +29,6 @@ nav_links:
 
 toc:
   enabled: false
-  position: right
 
 syntax_highlighting:
   enabled: false
