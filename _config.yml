@@ -14,9 +14,8 @@ titles_from_headings:
   enabled: false
 
 header:
-  floating: false   # false = plain full-width bar
   sticky: true      # false = scrolls away instead of staying pinned
-  nav_align: right  # center | right
+  layout: full      # inside | outside | full
 
 #favicon:
 
