@@ -29,7 +29,7 @@
     \end{center}
     \begin{itemize}
         \item The distance effect drops by 28\%, more than one standard error ($0.0041$ against $\se(\hat\beta_2)=0.0036$).
-        \item One delivery out of 25 moves a conclusion that a $t$-test called highly significant ($p=0.0006$).
+        \item Distance is still significant without observation 9 ($p\approx0.0016$ against $0.0006$ with all 25), but one delivery out of 25 changes how large its effect is.
     \end{itemize}
     We need tools that find such points \emph{without} refitting the model $n$ times by hand.
 \end{frame}
@@ -98,12 +98,12 @@
             \draw (0,0) -- (-0.35,-0.6) -- (0.35,-0.6) -- cycle;
             \fill (0,0) circle (1.5pt);
             \node[anchor=north] at (0,-0.65) {pivot $(\bar x,\bar y)$};
-            % push: the residual
-            \draw[->, very thick, orange!85!black] (4.5,0.05) -- (4.5,1.5);
+            % push: the residual, measured from the solid line (at x = 4.5 its height is 0.55)
+            \draw[->, very thick, orange!85!black] (4.5,0.58) -- (4.5,1.5);
             \fill[orange!85!black] (4.5,1.65) circle (3pt);
             \node[anchor=south, orange!85!black] at (4.5,1.8) {\textbf{push}: residual $e_i$};
             % lever arm: the leverage
-            \draw[dotted] (4.5,0) -- (4.5,-1.5);
+            \draw[dotted] (4.5,0.55) -- (4.5,-1.5);
             \draw[dotted] (0,-0.6) -- (0,-0.68);
             \draw[dotted] (0,-1.05) -- (0,-1.5);
             \draw[|<->|, thick, blue!70!black] (0,-1.5) -- (4.5,-1.5);
@@ -242,7 +242,7 @@
         \]
         twice its fair share.
         \item $3p/n$ is a stricter alternative; $h_{ii}>0.5$ is very high leverage whatever $n$ and $p$ are.
-        \item In small samples with many parameters $2p/n$ flags many points, so treat it as a screen, not a verdict.
+        \item When $n$ is small relative to $p$, the rule flags few points, and none at all once $2p/n\ge1$, because $h_{ii}\le1$. Treat it as a screen, not a verdict.
     \end{itemize}
 \end{frame}
 
@@ -279,7 +279,7 @@
 \begin{frame}{Why Raw Residuals Hide Outliers}
     \begin{itemize}
         \item $\Var(e_i)=\sigma^2(1-h_{ii})$: the larger the leverage, the smaller the residual tends to be.
-        \item A high-leverage point pulls the fit towards itself, then looks as if it fits well. This is \textbf{masking}.
+        \item A high-leverage point pulls the fit towards itself, then looks as if it fits well.
         \item A suspect who sits on their own jury. Two fixes:
         \begin{enumerate}
             \item Divide by $\sqrt{1-h_{ii}}$: the studentized residual $r_i=e_i/\sqrt{\MSRes(1-h_{ii})}$.
@@ -432,21 +432,34 @@
         \end{tabular}
     \end{center}
     \begin{itemize}
-        \item The seesaw in a formula: a large $D_i$ needs a large residual \emph{and} a non-trivial leverage.
-        \item A point of average leverage needs $r_i^2/p\approx7.3$, i.e.\ $|r_i|\approx4.7$, to reach $D_i=1$. At $h_{ii}=0.5$, $|r_i|\approx1.7$ is enough.
+        \item This is the seesaw in a formula. Either factor can make $D_i$ large, unless the other one is close to zero.
+        \item A point of average leverage needs $r_i^2/p\approx7.3$, i.e.\ $|r_i|\approx4.7$, to reach $D_i=1$. At $h_{ii}=0.5$, $|r_i|\approx1.7$ is enough, and at $h_{ii}=0.9$, $|r_i|\approx0.6$.
     \end{itemize}
 \end{frame}
 
 
+% \begin{frame}{How Large a Cook's $D$ Is Large?}
+%     A joint confidence region for all of $\bbeta$, the multivariate version of a confidence interval, is the ellipsoid of $\bbeta$ values with
+%     \[
+%     \frac{(\bbeta-\hat{\bbeta})'\,\bX'\bX\,(\bbeta-\hat{\bbeta})}{p\,\MSRes}\le F_{\alpha,p,n-p}.
+%     \]
+%     $D_i$ is the same quantity at $\bbeta=\hat{\bbeta}_{(i)}$.
+%     \begin{itemize}
+%         \item $D_i=F_{0.5,p,n-p}\approx1$: deleting point $i$ moves the estimate to the edge of a 50\% confidence region. One point shifts $\hat{\bbeta}$ as much as typical sampling noise does.
+%         \item Usual rule: $D_i>1$ is influential. Many software packages also mark $D_i>4/n$ as worth a look.
+%     \end{itemize}
+% \end{frame}
+
+
 \begin{frame}{How Large a Cook's $D$ Is Large?}
-    A joint confidence region for all of $\bbeta$, the multivariate version of a confidence interval, is the ellipsoid of $\bbeta$ values with
+    The denominator of $D_i$ tells us what to compare it with. Since $\Var(\hat{\by})=\sigma^2\bH$,
     \[
-    \frac{(\bbeta-\hat{\bbeta})'\,\bX'\bX\,(\bbeta-\hat{\bbeta})}{p\,\MSRes}\le F_{\alpha,p,n-p}.
+    \sum_{j=1}^n\Var(\hat y_j)=\sigma^2\tr(\bH)=p\,\sigma^2 ,
     \]
-    $D_i$ is the same quantity at $\bbeta=\hat{\bbeta}_{(i)}$.
+    and $p\,\MSRes$ estimates this total.
     \begin{itemize}
-        \item $D_i=F_{0.5,p,n-p}\approx1$: deleting point $i$ moves the estimate to the edge of a 50\% confidence region. One point shifts $\hat{\bbeta}$ as much as typical sampling noise does.
-        \item Usual rule: $D_i>1$ is influential. Many software packages also mark $D_i>4/n$ as worth a look.
+        \item $D_i=1$ means that deleting one point moves the fitted values about as much as sampling variability does.
+        \item The usual rule is that a point with $D_i>1$ is influential. Many software packages also mark $D_i>4/n$ as worth a look.
     \end{itemize}
 \end{frame}
 
@@ -460,7 +473,7 @@
                 \[
                 D_9=\frac{3.214^2}{3}\times\frac{0.498}{0.502}=3.42 .
                 \]
-                Deleting it moves $\hat{\bbeta}$ to the edge of a 96.5\% confidence region.
+                This is far above the cutoff of 1.
                 \item Observation 22:
                 \[
                 D_{22}=\frac{1.450^2}{3}\times\frac{0.392}{0.608}=0.45 .
@@ -613,15 +626,15 @@
 
 
 \begin{frame}{COVRATIO: Does a Point Buy or Cost Precision?}
-    The previous measures look at estimates. COVRATIO looks at their \emph{precision}: the size of the confidence region for $\bbeta$ with and without observation $i$.
+    The previous measures look at estimates. COVRATIO looks at their \emph{precision}. It compares the estimated covariance matrix of $\hat{\bbeta}$ with and without observation $i$.
     \[
     \COVRATIO_i=\frac{\det\bigl[S_{(i)}^2(\bX_{(i)}'\bX_{(i)})^{-1}\bigr]}{\det\bigl[\MSRes(\bX'\bX)^{-1}\bigr]}
     =\frac{\bigl(S_{(i)}^2/\MSRes\bigr)^p}{1-h_{ii}} .
     \]
     \begin{itemize}
-        \item The determinant of a covariance matrix (the \emph{generalized variance}) measures the volume of the confidence ellipsoid.
-        \item $\COVRATIO_i>1$: without point $i$ the region is larger, so the point \emph{improves} precision.
-        \item $\COVRATIO_i<1$: without point $i$ the region is smaller, so the point \emph{degrades} precision.
+        \item The determinant of a covariance matrix (the \emph{generalized variance}) sums up the uncertainty about all the coefficients in one number. The smaller it is, the more precise the estimates.
+        \item $\COVRATIO_i>1$: without point $i$ the generalized variance is larger, so the point \emph{improves} precision.
+        \item $\COVRATIO_i<1$: without point $i$ the generalized variance is smaller, so the point \emph{degrades} precision.
     \end{itemize}
 \end{frame}
 
@@ -643,7 +656,7 @@
         \begin{column}{0.42\textwidth}
             \footnotesize
             \begin{itemize}
-                \item Observation 9: $\COVRATIO_9=0.172/0.502=0.34$, where $0.172=(5.91/10.62)^3$. Its leverage would double the precision, but its residual more than cancels that.
+                \item Observation 9: $\COVRATIO_9=0.172/0.502=0.34$, where $0.172=(5.905/10.624)^3$. Its leverage would double the precision, but its residual more than cancels that.
                 \item Observation 22: $\COVRATIO_{22}=0.850/0.608=1.40$. High leverage and a moderate residual: it \emph{improves} precision.
                 \item Observation 16 ($1.37$) is just above the upper limit.            \end{itemize}
         \end{column}
@@ -664,7 +677,7 @@
     \end{itemize}
     % Answer:
     % - Both at once. It carries real information about large deliveries (it improves precision), but it also changes the estimate, so the conclusion about the cases slope depends on it.
-    % - Yes. Cook's D measures how far the estimate moves; COVRATIO measures how the uncertainty changes. A high-leverage point with a moderate residual can do both: shift the estimate and shrink the confidence region.
+    % - Yes. Cook's D measures how far the estimate moves; COVRATIO measures how the uncertainty changes. A high-leverage point with a moderate residual can do both: shift the estimate and improve the precision.
     % - Influence is not the same as harm. The measures answer different questions.
 \end{frame}
 
@@ -674,49 +687,54 @@
 
 \begin{frame}{All Measures for the Flagged Points}
     \begin{center}
-        \footnotesize
-        \setlength{\tabcolsep}{5pt}
-        \begin{tabular}{rrrrrrrr}
+        \scriptsize
+        \setlength{\tabcolsep}{3pt}
+        \begin{tabular}{rrrrrrrrr}
             \toprule
-            $i$ & $h_{ii}$ & $t_i$ & $D_i$ & $\DFFITS_i$ & \multicolumn{2}{c}{$\DFBETAS$} & $\COVRATIO_i$ \\
-            & & & & & cases & distance & \\
+            $i$ & $h_{ii}$ & $t_i$ & $D_i$ & $\DFFITS_i$ & \multicolumn{3}{c}{$\DFBETAS$} & $\COVRATIO_i$ \\
+            & & & & & intercept & cases & distance & \\
             \midrule
-            Cutoff & 0.24 & 3.53 & 1 & 0.69 & 0.4 & 0.4 & $[0.64,1.36]$ \\
+            Cutoff & 0.24 & 3.53 & 1 & 0.69 & 0.4 & 0.4 & 0.4 & $[0.64,1.36]$ \\
             \midrule
-            9 & \textbf{0.498} & \textbf{4.311} & \textbf{3.419} & \textbf{4.296} & \textbf{0.929} & \textbf{1.508} & \textbf{0.342} \\
-            22 & \textbf{0.392} & $-1.490$ & 0.451 & $\mathbf{-1.195}$ & $\mathbf{-1.025}$ & \textbf{0.573} & \textbf{1.398} \\
-            1 & 0.102 & $-1.696$ & 0.100 & $-0.571$ & \textbf{0.411} & $\mathbf{-0.435}$ & 0.871 \\
-            24 & 0.121 & $-1.542$ & 0.102 & $-0.571$ & \textbf{0.405} & $\mathbf{-0.465}$ & 0.948 \\
-            20 & 0.102 & $-1.997$ & 0.132 & $-0.672$ & $-0.215$ & $-0.093$ & 0.760 \\
+            9 & \textbf{0.498} & \textbf{4.311} & \textbf{3.419} & \textbf{4.296} & $\mathbf{-2.576}$ & \textbf{0.929} & \textbf{1.508} & \textbf{0.342} \\
+            22 & \textbf{0.392} & $-1.490$ & 0.451 & $\mathbf{-1.195}$ & 0.399 & $\mathbf{-1.025}$ & \textbf{0.573} & \textbf{1.398} \\
+            1 & 0.102 & $-1.696$ & 0.100 & $-0.571$ & $-0.187$ & \textbf{0.411} & $\mathbf{-0.435}$ & 0.871 \\
+            24 & 0.121 & $-1.542$ & 0.102 & $-0.571$ & $-0.120$ & \textbf{0.405} & $\mathbf{-0.465}$ & 0.948 \\
+            4 & 0.085 & 1.639 & 0.078 & 0.501 & \textbf{0.452} & 0.088 & $-0.273$ & 0.876 \\
+            16 & 0.166 & $-0.218$ & 0.003 & $-0.097$ & $-0.003$ & 0.064 & $-0.084$ & \textbf{1.369} \\
             \bottomrule
         \end{tabular}
     \end{center}
+    \mode<presentation>{\small}
     \begin{itemize}
         \item Bold: beyond the cutoff. Observation 9 fails every check; observation 22 is a high-leverage point that moves the slopes but fits reasonably well.
-        \item The others cross at most one screening cutoff, and only just.
+        \item Observations 1, 24, 4 and 16 cross only a DFBETAS or COVRATIO cutoff, and by a small margin.
     \end{itemize}
 \end{frame}
 
 
 \begin{frame}{Refitting Without the Flagged Points}
     \begin{center}
-        \small
-        \begin{tabular}{lccc}
+        \scriptsize
+        \setlength{\tabcolsep}{3pt}
+        \begin{tabular}{@{}lcccc@{}}
             \toprule
-            & All ($n=25$) & Without 9 & Without 9 and 22 \\
+            & All ($n=25$) & Without 9 & Without 22 & Without 9, 22 \\
             \midrule
-            $\hat\beta_0$ & 2.341 (1.097) & 4.447 (0.952) & 4.643 (1.126) \\
-            $\hat\beta_1$ (cases) & 1.616 (0.171) & 1.498 (0.130) & 1.456 (0.180) \\
-            $\hat\beta_2$ (distance) & 0.0144 (0.0036) & 0.0103 (0.0029) & 0.0106 (0.0030) \\
-            $\MSRes$ & 10.62 & 5.90 & 6.16 \\
-            $R^2$ & 0.960 & 0.949 & 0.907 \\
+            $\hat\beta_0$ & 2.341 (1.097) & 4.447 (0.952) & 1.916 (1.105) & 4.643 (1.126) \\
+            $\hat\beta_1$ (cases) & 1.616 (0.171) & 1.498 (0.130) & 1.786 (0.202) & 1.456 (0.180) \\
+            $\hat\beta_2$ (distance) & 0.0144 (0.0036) & 0.0103 (0.0029) & 0.0124 (0.0038) & 0.0105 (0.0030) \\
+            $\MSRes$ & 10.62 & 5.90 & 10.07 & 6.16 \\
+            $R^2$ & 0.960 & 0.949 & 0.956 & 0.907 \\
             \bottomrule
         \end{tabular}
     \end{center}
+    \mode<presentation>{\small}
     Standard errors in parentheses.
     \begin{itemize}
         \item Dropping 9: the distance effect falls by 28\%, and $\MSRes$ almost halves.
-        \item Also dropping 22: the coefficients barely move, but the standard errors \emph{grow} ($\COVRATIO_{22}>1$).
+        \item Dropping only 22 raises the cases slope by about one standard error, and the standard errors \emph{grow} ($\COVRATIO_{22}>1$).
+        \item Once 9 is out, dropping 22 as well barely moves the coefficients, but the standard errors grow again.
     \end{itemize}
 \end{frame}
 
@@ -725,8 +743,8 @@
     \begin{itemize}
         \item Observation 9 is the main source of influence. The model without it gives a smaller distance effect and a larger intercept.
         \item $R^2$ falls although the fit gets \emph{better} ($\MSRes$ halves). Observations 9 and 22 stretch the range of $y$ and so inflate $\SST$. A high $R^2$ can be bought by a few extreme points.
-        \item Both fits agree that cases and distance matter. The conclusions that change are \emph{how much} distance matters, and predictions for large routes.
-        \item Dropping 22 as well costs precision and changes little: there is no reason to remove it.
+        \item All four fits agree that cases and distance matter. The conclusions that change are \emph{how much} distance matters, and predictions for large routes.
+        \item Observation 22 matters mainly for the cases slope, and dropping it costs precision. Its residual is moderate, so there is no reason to remove it.
     \end{itemize}
 \end{frame}
 
@@ -760,6 +778,7 @@
         \item \textbf{Robust regression} gives each point a weight between 0 and 1. Points with small residuals get full weight; the weight falls as the residual grows.
         \item Huber's method, for example, counts a residual $e$ as $e^2$ while it is small and only as $|e|$ beyond a threshold. Large residuals still count, but they no longer dominate.
         \item The data decide how much to downweight, so no one has to choose which points to delete.
+        \item The weights depend only on the residuals. A high-leverage point can pull the fit so close to itself that its residual is small. It then keeps full weight, and Huber's method gives little protection against it.
     \end{itemize}
     \svspace{0.3em}
     Covered in a later lecture, together with weighted least squares.
@@ -791,13 +810,13 @@
             $h_{ii}$ & Is $\bx_i$ far from the others? & $2p/n$ & 9, 22 \\
             $t_i$ (R-student) & Is $y_i$ far from the others' fit? & $t_{\alpha/(2n),n-p-1}$ & 9 \\
             $D_i$ & Does $\hat{\bbeta}$ move as a whole? & 1 (screen $4/n$) & 9 (22) \\
-            $\DFBETAS_{j,i}$ & Which coefficient moves? & $2/\sqrt n$ & 9, 22 (1, 24) \\
+            $\DFBETAS_{j,i}$ & Which coefficient moves? & $2/\sqrt n$ & 9, 22 (1, 4, 24) \\
             $\DFFITS_i$ & Does $\hat y_i$ move? & $2\sqrt{p/n}$ & 9, 22 \\
-            $\COVRATIO_i$ & Does precision change? & $|\cdot-1|>3p/n$ & 9 ($-$), 22 ($+$) \\
+            $\COVRATIO_i$ & Does precision change? & $|\cdot-1|>3p/n$ & 9 ($-$), 22 ($+$), 16 ($+$) \\
             \bottomrule
         \end{tabular}
     \end{center}
-    All are computed from one fit, using $e_i$, $h_{ii}$ and $S_{(i)}^2$; no refitting is needed.
+    All are computed from the fit to all $n$ observations, so no refitting is needed. $\DFBETAS_{j,i}$ also uses $(\bX'\bX)^{-1}\bX'$. The others need only $e_i$, $h_{ii}$, $\MSRes$ and $S_{(i)}^2$.
 \end{frame}
 
 
