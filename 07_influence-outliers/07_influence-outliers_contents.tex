@@ -147,10 +147,16 @@
         \item In panel (c) the extra point has the same high leverage as in (d), yet the fit hardly changes. Is it harmful, harmless, or helpful?
         \item Panel (b) has a large residual. Why does it not tilt the line?
     \end{itemize}
-    % Answer:
-    % - (c) is helpful: it agrees with the trend and stretches the range of x, so S_xx grows and Var(slope) = sigma^2/S_xx shrinks. A "good" leverage point.
-    % - (b) sits at the pivot x_bar: its push has no lever arm. It lifts the line (intercept) but cannot turn it.
-    % - Leverage is potential influence. It becomes actual influence only when the response disagrees with the rest of the data, as in (d).
+
+    \pause
+
+    \svspace{0.5em}
+
+    It is helpful. The point in panel (c) agrees with the trend and stretches the range of $x$, so $S_{xx}$ grows and $\Var(\hat\beta_1)=\sigma^2/S_{xx}$ shrinks.
+
+    The point in panel (b) sits at $\bar x$, so its push has no lever arm. It lifts the line but cannot turn it.
+
+    Leverage is only \emph{potential} influence. It changes the coefficients noticeably only when the response disagrees with the rest of the data, as in panel (d).
 \end{frame}
 
 
@@ -279,7 +285,7 @@
 \begin{frame}{Why Raw Residuals Hide Outliers}
     \begin{itemize}
         \item $\Var(e_i)=\sigma^2(1-h_{ii})$: the larger the leverage, the smaller the residual tends to be.
-        \item A high-leverage point pulls the fit towards itself, then looks as if it fits well.
+        \item A high-leverage point pulls the fit toward itself, then looks as if it fits well.
         \item A suspect who sits on their own jury. Two fixes:
         \begin{enumerate}
             \item Divide by $\sqrt{1-h_{ii}}$: the studentized residual $r_i=e_i/\sqrt{\MSRes(1-h_{ii})}$.
@@ -377,10 +383,16 @@
         \item The test says observation 9 is very unlikely under the model. Does that justify removing it?
         \item What else could ``unlikely under the model'' mean?
     \end{itemize}
-    % Answer:
-    % - The test rejects "this point follows the same model as the others". Either the point is wrong (recording error, different population) or the model is wrong for that point (e.g. curvature or an interaction that only shows up for very large deliveries).
-    % - Only the first justifies deletion, and only with a reason outside the data. The second calls for a better model.
-    % - Observation 9 is also the only route of its size, so deleting it removes all information about large deliveries. We return to this at the end.
+
+    \pause
+
+    \svspace{0.5em}
+
+    Not by itself. The test rejects the claim that observation 9 follows the same model as the others. A value this extreme can also occur by chance, but that is unlikely here (Bonferroni-adjusted $p\approx0.008$). Otherwise, either the point is wrong, for example a recording error or a delivery from a different population, or the model is wrong there, for example because time does not grow linearly for very large deliveries.
+
+    Only the first justifies deletion, and only with a reason from outside the data. The second calls for a better model.
+
+    Observation 9 is also the only route of its size, so deleting it removes all information about deliveries that large.
 \end{frame}
 
 
@@ -553,10 +565,14 @@
         \item Observations 1 and 24 also cross $2/\sqrt n=0.4$ for both slopes ($0.41$, $-0.44$ and $0.41$, $-0.47$). Should they worry us as much as observations 9 and 22?
         \item With $25\times3=75$ DFBETAS values, how many would you expect to cross a cutoff by chance?
     \end{itemize}
-    % Answer:
-    % - No. They move a slope by less than half a standard error, against 1.5 for observation 9. Their leverage is ordinary (0.10, 0.12) and their R-student is below 2.
-    % - The 2/sqrt(n) cutoff is a screen designed to shrink with n so that something gets flagged even in large samples. With 75 values, a few will cross it by chance.
-    % - Look at the size of the change and at whether it alters a conclusion, not only at whether a cutoff is crossed.
+
+    \pause
+
+    \svspace{0.5em}
+
+    No. They move a slope by less than half a standard error, while observation 9 moves the distance slope by 1.5. Neither has a DFBETAS value above 1 in absolute value, while observations 9 and 22 both do.
+
+    Some values cross the cutoff even when nothing is wrong. In simulations with normal errors and the same 25 routes, six or seven of the 75 values do so on average. Look at the size of the change and at whether it alters a conclusion, not only at whether a cutoff is crossed.
 \end{frame}
 
 
@@ -657,7 +673,7 @@
             \footnotesize
             \begin{itemize}
                 \item Observation 9: $\COVRATIO_9=0.172/0.502=0.34$, where $0.172=(5.905/10.624)^3$. Its leverage would double the precision, but its residual more than cancels that.
-                \item Observation 22: $\COVRATIO_{22}=0.850/0.608=1.40$. High leverage and a moderate residual: it \emph{improves} precision.
+                \item Observation 22: $\COVRATIO_{22}=0.851/0.608=1.40$. High leverage and a moderate residual: it \emph{improves} precision.
                 \item Observation 16 ($1.37$) is just above the upper limit.            \end{itemize}
         \end{column}
         \begin{column}{0.58\textwidth}
@@ -675,10 +691,16 @@
         \item Observation 22 moves the cases slope by one standard error ($\DFBETAS=-1.03$), yet $\COVRATIO_{22}=1.40>1$. Is observation 22 a problem or an asset?
         \item Can a point have a large Cook's $D$ and a $\COVRATIO$ above 1?
     \end{itemize}
-    % Answer:
-    % - Both at once. It carries real information about large deliveries (it improves precision), but it also changes the estimate, so the conclusion about the cases slope depends on it.
-    % - Yes. Cook's D measures how far the estimate moves; COVRATIO measures how the uncertainty changes. A high-leverage point with a moderate residual can do both: shift the estimate and improve the precision.
-    % - Influence is not the same as harm. The measures answer different questions.
+
+    \pause
+
+    \svspace{0.5em}
+
+    It is both. Observation 22 carries real information about large deliveries, so it improves precision. But it also changes how large the cases slope is.
+
+    Yes, a point can have both. Cook's $D$ measures how far the estimates move, and COVRATIO measures how their uncertainty changes. For example, with $p=3$, $h_{ii}=0.9$ and $|r_i|=1$ we get $S_{(i)}^2=\MSRes$, so $D_i=3$ and $\COVRATIO_i=10$.
+
+    Influence is not the same as harm.
 \end{frame}
 
 
@@ -790,9 +812,16 @@
         \item Suppose two discordant points sit close together, far from the rest of the data. Delete one: what happens to the fit, and to the other point's residual?
         \item Can leave-one-out diagnostics miss both?
     \end{itemize}
-    % Answer:
-    % - With one deleted, the other still pulls the fit towards the pair, so the deleted point's y does not look surprising: small t_i and small D_i for both. Each one hides the other (masking).
-    % - Yes. All measures in this lecture delete one point at a time. Remedies: delete groups of points, look at plots, or use robust regression, which does not let any small group dominate.
+
+    \pause
+
+    \svspace{0.5em}
+
+    The fit hardly changes, because the other point still pulls it toward the pair. The other point's residual therefore stays small, and the deleted point does not look surprising either.
+
+    So yes, both points can have a small $t_i$ and a small $D_i$. Each one hides the other, which is called \textbf{masking}.
+
+    Leverage does not depend on the response, so $h_{ii}$ can still flag both points. It also helps to plot the data, and to refit without both points and compare the fits.
 \end{frame}
 
 
