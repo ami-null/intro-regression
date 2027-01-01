@@ -1,5 +1,5 @@
 # Delivery Time Data: How Many DFBETAS Cross 2/sqrt(n) by Chance? (Lecture 7)
-# Slide 32, "Question: Observations 1 and 24"
+# Used on the slide "Question: Observations 1 and 24"
 # Data: delivery.csv (n = 25, p = 3); only the regressor values are used
 #
 # Simulates responses with normal errors from a model that is correct for every
@@ -32,7 +32,7 @@ crossings <- replicate(n_sim, {
 })
 
 results <- capture.output({
-  cat("--- Slide 32: DFBETAS Beyond 2/sqrt(n) by Chance ---\n")
+  cat("--- \"Question: Observations 1 and 24\": DFBETAS Beyond 2/sqrt(n) by Chance ---\n")
   cat(sprintf("Simulated data sets               : %d\n", n_sim))
   cat(sprintf("DFBETAS values per data set       : %d\n", 3 * n))
   cat(sprintf("Mean number beyond the cutoff     : %.2f\n", mean(crossings)))

@@ -130,7 +130,7 @@ results <- capture.output({
     covratio = round(cov_r, 3)
   )
 
-  cat("\n--- Slide 40: All Measures for Every Observation ---\n")
+  cat("\n--- \"All Measures for the Flagged Points\": All 25 Observations ---\n")
   print(diag_df)
 
   cat("\n--- Screening Guidelines & Cutoffs ---\n")
@@ -227,32 +227,38 @@ results <- capture.output({
     )
   )
 
-  cat("--- Slide 41: Refitting Without the Flagged Points ---\n")
+  cat("--- \"Refitting Without the Flagged Points\" ---\n")
   print(mod_comp, row.names = FALSE)
 
-  cat("\n--- Slide 2: Coefficients Without Observation 9, with p-values ---\n")
+  cat("\n--- \"One Delivery Out of 25\": Coefficients Without Observation 9, with p-values ---\n")
   print(signif(coef(summary(fit_no9)), 5))
 
-  cat("\n--- Slide 12: Correlation of Cases and Distance ---\n")
+  cat("\n--- \"Delivery Time Data: DFBETAS\": Distance Slope Without Observation 9 ---\n")
+  cat(sprintf("Change in usual standard errors   : %.4f\n",
+              (coef(fit)[3] - coef(fit_no9)[3]) / coef(summary(fit))[3, 2]))
+  cat(sprintf("Change in DFBETAS units           : %.4f\n", dfb[9, 3]))
+  cat(sprintf("sqrt(MSRes) and S_(9)             : %.4f and %.4f\n", sqrt(msres), sqrt(s2_i[9])))
+
+  cat("\n--- \"Distance Measured Along the Data Cloud\": Correlation of Cases and Distance ---\n")
   cat(sprintf("cor(cases, distance)              : %.4f\n", cor(delivery$cases, delivery$distance)))
 
-  cat("\n--- Slide 17: PRESS Residual of Observation 9 ---\n")
+  cat("\n--- \"Why Raw Residuals Hide Outliers\": PRESS Residual of Observation 9 ---\n")
   cat(sprintf("e_(9) = e_9 / (1 - h_99)          : %.4f\n", e_press[9]))
 
-  cat("\n--- Slides 22 and 23: Outlier Test ---\n")
+  cat("\n--- \"Delivery Time Data: Outlier Test\" and \"Question: Outlier, So Delete It?\" ---\n")
   cat(sprintf("Cutoff with Bonferroni correction : %.4f\n", t_bonf))
   cat(sprintf("Cutoff without correction         : %.4f\n", t_single))
   cat(sprintf("Observation 9, p-value            : %.6f\n", p_raw[9]))
   cat(sprintf("Observation 9, adjusted p-value   : %.6f\n", p_bonf[9]))
 
-  cat("\n--- Slide 35: Predicted Time With and Without Observation 9 ---\n")
+  cat("\n--- \"Where Does Observation 9 Matter?\": Predicted Time With and Without Observation 9 ---\n")
   routes <- data.frame(cases = c(10, 30), distance = c(500, 1460))
   routes$all_25    <- predict(fit, routes)
   routes$without_9 <- predict(fit_no9, routes)
   routes$change    <- routes$without_9 - routes$all_25
   print(round(routes, 3), row.names = FALSE)
 
-  cat("\n--- Slide 38: COVRATIO Factors ---\n")
+  cat("\n--- \"Delivery Time Data: COVRATIO\": The Two Factors ---\n")
   print(data.frame(
     obs         = c(9, 22),
     s2_ratio_p  = round((s2_i[c(9, 22)] / msres)^p, 4),
@@ -544,6 +550,6 @@ ggsave(out_file("dffits-delivery.pdf"), p_dff, bg = "transparent",
 
 
 # ---- 5. Saved Results (`numeric-results.txt`) ---------------------------------
-# The simulation for slide 32 is in dfbetas-simulation.R, which saves its own file
+# The simulation for "Question: Observations 1 and 24" is in dfbetas-simulation.R, which saves its own file
 cat(results, sep = "\n")
 writeLines(trimws(results, which = "right"), out_file("numeric-results.txt"))

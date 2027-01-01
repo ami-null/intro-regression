@@ -1,4 +1,4 @@
---- Slide 32: DFBETAS Beyond 2/sqrt(n) by Chance ---
+--- "Question: Observations 1 and 24": DFBETAS Beyond 2/sqrt(n) by Chance ---
 Simulated data sets               : 5000
 DFBETAS values per data set       : 75
 Mean number beyond the cutoff     : 6.56
