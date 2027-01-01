@@ -1,6 +1,6 @@
 # Hald Cement Data: Model Selection (Lecture 12)
 # Primary Reference: Montgomery, Peck, and Vining (5th/6th ed.), Chapter 10
-# Data: cement.csv (n = 13, K = 4 candidate regressors; also used in Lecture 10)
+# Data: cement.csv (n = 13, K = 4 candidate regressors; also used in Lecture 11)
 #   y  = heat evolved (calories per gram of cement)
 #   x1 = tricalcium aluminate (%), x2 = tricalcium silicate (%),
 #   x3 = tetracalcium alumino ferrite (%), x4 = dicalcium silicate (%)
@@ -136,7 +136,7 @@ csv_out[num_cols] <- lapply(csv_out[num_cols], round, digits = 4)
 write.csv(csv_out, out_file("cement-allsubsets.csv"), row.names = FALSE)
 
 # ---- 3. Sequential algorithms with partial F ------------------------------------------
-# Partial F for adding one regressor = t^2 of its coefficient in the larger model (Lecture 09)
+# Partial F for adding one regressor = t^2 of its coefficient in the larger model (Lecture 10)
 partial_F <- function(small_vars, big_vars) {
   a <- anova(fit_subset(small_vars), fit_subset(big_vars))
   a$F[2]

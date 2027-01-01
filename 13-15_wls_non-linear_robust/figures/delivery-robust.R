@@ -2,7 +2,7 @@
 library(ggplot2)
 script <- sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE))
 out <- dirname(normalizePath(script))
-routes <- read.csv(file.path(out, "../../11_influence-outliers/figures/delivery.csv"))
+routes <- read.csv(file.path(out, "../../07_influence-outliers/figures/delivery.csv"))
 ols <- lm(time ~ cases + distance, routes)
 deleted <- update(ols, data = subset(routes, obs != 9))
 c_huber <- 1.345

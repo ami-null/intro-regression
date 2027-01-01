@@ -2,7 +2,7 @@
 library(ggplot2)
 script <- sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE))
 out <- dirname(normalizePath(script))
-wind <- read.csv(file.path(out, "../../07_transformation-of-variables/figures/windmill.csv"))
+wind <- read.csv(file.path(out, "../../08_transformation-of-variables/figures/windmill.csv"))
 mean_curve <- function(x, a, b, k) a - b * exp(-k * x)
 start <- list(a = 2.1, b = 3.8, k = 0.30)
 fit_curve <- function(initial) nls(y ~ mean_curve(x, a, b, k), wind, start = initial)

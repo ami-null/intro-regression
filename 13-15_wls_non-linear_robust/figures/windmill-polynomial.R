@@ -3,7 +3,7 @@ library(ggplot2)
 
 script <- sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE))
 out <- dirname(normalizePath(script))
-wind <- read.csv(file.path(out, "../../07_transformation-of-variables/figures/windmill.csv"))
+wind <- read.csv(file.path(out, "../../08_transformation-of-variables/figures/windmill.csv"))
 center <- mean(wind$x)
 wind$z <- wind$x - center
 line <- lm(y ~ x, wind)

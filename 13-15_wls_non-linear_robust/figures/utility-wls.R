@@ -4,7 +4,7 @@ library(ggplot2)
 
 script <- sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE))
 out <- dirname(normalizePath(script))
-customers <- read.csv(file.path(out, "../../07_transformation-of-variables/figures/electric-utility.csv"))
+customers <- read.csv(file.path(out, "../../08_transformation-of-variables/figures/electric-utility.csv"))
 ols <- lm(y ~ x, customers)
 customers$error <- residuals(ols)
 stopifnot(all(customers$x > 0), all(abs(customers$error) > 0))

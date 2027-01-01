@@ -1,6 +1,8 @@
 % Text links from the main slides to the proofs in the appendix
 % \linktarget{name} marks a proof and \prooflink{name} points to it.
 % Defined separately for each mode because \mode inside a sentence starts a new paragraph.
+% \eqplace{label} marks the frame of an equation, and \eqon{label} gives its slide or page and its number.
+% The slides need \eqplace because \pageref would give the PDF page, not the slide number in the corner.
 % \proofnote{text} opens a proof by saying what it shows and where we use it.
 \newcommand{\proofnote}[1]{\begingroup\small\noindent #1\par\endgroup}
 \colorlet{linktext}{airforceblue!80!black}
@@ -8,10 +10,16 @@
 \mode<presentation>{
 	\newcommand{\linktarget}[1]{\hypertarget{#1}{}}
 	\newcommand{\prooflink}[2][proof in appendix]{(\textlink{#2}{#1})}
+	\makeatletter
+	\newcommand{\eqplace}[1]{{\edef\@currentlabel{\insertframenumber}\label{frame-#1}}}
+	\makeatother
+	\newcommand{\eqon}[1]{slide~\ref*{frame-#1}, equation~\eqref{#1}}
 }
 \mode<article>{
 	\newcommand{\linktarget}[1]{\hypertarget{#1}{}\label{#1}}
 	\newcommand{\prooflink}[2][proof in appendix]{(\textlink{#2}{#1}, page~\pageref*{#2})}
+	\newcommand{\eqplace}[1]{}
+	\newcommand{\eqon}[1]{page~\pageref*{#1}, equation~\eqref{#1}}
 }
 
 
@@ -51,6 +59,7 @@
 
 
 \begin{frame}{OLS Estimator and Its Sampling Distribution}
+    \eqplace{eq:beta-dist}%
     \begin{align}
         \hat{\bbeta} &= (\bX'\bX)^{-1}\bX'\by \notag\\
         \hat{\bbeta} &\sim N_p\big(\bbeta,\ \sigma^2(\bX'\bX)^{-1}\big) \label{eq:beta-dist}
@@ -187,6 +196,7 @@
 
 
 \begin{frame}{The $F$ Statistic}
+    \eqplace{eq:f0}%
     \begin{align}
         \boxed{F_0 = \frac{\SSR/k}{\SSRes/(n-p)} = \frac{\MSR}{\MSRes}} \sim F_{k,\,n-p} \quad \text{under } H_0 \label{eq:f0}
     \end{align}
@@ -253,7 +263,7 @@
 
 
 \begin{frame}{$F_0$ as a Function of $R^2$}
-    Dividing $\SSR$ and $\SSRes$ in \eqref{eq:f0} by $\SST$ gives
+    Dividing $\SSR$ and $\SSRes$ in the $F$ statistic on \eqon{eq:f0}, by $\SST$ gives
     \begin{align*}
         F_0 = \frac{R^2/k}{(1-R^2)/(n-p)}
     \end{align*}
@@ -314,6 +324,7 @@
 
 
 \begin{frame}{The $t$ Statistic}
+    \eqplace{eq:t0}%
     \begin{align}
         t_0 = \frac{\hat\beta_j}{\se(\hat\beta_j)} \sim t_{n-p} \quad \text{under } H_0 \label{eq:t0}
     \end{align}
@@ -562,6 +573,7 @@ summary(lm(time ~ cases + distance, data = delivery))
 
 
 \begin{frame}{Variance of $\hat y_0$ and Its Distribution}
+    \eqplace{eq:h00}%
     Lecture~4 gave the rule $\Var(\mathbf{B}\bz) = \mathbf{B}\,\Var(\bz)\,\mathbf{B}'$. Since $\hat y_0 = \bx_0'\hat{\bbeta}$, we use it with $\mathbf{B} = \bx_0'$ and $\bz = \hat{\bbeta}$:
     \begin{align}
         \Var(\hat y_0) = \bx_0'\,\Var(\hat{\bbeta})\,\bx_0 = \sigma^2 h_{00}, \qquad h_{00} = \bx_0'(\bX'\bX)^{-1}\bx_0 \label{eq:h00}
@@ -570,7 +582,7 @@ summary(lm(time ~ cases + distance, data = delivery))
 
     \svspace{0.5em}
 
-    By \eqref{eq:beta-dist}, $\hat{\bbeta}$ is normal, and it is independent of $\MSRes$, so $\hat y_0$ is too. Therefore
+    By the sampling distribution on \eqon{eq:beta-dist}, $\hat{\bbeta}$ is normal, and it is independent of $\MSRes$, so $\hat y_0$ is too. Therefore
     \[
         \frac{\hat y_0 - \E[y \mid \bx_0]}{\sqrt{\MSRes\, h_{00}}} \sim t_{n-p}
     \]
@@ -578,6 +590,7 @@ summary(lm(time ~ cases + distance, data = delivery))
 
 
 \begin{frame}{Confidence Interval on the Mean Response}
+    \eqplace{eq:ci-mean}%
     \begin{align}
         \boxed{\hat y_0 \pm t_{\alpha/2,\,n-p}\sqrt{\MSRes\, h_{00}}} \label{eq:ci-mean}
     \end{align}
@@ -617,6 +630,7 @@ summary(lm(time ~ cases + distance, data = delivery))
 
 
 \begin{frame}{Prediction Interval}
+    \eqplace{eq:pi}%
     As for the mean response, replacing $\sigma^2$ with $\MSRes$ gives a $t_{n-p}$ distribution, so the interval is
     \begin{align}
         \boxed{\hat y_0 \pm t_{\alpha/2,\,n-p}\sqrt{\MSRes(1 + h_{00})}} \label{eq:pi}
@@ -714,7 +728,7 @@ predict(fit, new, interval = "prediction")
 
 
 \begin{frame}{Regressor Variable Hull}
-    Is $\bx_0$ far from the data? For observation $i$, the formula in \eqref{eq:h00} gives $h_{ii} = \bx_i'(\bX'\bX)^{-1}\bx_i$, the $i$th diagonal element of the hat matrix $\bH$. The largest of these, $h_{\max}$, belongs to the most extreme observation.
+    Is $\bx_0$ far from the data? For observation $i$, \eqon{eq:h00}, gives $h_{ii} = \bx_i'(\bX'\bX)^{-1}\bx_i$, the $i$th diagonal element of the hat matrix $\bH$. The largest of these, $h_{\max}$, belongs to the most extreme observation.
     \begin{columns}[T]
         \column{0.5\textwidth}
         \begin{itemize}
@@ -775,10 +789,10 @@ predict(fit, new, interval = "prediction")
 
 \begin{frame}{Key Takeaways}
     \begin{itemize}
-        \item The $F$-test \eqref{eq:f0} asks whether at least one regressor is related to $y$. It does not say which one.
-        \item The $t$-test \eqref{eq:t0} asks whether $x_j$ is needed once the other regressors are in the model.
+        \item The $F$-test (\eqon{eq:f0}) asks whether at least one regressor is related to $y$. It does not say which one.
+        \item The $t$-test (\eqon{eq:t0}) asks whether $x_j$ is needed once the other regressors are in the model.
         \item If we took infinitely many samples and calculated a 95\% confidence interval from each one, 95\% of the intervals would contain the true value.
-        \item The interval for the mean response \eqref{eq:ci-mean} allows for the error in estimating the mean. The prediction interval \eqref{eq:pi} also allows for the new observation's own error, so it is wider.
+        \item The interval for the mean response (\eqon{eq:ci-mean}) allows for the error in estimating the mean. The prediction interval (\eqon{eq:pi}) also allows for the new observation's own error, so it is wider.
         \item Each regressor can be inside its own range while the combination is far from the data. Compare $h_{00}$ with $h_{\max}$ and check a plot before predicting.
     \end{itemize}
 \end{frame}

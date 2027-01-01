@@ -7,6 +7,8 @@
 % Text links from the main slides to the proofs in the appendix
 % \linktarget{name} marks a proof and \prooflink{name} points to it.
 % Defined separately for each mode because \mode inside a sentence starts a new paragraph.
+% \eqplace{label} marks the frame of an equation, and \eqon{label} gives its slide or page and its number.
+% The slides need \eqplace because \pageref would give the PDF page, not the slide number in the corner.
 % \proofnote{text} opens a proof by saying what it shows and where we use it.
 \newcommand{\proofnote}[1]{\begingroup\small\noindent #1\par\endgroup}
 \colorlet{linktext}{airforceblue!80!black}
@@ -14,10 +16,16 @@
 \mode<presentation>{
 	\newcommand{\linktarget}[1]{\hypertarget{#1}{}}
 	\newcommand{\prooflink}[2][proof in appendix]{(\textlink{#2}{#1})}
+	\makeatletter
+	\newcommand{\eqplace}[1]{{\edef\@currentlabel{\insertframenumber}\label{frame-#1}}}
+	\makeatother
+	\newcommand{\eqon}[1]{slide~\ref*{frame-#1}, equation~\eqref{#1}}
 }
 \mode<article>{
 	\newcommand{\linktarget}[1]{\hypertarget{#1}{}\label{#1}}
 	\newcommand{\prooflink}[2][proof in appendix]{(\textlink{#2}{#1}, page~\pageref*{#2})}
+	\newcommand{\eqplace}[1]{}
+	\newcommand{\eqon}[1]{page~\pageref*{#1}, equation~\eqref{#1}}
 }
 
 
@@ -239,6 +247,7 @@
 
 
 \begin{frame}{How Large Is the Log-Likelihood at Its Maximum?}
+	\eqplace{eq:llmax}%
 	Substitute $\hat\sigma^2_{\ML}=\SSRes/n$ for $\sigma^2$. The last term of the log-likelihood becomes
 	\[
 		-\frac{\SSRes}{2\hat\sigma^2_{\ML}}=-\frac{\SSRes}{2\,\SSRes/n}=-\frac n2.
@@ -572,7 +581,7 @@ logLik(fit)
 	\linktarget{app-lr}\proofnote{Does the likelihood-ratio test of $H_0:\beta_1=0$ tell us more than the $F$-test? ``Comparing Models by Their Log-Likelihoods'' says that it does not. The derivation has two parts, and this is the first.}
 	\svspace{0.35em}
 
-	Let $\ell_0$ and $\ell_1$ be the maximized log-likelihoods without and with the slope. The mean-only model has residual sum of squares $\SST$. By Equation~\eqref{eq:llmax},
+	Let $\ell_0$ and $\ell_1$ be the maximized log-likelihoods without and with the slope. The mean-only model has residual sum of squares $\SST$. By the maximized log-likelihood on \eqon{eq:llmax},
 	\begin{align*}
 		\mathrm{LR}=2(\ell_1-\ell_0)
 		&=n\ln\left(\frac{\SST}{n}\right)-n\ln\left(\frac{\SSRes}{n}\right)

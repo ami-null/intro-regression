@@ -204,7 +204,7 @@
         \item Replaces $\MSRes$ in the studentized residual (see equation~\ref{eq:r}) by $S_{(i)}^2$, the variance estimate without observation $i$ (from equation~\ref{eq:s2i})
         \item If the errors are normal, $t_i\sim t_{n-p-1}$ \prooflink{app-t}. The reason is that $S_{(i)}^2$ is computed without $y_i$, so it is independent of $e_i$. This is not true of $\MSRes$ in $r_i$
         \item More sensitive to an outlier than $r_i$: the outlier no longer inflates its own denominator
-        \item Used to test for outliers (Lecture~11)
+        \item Used to test for outliers (Lecture~7)
     \end{itemize}
 \end{frame}
 
@@ -891,7 +891,7 @@ dwtest(fit_sales)
         \begin{itemize}
             \item The curvature is gone, but the spread grows with $\hat y_i$, which agrees with the test
             \item The new term corrects the mean function, but not the variance. This is why we check again after every change
-            \item Lecture~7 transforms $y$ to make the variance constant
+            \item Lecture~8 transforms $y$ to make the variance constant
         \end{itemize}
         \column{0.47\textwidth}
         \centering

@@ -1,11 +1,11 @@
 \section{Where We Left Off}
 
 
-\begin{frame}{Unfinished Business from Lecture 10}
+\begin{frame}{Unfinished Business from Lecture 11}
     Hald cement data, all four regressors: $R^2=0.982$ and the overall $F$-test is highly significant, yet \emph{no} coefficient is significant at 5\%.
     \svspace{0.5em}
     \begin{itemize}
-        \item Lecture 10 traced this to multicollinearity: the four compound percentages add up to 95--99, and the VIFs are 38.5, 254.4, 46.9 and 282.5.
+        \item Lecture 11 traced this to multicollinearity: the four compound percentages add up to 95--99, and the VIFs are 38.5, 254.4, 46.9 and 282.5.
         \item One remedy was to drop $x_4$. $R^2$ went from $0.9824$ to $0.9823$, and every VIF fell below 3.3.
         \item The warning that came with it: dropping a regressor whose true coefficient is not zero biases the others.
     \end{itemize}
@@ -168,7 +168,7 @@
 
 
 \begin{frame}{The Engine: The Partial $F$-Test}
-    From Lecture 9: adding one regressor $x_j$ to a model with $p$ parameters gives the partial $F$ statistic
+    From Lecture 10: adding one regressor $x_j$ to a model with $p$ parameters gives the partial $F$ statistic
     \[
     F_j=\frac{\SSR(\beta_j\mid\bbeta_p)}{\MSRes(\bbeta_p,\beta_j)}
     =\frac{\SSRes(p)-\SSRes(p+1)}{\SSRes(p+1)/(n-p-1)} = t_j^2 ,
@@ -265,7 +265,7 @@
     \end{center}
     \begin{itemize}
         \item Final model: $\{x_1,x_2\}$. Not the same as forward selection.
-        \item At step 1, every regressor except $x_1$ looks useless: the multicollinearity signature from Lecture 10. Each one can be imitated by the other three.
+        \item At step 1, every regressor except $x_1$ looks useless: the multicollinearity signature from Lecture 11. Each one can be imitated by the other three.
     \end{itemize}
 \end{frame}
 
@@ -375,7 +375,7 @@
     \svspace{0.5em}
     \textbf{The nominal $\alpha$ is not the real $\alpha$.}
     \begin{itemize}
-        \item At each step we test the \emph{largest} (or smallest) of several correlated $F$ statistics, so the usual $F$ distribution does not apply. Compare testing the largest of $n$ R-student values in Lecture 11.
+        \item At each step we test the \emph{largest} (or smallest) of several correlated $F$ statistics, so the usual $F$ distribution does not apply. Compare testing the largest of $n$ R-student values in Lecture 7. There we used a Bonferroni cutoff, because the largest of many values is often large by chance.
         \item Treat $F_{\text{IN}}$ and $F_{\text{OUT}}$ as tuning knobs, not as significance levels.
     \end{itemize}
 \end{frame}
@@ -533,7 +533,7 @@
     \end{itemize}
     % Answer:
     % - Nothing special: The score can fluctuate from sample to sample. A value below p is consistent with no bias; it does not mean "better than unbiased".
-    % - sigma^2-hat comes from the full model. If the full model is inadequate, sigma^2-hat is too large, every SSRes(p)/sigma^2-hat is too small, and all subsets look unbiased. C_p only compares subsets with the full model; it cannot detect what the full model is missing. Check the full model first (Lectures 6, 7, 10, 11).
+    % - sigma^2-hat comes from the full model. If the full model is inadequate, sigma^2-hat is too large, every SSRes(p)/sigma^2-hat is too small, and all subsets look unbiased. C_p only compares subsets with the full model; it cannot detect what the full model is missing. Check the full model first (Lectures 6, 7, 8, 11).
 \end{frame}
 
 
@@ -931,7 +931,7 @@
         \item \textbf{For explanation}: $\hat y=52.58+1.468\,x_1+0.662\,x_2$. Both coefficients are estimated precisely ($|t|>12$), the VIFs are 1.06, and $C_p$, BIC, $\AICc$, backward elimination and stepwise all choose it.
         \item \textbf{For prediction} within the range of the data, $\{x_1,x_2,x_4\}$ is marginally better ($\PRESS$ 85.35 against 93.88), but $x_2$ and $x_4$ move together in every sample, so the two models give almost the same predictions.
         \item \textbf{Report the shortlist}, not only the winner: $\{x_1,x_2\}$, $\{x_1,x_2,x_4\}$, $\{x_1,x_2,x_3\}$ are practically tied. A different sample of 13 cements could easily reverse their order.
-        \item Then check the chosen model as any other: residuals (Lecture 6), influence (Lecture 11).
+        \item Then check the chosen model as any other: residuals (Lecture 6), influence (Lecture 7).
     \end{itemize}
 \end{frame}
 
@@ -981,7 +981,7 @@
 
 \begin{frame}{A Model-Building Strategy}
     \begin{enumerate}
-        \item \textbf{Fix the full model first.} Check residuals (Lecture 6), transformations (Lecture 7), multicollinearity (Lecture 10) and influence (Lecture 11). Selection on a broken full model selects from broken models.
+        \item \textbf{Fix the full model first.} Check residuals (Lecture 6), transformations (Lecture 8), multicollinearity (Lecture 11) and influence (Lecture 7). Selection on a broken full model selects from broken models.
         \item \textbf{Search.} All possible regressions when $K$ is moderate; otherwise stepwise as a screening device, run both forward and backward.
         \item \textbf{Shortlist} the models that are close on two or three criteria ($C_p$, AIC, BIC), instead of taking a single winner.
         \item \textbf{Re-check} the shortlisted models' diagnostics, and prefer the one that makes subject-matter sense.

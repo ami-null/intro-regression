@@ -1,6 +1,8 @@
 % Text links from the main slides to the proofs in the appendix
 % \linktarget{name} marks a proof and \prooflink{name} points to it.
 % Defined separately for each mode because \mode inside a sentence starts a new paragraph.
+% \eqplace{label} marks the frame of an equation, and \eqon{label} gives its slide or page and its number.
+% The slides need \eqplace because \pageref would give the PDF page, not the slide number in the corner.
 % \proofnote{text} opens a proof by saying what it shows and where we use it.
 \newcommand{\proofnote}[1]{\begingroup\small\noindent #1\par\endgroup}
 \colorlet{linktext}{airforceblue!80!black}
@@ -8,10 +10,16 @@
 \mode<presentation>{
 	\newcommand{\linktarget}[1]{\hypertarget{#1}{}}
 	\newcommand{\prooflink}[2][proof in appendix]{(\textlink{#2}{#1})}
+	\makeatletter
+	\newcommand{\eqplace}[1]{{\edef\@currentlabel{\insertframenumber}\label{frame-#1}}}
+	\makeatother
+	\newcommand{\eqon}[1]{slide~\ref*{frame-#1}, equation~\eqref{#1}}
 }
 \mode<article>{
 	\newcommand{\linktarget}[1]{\hypertarget{#1}{}\label{#1}}
 	\newcommand{\prooflink}[2][proof in appendix]{(\textlink{#2}{#1}, page~\pageref*{#2})}
+	\newcommand{\eqplace}[1]{}
+	\newcommand{\eqon}[1]{page~\pageref*{#1}, equation~\eqref{#1}}
 }
 
 
@@ -34,6 +42,8 @@
 
 
 \begin{frame}{Recap: Simple Linear Regression}
+    \eqplace{eq:slr-b1}%
+    \eqplace{eq:slr-s2}%
     The model with one regressor:
     \[
     y_i = \beta_0 + \beta_1 x_i + \varepsilon_i, \quad i=1,\dots,n.
@@ -182,6 +192,7 @@
 
 
 \begin{frame}{The MLR Model in Matrix Form}
+    \eqplace{eq:mlr-matrix}%
     \small
     \begin{align}
         \by = \bX\bbeta + \bvarepsilon \label{eq:mlr-matrix}
@@ -207,6 +218,8 @@
 
 
 \begin{frame}{Model Assumptions}
+    \eqplace{eq:assump-var}%
+    \eqplace{eq:assump-mean}%
     \begin{align}
         \E[\bvarepsilon] &= \bzero, \label{eq:assump-mean}\\
         \Var(\bvarepsilon) &= \sigma^2\bI_n. \label{eq:assump-var}
@@ -256,6 +269,7 @@
 
 
 \begin{frame}{The Least-Squares Criterion}
+    \eqplace{eq:ls-crit}%
     Choose $\bbeta$ to minimize the sum of squared errors
     \begin{align}
         S(\bbeta) = \sum_{i=1}^n \varepsilon_i^2 = \bvarepsilon'\bvarepsilon = (\by - \bX\bbeta)'(\by - \bX\bbeta). \label{eq:ls-crit}
@@ -276,6 +290,7 @@
 
 
 \begin{frame}{The Normal Equations}
+    \eqplace{eq:normal}%
     Differentiating \eqref{eq:ls-expanded} with respect to $\bbeta$ gives
     \[
     \frac{\partial S}{\partial\bbeta} = \frac{\partial}{\partial\bbeta}\big(\by'\by - 2\bbeta'\bX'\by + \bbeta'\bX'\bX\bbeta\big) = -2\bX'\by + 2\bX'\bX\bbeta.
@@ -296,6 +311,7 @@
 
 
 \begin{frame}{The OLS Estimator}
+    \eqplace{eq:ols}%
     The normal equations \eqref{eq:normal}, $\bX'\bX\hat{\bbeta} = \bX'\by$, are a system of $p$ linear equations in the $p$ unknowns $\hat\beta_0,\dots,\hat\beta_k$.
 
     \svspace{0.5em}
@@ -331,6 +347,7 @@
 
 
 \begin{frame}{Fitted Values and Residuals}
+    \eqplace{eq:H-def}%
     \begin{align}
         \hat{\bbeta} &= (\bX'\bX)^{-1}\bX' \by \notag\\ 
         \hat{\by} &= \bX\hat{\bbeta} = \bX (\bX'\bX)^{-1}\bX' \by = \bH\by, \notag\\
@@ -366,6 +383,8 @@
 
 
 \begin{frame}{Properties of $\bI-\bH$}
+    \eqplace{eq:IH-sym}%
+    \eqplace{eq:IHX}%
     From \eqref{eq:H-sym}, \eqref{eq:H-idem} and \eqref{eq:HX}:
     \begin{align}
         (\bI-\bH)' &= \bI'-\bH' = \bI-\bH, \label{eq:IH-sym}\\
@@ -377,10 +396,11 @@
 
 
 \begin{frame}{Orthogonality of Residuals and Regressors}
+    \eqplace{eq:orth}%
     \begin{align}
         \bX'\be = \bX'(\by-\bX\hat{\bbeta}) = \bX'\by - \bX'\bX\hat{\bbeta} = \bzero, \label{eq:orth}
     \end{align}
-    by the normal equations \eqref{eq:normal}. Two vectors are orthogonal if their product is zero, $\mathbf{a}'\mathbf{b}=0$, so $\be$ is orthogonal to every column of $\bX$. Consequences:
+    by the normal equations on \eqon{eq:normal}. Two vectors are orthogonal if their product is zero, $\mathbf{a}'\mathbf{b}=0$, so $\be$ is orthogonal to every column of $\bX$. Consequences:
     \begin{itemize}
         \item First row of $\bX'$ is a row of ones, so $\sum_i e_i = 0$.
         \item Row $j+1$ of $\bX'$ gives $\sum_i x_{ij}e_i = 0$ for regressor $j$.
@@ -399,7 +419,7 @@
     \by = \begin{pmatrix} 16.68 \\ 11.50 \\ 12.03 \\ \vdots \\ 10.75 \end{pmatrix}, \qquad
     \bX = \begin{pmatrix} 1 & 7 & 560 \\ 1 & 3 & 220 \\ 1 & 3 & 340 \\ \vdots & \vdots & \vdots \\ 1 & 4 & 150 \end{pmatrix}.
     \]
-    To find $\hat{\bbeta}$ from \eqref{eq:ols}, we have to calculate $\bX'\bX$ and $\bX'\by$.
+    To find $\hat{\bbeta}$ from the OLS formula on \eqon{eq:ols}, we have to calculate $\bX'\bX$ and $\bX'\by$.
 \end{frame}
 
 
@@ -466,6 +486,7 @@ coef(lm(time ~ cases + distance, data = delivery))
 
 
 \begin{frame}{$\hat{\bbeta}$ Is Linear in $\by$}
+    \eqplace{eq:decomp}%
     \begin{align}
         \hat{\bbeta} = \mathbf{A}\by, \qquad \mathbf{A} = (\bX'\bX)^{-1}\bX'. \label{eq:linear}
     \end{align}
@@ -473,7 +494,7 @@ coef(lm(time ~ cases + distance, data = delivery))
 
     \svspace{0.5em}
 
-    Substitute the model \eqref{eq:mlr-matrix} into \eqref{eq:ols}:
+    Substitute the model on \eqon{eq:mlr-matrix}, into the OLS formula on \eqon{eq:ols}:
     \begin{align}
         \hat{\bbeta} &= (\bX'\bX)^{-1}\bX'(\bX\bbeta + \bvarepsilon) \notag\\
         &= \bbeta + (\bX'\bX)^{-1}\bX'\bvarepsilon. \label{eq:decomp}
@@ -483,7 +504,7 @@ coef(lm(time ~ cases + distance, data = delivery))
 
 
 \begin{frame}{Unbiasedness}
-    Taking expectations in \eqref{eq:decomp} with $\bX$ fixed, and using that the errors have mean zero, $\E[\bvarepsilon]=\bzero$ \eqref{eq:assump-mean}:
+    Taking expectations in \eqref{eq:decomp} with $\bX$ fixed, and using that the errors have mean zero, $\E[\bvarepsilon]=\bzero$ (\eqon{eq:assump-mean}):
     \begin{align*}
         \E[\hat{\bbeta}] &= \bbeta + (\bX'\bX)^{-1}\bX'\E[\bvarepsilon] \\
         &= \bbeta.
@@ -512,6 +533,7 @@ coef(lm(time ~ cases + distance, data = delivery))
 
 
 \begin{frame}{Covariance Matrix of $\hat{\bbeta}$}
+    \eqplace{eq:cov-beta}%
     \begin{align}
         \Var(\hat{\bbeta}) &= \Var\big(\bbeta + (\bX'\bX)^{-1}\bX'\bvarepsilon\big) \notag\\
          &= \Var\big((\bX'\bX)^{-1}\bX'\bvarepsilon\big) \notag\\
@@ -519,11 +541,12 @@ coef(lm(time ~ cases + distance, data = delivery))
         &= \sigma^2(\bX'\bX)^{-1}\bX'\bX(\bX'\bX)^{-1} \notag\\
         &= \boxed{\sigma^2(\bX'\bX)^{-1}}. \label{eq:cov-beta}
     \end{align}
-    The first line uses \eqref{eq:decomp}, and the constant $\bbeta$ adds no variance. The third uses the rule $\Var(\mathbf{B}\bz)=\mathbf{B}\Var(\bz)\mathbf{B}'$ \eqref{eq:var-rule}. The fourth uses $\Var(\bvarepsilon)=\sigma^2\bI_n$ \eqref{eq:assump-var}.
+    The first line uses \eqref{eq:decomp}, and the constant $\bbeta$ adds no variance. The third uses the rule $\Var(\mathbf{B}\bz)=\mathbf{B}\Var(\bz)\mathbf{B}'$ \eqref{eq:var-rule}. The fourth uses $\Var(\bvarepsilon)=\sigma^2\bI_n$ (\eqon{eq:assump-var}).
 \end{frame}
 
 
 \begin{frame}{Question: What Makes $\Var(\hat\beta_j)$ Large?}
+    \eqplace{eq:var-bj}%
     Let $\bC = (\bX'\bX)^{-1}$, with entries $C_{ij}$, $i,j=0,\dots,k$.
     \begin{align}
         \Var(\hat\beta_j) &= \sigma^2 C_{jj}, \label{eq:var-bj}\\
@@ -563,7 +586,7 @@ coef(lm(time ~ cases + distance, data = delivery))
 
 
 \begin{frame}{Distribution of $\hat{\bbeta}$}
-    Add the assumption $\bvarepsilon\sim N_n(\bzero,\sigma^2\bI_n)$. By \eqref{eq:decomp}, $\hat{\bbeta}$ is a linear function of a normal vector, hence normal:
+    Add the assumption $\bvarepsilon\sim N_n(\bzero,\sigma^2\bI_n)$. By the expression for $\hat{\bbeta}$ on \eqon{eq:decomp}, $\hat{\bbeta}$ is a linear function of a normal vector, hence normal:
     \begin{align}
         \hat{\bbeta} \sim N_p\big(\bbeta,\ \sigma^2(\bX'\bX)^{-1}\big). \label{eq:beta-dist}
     \end{align}
@@ -581,7 +604,7 @@ coef(lm(time ~ cases + distance, data = delivery))
 \begin{frame}{Gauss--Markov Theorem}
     Recall two of the assumptions of the model:
     \begin{itemize}
-        \item Mean zero: $\E[\bvarepsilon]=\bzero$ \eqref{eq:assump-mean}.
+        \item Mean zero: $\E[\bvarepsilon]=\bzero$ (\eqon{eq:assump-mean}).
         \item Equal variances and no correlation: $\Var(\bvarepsilon)=\sigma^2\bI_n$ \eqref{eq:assump-var}.
     \end{itemize}
     If the above assumptions hold, the OLS estimator $\hat{\bbeta}$ is the best linear unbiased estimator (BLUE) of $\bbeta$ \prooflink{app-gm}.
@@ -616,13 +639,13 @@ coef(lm(time ~ cases + distance, data = delivery))
         \be = \by - \hat{\by} = \by - \bH \by &= (\bI-\bH)\by \notag \\
         &= (\bI-\bH)(\bX\bbeta+\bvarepsilon) = (\bI-\bH)\bvarepsilon. \label{eq:e-eps}
     \end{align}
-    Equation \eqref{eq:e-eps} holds because \((\bI-\bH) \bX = \bzero\) as per \eqref{eq:IHX}.
+    Equation \eqref{eq:e-eps} holds because \((\bI-\bH) \bX = \bzero\) (\eqon{eq:IHX}).
     Then the residual sum of squares:
     \begin{align}
         \SSRes = \sum_{i=1}^{n} e_i^2 &= \be'\be \notag \notag \\
         &= \bvarepsilon' (\bI-\bH)' (\bI-\bH) \bvarepsilon = \bvarepsilon' (\bI-\bH) \bvarepsilon. \label{eq:sse-eps}
     \end{align}
-    Equation \eqref{eq:sse-eps} holds because \((\bI-\bH)\) is symmetric and idempotent as per equations \eqref{eq:IH-sym} and \eqref{eq:IH-idem}.
+    Equation \eqref{eq:sse-eps} holds because \((\bI-\bH)\) is symmetric and idempotent (\eqon{eq:IH-sym} and equation~\eqref{eq:IH-idem}).
 \end{frame}
 
 
@@ -640,11 +663,13 @@ coef(lm(time ~ cases + distance, data = delivery))
     \begin{align}
         \E[\SSRes] = \tr\big((\bI-\bH)\,\E[\bvarepsilon\bvarepsilon']\big) = \sigma^2\,\tr(\bI-\bH). \label{eq:E-sse-tr}
     \end{align}
-    The expectation moves inside because $\bI-\bH$ is constant and the trace is a sum. Per equations \eqref{eq:assump-mean} and \eqref{eq:assump-var}, we have $\E[\bvarepsilon]=\bzero$, and $\Var(\bvarepsilon)=\sigma^2\bI_n$, so $\E[\bvarepsilon\bvarepsilon'] = \E[(\bvarepsilon - \mathbf{0}) (\bvarepsilon - \mathbf{0})']=\Var(\bvarepsilon)=\sigma^2\bI_n$.
+    The expectation moves inside because $\bI-\bH$ is constant and the trace is a sum. Per the model assumptions on \eqon{eq:assump-mean} and equation~\eqref{eq:assump-var}, we have $\E[\bvarepsilon]=\bzero$, and $\Var(\bvarepsilon)=\sigma^2\bI_n$, so $\E[\bvarepsilon\bvarepsilon'] = \E[(\bvarepsilon - \mathbf{0}) (\bvarepsilon - \mathbf{0})']=\Var(\bvarepsilon)=\sigma^2\bI_n$.
 \end{frame}
 
 
 \begin{frame}{An Unbiased Estimator of $\sigma^2$}
+    \eqplace{eq:mse}%
+    \eqplace{eq:E-sse}%
     We still need the trace of $\bI-\bH$ in \eqref{eq:E-sse-tr}:
     \begin{align}
         \tr(\bH) &= \tr\big(\bX(\bX'\bX)^{-1}\bX'\big) = \tr\big((\bX'\bX)^{-1}\bX'\bX\big) = \tr(\bI_p) = p, \notag\\
@@ -655,7 +680,7 @@ coef(lm(time ~ cases + distance, data = delivery))
         \E[\SSRes] &= \sigma^2(n-p), \label{eq:E-sse}\\
         \hat\sigma^2 &= \boxed{\MSRes = \frac{\SSRes}{n-p}}. \label{eq:mse}
     \end{align}
-    $\E[\MSRes]=\sigma^2$. For $p=2$ this is the SLR estimator \eqref{eq:slr-s2}.
+    $\E[\MSRes]=\sigma^2$. For $p=2$ this is the SLR estimator on \eqon{eq:slr-s2}.
 \end{frame}
 
 
@@ -667,7 +692,7 @@ coef(lm(time ~ cases + distance, data = delivery))
     \pause
 
     \begin{itemize}
-        \item The residuals satisfy the $p$ linear constraints \(\bX' \be = \bzero\) (as seen in equation \eqref{eq:orth}), so only $n-p$ of them are free, therefore, $n-p$ degrees of freedom
+        \item The residuals satisfy the $p$ linear constraints \(\bX' \be = \bzero\) (as seen on \eqon{eq:orth}), so only $n-p$ of them are free, therefore, $n-p$ degrees of freedom
         \item Dividing by $n$ would underestimate $\sigma^2$ on average: \(\E[\SSRes/n] = \sigma^2 (n-p)/n\), which is smaller than \(\sigma^2\)
     \end{itemize}
 
@@ -678,7 +703,7 @@ coef(lm(time ~ cases + distance, data = delivery))
 
 
 \begin{frame}{Standard Errors of the Coefficients}
-    Replace $\sigma^2$ by $\hat\sigma^2$ in \eqref{eq:cov-beta} and \eqref{eq:var-bj}:
+    Replace $\sigma^2$ by $\hat\sigma^2$ in the covariance matrix on \eqon{eq:cov-beta}, and in the variance of $\hat\beta_j$ on \eqon{eq:var-bj}:
     \begin{align}
         \widehat{\Var}(\hat{\bbeta}) &= \hat\sigma^2(\bX'\bX)^{-1}, \notag\\
         \se(\hat\beta_j) &= \sqrt{\hat\sigma^2 C_{jj}}. \label{eq:se}
@@ -687,11 +712,12 @@ coef(lm(time ~ cases + distance, data = delivery))
 
 
 \begin{frame}{Delivery Time Data: $\hat\sigma^2$}
+    \eqplace{eq:ssres-comp}%
     We can find $\SSRes$ without computing each residual:
     \begin{align}
         \SSRes = \be'\be = (\by-\bX\hat{\bbeta})'\be = \by'\be = \by'(\by-\bX\hat{\bbeta}) = \by'\by - \hat{\bbeta}'\bX'\by. \label{eq:ssres-comp}
     \end{align}
-    The third step uses $\bX'\be=\bzero$ \eqref{eq:orth}. The last uses $\by'\bX\hat{\bbeta} = \hat{\bbeta}'\bX'\by$, as both are the same scalar.
+    The third step uses $\bX'\be=\bzero$ (\eqon{eq:orth}). The last uses $\by'\bX\hat{\bbeta} = \hat{\bbeta}'\bX'\by$, as both are the same scalar.
     \begin{itemize}
         \item $\SSRes = 18\,310.63 - 18\,076.90 = 233.73$, with $n-p = 25-3 = 22$ degrees of freedom.
         \item $\hat\sigma^2 = \MSRes = 233.73/22 = 10.62$.
@@ -704,7 +730,7 @@ coef(lm(time ~ cases + distance, data = delivery))
     \small
     \setlength{\arraycolsep}{3pt}
     \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}
-    Using $\hat\sigma^2=10.62$ in \eqref{eq:cov-beta} gives (multiplied before rounding)
+    Using $\hat\sigma^2=10.62$ in \eqon{eq:cov-beta}, gives (multiplied before rounding)
     \[
         \widehat{\Var}(\hat{\bbeta}) = \hat\sigma^2(\bX'\bX)^{-1}
         \approx
@@ -753,7 +779,7 @@ coef(lm(time ~ cases + distance, data = delivery))
     \begin{align}
         \ell(\bbeta,\sigma^2) = -\frac n2\ln(2\pi\sigma^2) - \frac{1}{2\sigma^2}(\by-\bX\bbeta)'(\by-\bX\bbeta). \label{eq:loglik}
     \end{align}
-    For any fixed $\sigma^2$, maximizing over $\bbeta$ is the same as minimizing $S(\bbeta)$ in \eqref{eq:ls-crit}, so the ML estimator of $\bbeta$ equals the OLS estimator:
+    For any fixed $\sigma^2$, maximizing over $\bbeta$ is the same as minimizing the least-squares criterion $S(\bbeta)$ on \eqon{eq:ls-crit}, so the ML estimator of $\bbeta$ equals the OLS estimator:
     \[
     \hat{\bbeta}_{\ML} = \hat{\bbeta} = (\bX'\bX)^{-1}\bX'\by.
     \]
@@ -761,6 +787,7 @@ coef(lm(time ~ cases + distance, data = delivery))
 
 
 \begin{frame}{Maximum Likelihood Estimator of $\sigma^2$}
+    \eqplace{eq:mle-s2}%
     Differentiate \eqref{eq:loglik} with respect to $\sigma^2$, and set the derivative to zero at $\bbeta=\hat{\bbeta}$ and $\sigma^2=\hat\sigma^2_{\ML}$:
     \[
     -\frac{n}{2\hat\sigma^2_{\ML}} + \frac{1}{2(\hat\sigma^2_{\ML})^2}(\by-\bX\hat{\bbeta})'(\by-\bX\hat{\bbeta}) = 0.
@@ -769,7 +796,7 @@ coef(lm(time ~ cases + distance, data = delivery))
     \begin{align}
         \hat\sigma^2_{\ML} = \frac{(\by-\bX\hat{\bbeta})'(\by-\bX\hat{\bbeta})}{n} = \frac{\SSRes}{n}. \label{eq:mle-s2}
     \end{align}
-    This estimator is biased. By \eqref{eq:E-sse}, $\E[\hat\sigma^2_{\ML}] = \sigma^2(n-p)/n$, so it underestimates $\sigma^2$ on average, with bias $-p\sigma^2/n$.
+    This estimator is biased. By the expected value of $\SSRes$ on \eqon{eq:E-sse}, $\E[\hat\sigma^2_{\ML}] = \sigma^2(n-p)/n$, so it underestimates $\sigma^2$ on average, with bias $-p\sigma^2/n$.
 \end{frame}
 
 
@@ -783,7 +810,7 @@ coef(lm(time ~ cases + distance, data = delivery))
         \SSR &= \sum_{i=1}^n (\hat y_i-\bar y)^2 = \hat{\bbeta}'\bX'\by - n\bar y^2, \notag\\
         \SST &= \SSR + \SSRes. \label{eq:ss-decomp}
     \end{align}
-    We derived $\SSRes$ in \eqref{eq:ssres-comp}, and $\SSR = \SST - \SSRes$ gives the formula for $\SSR$. The decomposition follows from the orthogonality \eqref{eq:orth} and needs an intercept in the model \prooflink{app-ss}.
+    We derived $\SSRes$ on \eqon{eq:ssres-comp}, and $\SSR = \SST - \SSRes$ gives the formula for $\SSR$. The decomposition follows from the orthogonality on \eqon{eq:orth}, and needs an intercept in the model \prooflink{app-ss}.
 \end{frame}
 
 
@@ -814,6 +841,7 @@ coef(lm(time ~ cases + distance, data = delivery))
 
 
 \begin{frame}{Adjusted $R^2$}
+    \eqplace{eq:adj-r2}%
     \begin{align}
         \Radj &= 1 - \frac{\SSRes/(n-p)}{\SST/(n-1)} = 1 - \frac{\MSRes}{\MST}, \label{eq:adj-r2}\\
         &= 1 - \frac{n-1}{n-p}\,(1-R^2). \label{eq:adj-r2-alt}
@@ -821,7 +849,7 @@ coef(lm(time ~ cases + distance, data = delivery))
     $\MST=\SST/(n-1)$ is the sample variance of $y$. Why does $\Radj$ penalize useless regressors?
     \begin{itemize}
         \item $\MST$ does not depend on the model, so by \eqref{eq:adj-r2} $\Radj$ increases if and only if $\MSRes$ decreases.
-        \item Adding a regressor lowers $\SSRes$ but also lowers the degrees of freedom $n-p$ in \eqref{eq:mse}.
+        \item Adding a regressor lowers $\SSRes$ but also lowers the degrees of freedom $n-p$ in $\MSRes$ on \eqon{eq:mse}.
         \item $\MSRes$ decreases only if the drop in $\SSRes$ outweighs the lost degree of freedom.
     \end{itemize}
 \end{frame}
@@ -884,12 +912,12 @@ coef(lm(time ~ cases + distance, data = delivery))
     \[
     \hat\beta_1 = \frac{n\sum x_i y_i - \sum x_i\sum y_i}{nS_{xx}} = \frac{nS_{xy}}{nS_{xx}} = \frac{S_{xy}}{S_{xx}},
     \]
-    which is \eqref{eq:slr-b1}.
+    which is the SLR slope on \eqon{eq:slr-b1}.
 \end{frame}
 
 
 \begin{frame}{SLR Variance from the MLR Covariance Matrix}
-    In equation (\ref{eq:cov-beta}) we found that \(\Var(\hat{\bbeta}) = \sigma^2(\bX'\bX)^{-1}\).
+    On \eqon{eq:cov-beta}, we found that \(\Var(\hat{\bbeta}) = \sigma^2(\bX'\bX)^{-1}\).
 
     \svspace{0.5em}
 
@@ -905,12 +933,12 @@ coef(lm(time ~ cases + distance, data = delivery))
 
 \begin{frame}{Key Takeaways}
     \begin{itemize}
-        \item Model: $\by=\bX\bbeta+\bvarepsilon$, with $\E[\bvarepsilon]=\bzero$ and $\Var(\bvarepsilon)=\sigma^2\bI_n$ \eqref{eq:mlr-matrix}.
-        \item OLS: $\hat{\bbeta}=(\bX'\bX)^{-1}\bX'\by$ \eqref{eq:ols}; the fitted values are $\hat{\by}=\bH\by$, with $\bH$ in \eqref{eq:H-def}.
-        \item $\hat{\bbeta}$ is unbiased with $\Var(\hat{\bbeta})=\sigma^2(\bX'\bX)^{-1}$ \eqref{eq:cov-beta}, and is BLUE.
-        \item $\hat\sigma^2=\SSRes/(n-p)$ is unbiased for $\sigma^2$ \eqref{eq:mse}.
-        \item With normal errors, ML gives the same $\hat{\bbeta}$, but $\hat\sigma^2_{\ML}=\SSRes/n$ \eqref{eq:mle-s2} is biased.
-        \item $R^2$ never decreases when regressors are added; $\Radj$ \eqref{eq:adj-r2} penalizes the loss of degrees of freedom.
+        \item Model: $\by=\bX\bbeta+\bvarepsilon$, with $\E[\bvarepsilon]=\bzero$ and $\Var(\bvarepsilon)=\sigma^2\bI_n$ (\eqon{eq:mlr-matrix}).
+        \item OLS: $\hat{\bbeta}=(\bX'\bX)^{-1}\bX'\by$ (\eqon{eq:ols}); the fitted values are $\hat{\by}=\bH\by$, with $\bH$ on \eqon{eq:H-def}.
+        \item $\hat{\bbeta}$ is unbiased with $\Var(\hat{\bbeta})=\sigma^2(\bX'\bX)^{-1}$ (\eqon{eq:cov-beta}), and is BLUE.
+        \item $\hat\sigma^2=\SSRes/(n-p)$ is unbiased for $\sigma^2$ (\eqon{eq:mse}).
+        \item With normal errors, ML gives the same $\hat{\bbeta}$, but $\hat\sigma^2_{\ML}=\SSRes/n$ (\eqon{eq:mle-s2}) is biased.
+        \item $R^2$ never decreases when regressors are added; $\Radj$ (\eqon{eq:adj-r2}) penalizes the loss of degrees of freedom.
     \end{itemize}
 \end{frame}
 
@@ -1185,7 +1213,7 @@ coef(lm(time ~ cases + distance, data = delivery))
         \SST &= (\by - \bar y\bone)'(\by - \bar y\bone) \\
         &= \underbrace{(\hat{\by} - \bar y\bone)'(\hat{\by} - \bar y\bone)}_{\SSR} {}+ 2(\hat{\by} - \bar y\bone)'\be + \underbrace{\be'\be}_{\SSRes}.
     \end{align*}
-    By \eqref{eq:orth}, both parts of the cross term are zero:
+    By \eqon{eq:orth}, both parts of the cross term are zero:
     \[
     (\hat{\by} - \bar y\bone)'\be = \hat{\by}'\be - \bar y\sum_{i=1}^n e_i = 0 - 0 = 0.
     \]

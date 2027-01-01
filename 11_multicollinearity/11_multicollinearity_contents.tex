@@ -1,0 +1,1549 @@
+\section{Where We Left Off}
+
+
+\begin{frame}{A Recurring Issue}
+    \small
+    \textbf{A puzzle from Lecture 10.} Gasoline mileage: the model is highly significant as a whole ($F_0=14.66$, $p\approx10^{-6}$), yet all five $t$-tests are insignificant ($p>0.2$). How can a team be strong while every player looks useless? (Horsepower and torque are correlated at $0.96$.)
+
+    Earlier clues:
+    \begin{itemize}
+        \item Lecture 4: $\Var(\hat\beta_j)=\sigma^2[(\bX'\bX)^{-1}]_{jj}$ grows when $\bx_j$ is close to a linear combination of the other regressors.
+        \item Lecture 9: centering $x_1$ and $x_2$ reduced the correlation between $x_1x_2$ and its components.
+        \item Lecture 10, delivery time: adjusting distance for cases left only $1-0.824^2=0.321$ of its variation; $1/0.321=3.12$ was called the variance inflation factor.
+    \end{itemize}
+    This lecture gives the problem a name, measures it, and looks at what can be done about it.
+\end{frame}
+
+
+\begin{frame}{Datasets in This Lecture}
+    \begin{center}
+        \footnotesize
+        \begin{tabular}{llc}
+            \toprule
+            Data & MPV & $n$ \\
+            \midrule
+            Acetylene & Table 9.1 & 16 \\
+            Webster, Gunst \& Mason & Table 9.4 & 12 \\
+            Gasoline mileage & Table B.3 & 30 \\
+            Hald cement & Table B.21 & 13 \\
+            Delivery time & Example 3.1 & 25 \\
+            Windmill & Table 5.5 & 25 \\
+            % Simulated & --- & 30 \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    MPV = Montgomery, Peck \& Vining, \emph{Introduction to Linear Regression Analysis}, 5th ed.
+\end{frame}
+
+
+\begin{frame}{The Datasets, Briefly}
+    \footnotesize
+    \begin{itemize}
+        \item \textbf{Acetylene}: percentage conversion of $n$-heptane to acetylene in 16 runs of a chemical process; $x_1$ = reactor temperature ($^\circ$C), $x_2$ = ratio of H$_2$ to $n$-heptane (mole ratio), $x_3$ = contact time (s).
+        \item \textbf{Webster, Gunst \& Mason}: 12 observations on $y$ and six regressors; $x_1+x_2+x_3+x_4$ is close to 10 in every row.
+        \item \textbf{Gasoline mileage}: miles per gallon of 32 automobiles (30 with complete data) and ten design variables: displacement, horsepower, torque, compression ratio, rear axle ratio, carburetor barrels, transmission speeds, length, width, weight.
+        \item \textbf{Hald cement}: heat evolved (cal/g) by 13 cement samples during hardening; $x_1$--$x_4$ are the percentages of four compounds in the clinker.
+        \item \textbf{Delivery time}: vending-machine delivery time against cases stocked and distance walked.
+        \item \textbf{Windmill}: DC output of a windmill against wind velocity.
+    \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Data Sources}
+    \footnotesize
+    \begin{itemize}
+        \setlength{\itemsep}{0.2em}
+        \item Acetylene: Kunugi, T., Tamura, T.\ and Naito, T.\ (1961), \emph{Chemical Engineering Progress} 57(11); analysed by Marquardt, D.\ W.\ and Snee, R.\ D.\ (1975), Ridge regression in practice, \emph{The American Statistician} 29(1), 3--20.
+        \item Webster, J.\ T., Gunst, R.\ F.\ and Mason, R.\ L.\ (1974), Latent root regression analysis, \emph{Technometrics} 16(4), 513--522.
+        \item Gasoline mileage: \emph{Motor Trend} (1975), as reproduced in MPV Table B.3.
+        \item Hald cement: Woods, H., Steinour, H.\ H.\ and Starke, H.\ R.\ (1932), Effect of composition of Portland cement on heat evolved during hardening, \emph{Industrial and Engineering Chemistry} 24(11), 1207--1214; Hald, A.\ (1952), \emph{Statistical Theory with Engineering Applications}.
+        \item Windmill: Joglekar, G., Schuenemeyer, J.\ H.\ and LaRiccia, V.\ (1989), Lack-of-fit testing when replicates are not available, \emph{The American Statistician} 43(3), 135--143.
+        \item Delivery time: MPV Example 3.1.
+    \end{itemize}
+\end{frame}
+
+
+\section{What Multicollinearity Is}
+
+
+\subsection{Linear Dependence}
+
+
+\begin{frame}{Linear Dependence Among the Regressors}
+    Write the regressor columns (without the intercept) as $\bx_1,\dots,\bx_k$.
+    \svspace{0.5em}
+    \begin{itemize}
+        \item \textbf{Exact dependence}: some combination of the centered columns is exactly zero,
+        \[
+        \sum_{j=1}^k t_j(\bx_j-\bar x_j\bone)=\bzero\quad\text{for constants }t_1,\dots,t_k\text{ not all zero.}
+        \]
+        Example: $x_3=x_1+x_2$ in every row. Then $\bX'\bX$ is singular and $\bbeta$ has no unique least-squares estimate.
+        \item \textbf{Near dependence}: the same kind of combination is \emph{close} to zero. $\bX'\bX$ can be inverted, but only just.
+        \item \textbf{Multicollinearity} means a near dependence among the regressors. Exact dependence is rare in practice and is usually a coding error (for example, a dummy for every level of a factor).
+    \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Why Dependence Confuses Least Squares}
+    \small
+    \textbf{Running shoes.} Predict a runner's speed from the sole thickness of the left shoe ($x_1$) and of the right shoe ($x_2$). Shoes come in pairs, so $x_1=x_2$ for every runner.
+    \begin{itemize}
+        \item The data only ever see the \emph{pair}: ``left adds 10 per mm, right adds 0'' predicts every runner exactly as well as ``left adds 50, right adds $-40$''.
+        \item In symbols: if $x_1=x_2$, then for every number $c$
+        \[
+        \beta_1x_1+\beta_2x_2=(\beta_1+c)\,x_1+(\beta_2-c)\,x_2 .
+        \]
+        All give the same fitted values, so least squares has no unique answer.
+        \item Near dependence (shoes worn unevenly, $x_1\approx x_2$): the data prefer one $c$, but only weakly; a little noise in $y$ moves the preferred split a lot.
+    \end{itemize}
+    The whole problem in one sentence: the data cannot separate the effects of regressors that move together.
+\end{frame}
+
+
+\subsection{Unit-Length Scaling}
+
+
+\begin{frame}{Unit-Length Scaling}
+    Regressors come in different units (degrees, seconds, mole ratios). To compare them, put every column on the same footing. For regressor $x_j$, let $S_{jj}$ be its corrected sum of squares, that is, its total variation about its mean. Then center and scale:
+    \[
+    S_{jj}=\sum_{i=1}^n(x_{ij}-\bar x_j)^2,
+    \qquad
+    w_{ij}=\frac{x_{ij}-\bar x_j}{\sqrt{S_{jj}}} .
+    \]
+    \begin{itemize}
+        \item This is the familiar ``subtract the mean, divide by the standard deviation'', except that we divide by $\sqrt{S_{jj}}=\sqrt{n-1}\,s_j$. Each column $\bw_j$ then has mean $0$ and \emph{length} 1: $\bw_j'\bw_j=1$.
+        \item $\bw_j'\bw_l=r_{jl}$, the correlation between regressors $x_j$ and $x_l$, so $\bW'\bW$ is the \textbf{correlation matrix} of the regressors.
+    \end{itemize}
+\end{frame}
+
+
+\begin{frame}{The Model in Unit-Length Form}
+    Scale $y$ the same way: $y_i^*=(y_i-\bar y)/\sqrt{\SST}$. The model becomes
+    \[
+    \by^*=\bW\bb+\bvarepsilon^*\qquad\text{(no intercept, since everything is centered).}
+    \]
+    \begin{itemize}
+        \item The coefficients are related by $\hat b_j=\hat\beta_j\sqrt{S_{jj}/\SST}$, the standardized regression coefficients. They have no units, so they can be compared across regressors.
+        \item The errors are scaled too: $\bvarepsilon^*=\bvarepsilon/\sqrt{\SST}$ has variance $\sigma_w^2=\sigma^2/\SST$.
+        \item Example, delivery data: $r_{12}=0.824$, so $\bW'\bW=\begin{bmatrix}1&0.824\\0.824&1\end{bmatrix}$.
+    \end{itemize}
+    All diagnostics in this lecture use $\bW'\bW$, so they do not depend on the units of the regressors.
+\end{frame}
+
+
+\subsection{Sources and an Example}
+
+
+\begin{frame}{Sources of Multicollinearity}
+    \begin{enumerate}
+        \item \textbf{Data collection}: only a subspace of the regressor space was sampled. Acetylene: temperature and contact time were changed together.
+        \item \textbf{Constraints in the model or population}: Hald cement, where the four compound percentages add up to 95--99; Webster data, where $x_1+x_2+x_3+x_4\approx10$.
+        \item \textbf{Model specification}: polynomial or interaction terms. Windmill: over the observed range of wind velocity, $x$ and $x^2$ are almost collinear.
+        \item \textbf{Overdefined model}: more regressors than observations, or nearly so, as in some medical and genetic studies.
+    \end{enumerate}
+    The first source can be fixed by collecting more data. The second cannot: the constraint is a property of the population.
+\end{frame}
+
+
+\begin{frame}{Acetylene Data: How the Data Were Collected}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{itemize}
+                \item 16 runs at three temperatures: 1100, 1200 and 1300$^\circ$C.
+                \item Contact time is long at low temperature and short at high temperature.
+                \item $r(x_1,x_3)=-0.958$.
+                \item No runs at high temperature with long contact time, or at low temperature with short contact time.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \centering
+            % Figure: acetylene_x1_x3.pdf (see multicollinearity-acetylene.R)
+            \mode<presentation>{\includegraphics[width=\linewidth]{figures/acetylene_x1_x3.pdf}}
+            \mode<article>{\includegraphics[width=0.8\linewidth]{figures/acetylene_x1_x3.pdf}}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+
+\begin{frame}{Acetylene Data: The Model}
+    MPV fits a full quadratic model in the three regressors, after scaling each to mean 0 and standard deviation 1:
+    \[
+    y=\beta_0+\sum_{j=1}^3\beta_jx_j+\beta_{12}x_1x_2+\beta_{13}x_1x_3+\beta_{23}x_2x_3+\sum_{j=1}^3\beta_{jj}x_j^2+\varepsilon
+    \]
+    \begin{itemize}
+        \item $k=9$ regressors, $p=10$ parameters, $n=16$: only 6 residual degrees of freedom.
+        \item Least squares: $R^2=0.9977$, $\MSRes=0.8126$.
+        \item Since $x_1\approx-x_3$ in the scaled data, products of $x_1$ resemble products of $x_3$: $x_1x_3\approx-x_1^2$ and $x_1x_2\approx-x_2x_3$. The quadratic terms add new near dependencies.
+    \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Question: Is Multicollinearity a Property of the Model or of the Data?}
+    \begin{itemize}
+        \item The acetylene runs could, in principle, be repeated at other operating conditions. The cement percentages cannot be made to sum to anything other than about 100.
+        \item In which case would more data remove the problem?
+    \end{itemize}
+    % Answer:
+    % - Multicollinearity is a condition of the observed X matrix, not of the error distribution or of beta.
+    % - For the acetylene data it comes from where the runs were made; new runs at high temperature with long contact time (if the process allows them) would break the dependency.
+    % - For the cement data the dependency is built into the population: every sample's percentages sum to about 100, so more samples of the same kind cannot remove it.
+\end{frame}
+
+
+\section{Effects of Multicollinearity}
+
+
+\subsection{Two Regressors}
+
+
+\begin{frame}{Why Correlation Hurts: The Idea}
+    \begin{itemize}
+        \item $\beta_1$ is the change in $\E(y)$ when $x_1$ increases by one unit \emph{and $x_2$ stays fixed}.
+        \item To estimate it, the data must contain observations in which $x_1$ changes while $x_2$ does not.
+        \item If $x_1$ and $x_2$ almost always move together, such observations are rare. Only the small part of $x_1$ that varies on its own carries information about $\beta_1$. (Lecture 10: this part is the horizontal axis of the added-variable plot, $e(x_1\mid x_2)$.)
+        \item \textbf{Information budget.} $x_2$ already accounts for the fraction $r_{12}^2$ of the variation in $x_1$, so only $1-r_{12}^2$ is left to estimate $\beta_1$. Less information means a larger variance: it is multiplied by $1/(1-r_{12}^2)$. With $r_{12}=0.95$, only $9.75\%$ is left, and the variance grows $10.3$ times (next slide).
+    \end{itemize}
+\end{frame}
+
+
+\begin{frame}{A Running Example: Two Salespeople}
+    Salespeople A and B almost always visit clients together. Let $x_1$ = hours A spends with a client, $x_2$ = hours B spends, $y$ = sales. Because they work as a team, $x_1\approx x_2$: a strong positive correlation.
+    \begin{itemize}
+        \item \textbf{Combined credit}: how much sales rise per extra hour that A and B spend together with a client. The data show this clearly; every visit is informative about it.
+        \item \textbf{Who closed the deal}: how to split that credit between A and B. Only the rare visits where one stayed longer than the other are informative about this, so the data show it poorly.
+        \item In symbols: $\beta_1+\beta_2$ is well estimated, $\beta_1$ and $\beta_2$ separately are not. The next slides make this precise.
+    \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Two Regressors: The Formulas}
+    In unit-length form, using the $2\times2$ inverse $\begin{bmatrix}a&b\\b&a\end{bmatrix}^{-1}=\dfrac{1}{a^2-b^2}\begin{bmatrix}a&-b\\-b&a\end{bmatrix}$,
+    \[
+    \bW'\bW=\begin{bmatrix}1&r_{12}\\r_{12}&1\end{bmatrix},
+    \qquad
+    \bC=(\bW'\bW)^{-1}=\frac{1}{1-r_{12}^2}\begin{bmatrix}1&-r_{12}\\-r_{12}&1\end{bmatrix}.
+    \]
+    \begin{itemize}
+        \item $\Var(\hat b_1)=\Var(\hat b_2)=\sigma_w^2/(1-r_{12}^2)$ and $\Cov(\hat b_1,\hat b_2)=-r_{12}\,\sigma_w^2/(1-r_{12}^2)$, so $\Corr(\hat b_1,\hat b_2)=-r_{12}$.
+        \item How fast the variance grows with $|r_{12}|$:
+        \begin{center}
+            \footnotesize
+            \begin{tabular}{lccccc}
+                \toprule
+                $|r_{12}|$ & 0 & 0.5 & 0.824 (delivery) & 0.95 & 0.99 \\
+                $1/(1-r_{12}^2)$ & 1 & 1.33 & 3.12 & 10.3 & 50.3 \\
+                \bottomrule
+            \end{tabular}
+        \end{center}
+    \end{itemize}
+    From here on $\bC$ means $(\bW'\bW)^{-1}$, not Lecture 4's $(\bX'\bX)^{-1}$; for a slope, $[(\bX'\bX)^{-1}]_{jj}=C_{jj}/S_{jj}$.
+\end{frame}
+
+
+\begin{frame}{Simulation: Sampling Distribution of $(\hat\beta_1,\hat\beta_2)$}
+    $y=1+2x_1+2x_2+\varepsilon$, $\sigma=1$, $n=30$, the same $\bX$ in 2000 replicates; $x_1,x_2$ have sample standard deviation 1.
+    \begin{center}
+        % Figure: sim_beta_scatter.pdf (see multicollinearity-simulation.R)
+        \mode<presentation>{\includegraphics[width=0.66\linewidth]{figures/sim_beta_scatter.pdf}}
+        \mode<article>{\includegraphics[width=0.9\linewidth]{figures/sim_beta_scatter.pdf}}
+    \end{center}
+    \vspace{-0.5em}
+    Each point is one replicate's pair of estimates. With $r_{12}=0.95$, $\operatorname{sd}(\hat\beta_1)$ grows from $0.18$ to $0.60$, and $\Corr(\hat\beta_1,\hat\beta_2)=-0.95$: a seesaw. A sample that gives salesperson A too much credit gives B too little.
+\end{frame}
+
+
+
+% \begin{frame}{Some Combinations Are Still Well Estimated}
+%     \small
+%     The seesaw suggests looking at the sum and the difference. Using $\Var(U\pm V)=\Var(U)+\Var(V)\pm2\Cov(U,V)$ and the formulas of the two-regressor case,
+%     \begin{align*}
+%         \Var(\hat b_1+\hat b_2) &= \frac{\sigma_w^2\,(2-2r_{12})}{1-r_{12}^2}=\frac{2\sigma_w^2}{1+r_{12}}, \\
+%         \Var(\hat b_1-\hat b_2) &= \frac{\sigma_w^2\,(2+2r_{12})}{1-r_{12}^2}=\frac{2\sigma_w^2}{1-r_{12}}.
+%     \end{align*}
+%     \begin{itemize}
+%         \item For $r_{12}=0.95$: the sum has variance $1.03\sigma_w^2$, the difference $40\sigma_w^2$.
+%         \item In the sum the seesaw errors cancel; in the difference they add up. The simulated cloud stretches along the line $\hat\beta_1+\hat\beta_2=4$ and is narrow across it.
+%         \item Salespeople: the team's combined credit ($b_1+b_2$) is well estimated; who closed the deal ($b_1-b_2$) is not.
+%     \end{itemize}
+% \end{frame}
+
+
+\begin{frame}{Some Combinations Are Still Well Estimated}
+    \begin{center}
+        % Figure: sim_sum_difference.pdf (see multicollinearity-simulation.R)
+        \mode<presentation>{\includegraphics[width=0.66\linewidth]{figures/sim_sum_difference.pdf}}
+        \mode<article>{\includegraphics[width=0.9\linewidth]{figures/sim_sum_difference.pdf}}
+    \end{center}
+    \vspace{-0.8em}
+    \begin{itemize}
+        \item The same 2000 simulated samples ($r_{12}=0.95$). The seesaw: when $\hat\beta_1$ is too high, $\hat\beta_2$ tends to be too low. The errors cancel in the sum and add up in the difference, which is six times as spread out.
+        \item Salespeople: the data pin down the team's combined credit, not how to split it.
+    \end{itemize}
+    \footnotesize Why: $\Var(U\pm V)=\Var(U)+\Var(V)\pm2\Cov(U,V)$ with $\Cov<0$, which gives $\Var(\hat b_1\pm\hat b_2)=2\sigma_w^2/(1\pm r_{12})$.
+\end{frame}
+
+
+\subsection{Many Regressors}
+
+
+\begin{frame}{The General Case}
+    Start from simple linear regression (Lecture 2): $\Var(\hat\beta_1)=\sigma^2/S_{xx}$. The more $x$ varies, the more precisely its slope is estimated.
+    \begin{itemize}
+        \item With several regressors, only the part of $x_j$ that the others cannot predict helps estimate $\beta_j$ (the idea at the start of this section).
+        \item That part is the residual from regressing $x_j$ on the other regressors. Its sum of squares is $(1-R_j^2)\,S_{jj}$, where $R_j^2$ is the $R^2$ of that regression (Lecture 10, added-variable plot).
+        \item Replace $S_{xx}$ by this smaller amount:
+        \[
+        \Var(\hat\beta_j)=\frac{\sigma^2}{(1-R_j^2)\,S_{jj}}=\frac{\sigma^2}{S_{jj}}\cdot\frac{1}{1-R_j^2},
+        \qquad
+        \Var(\hat b_j)=\frac{\sigma_w^2}{1-R_j^2}=\sigma_w^2\,C_{jj}.
+        \]
+        \item Two regressors: $R_1^2=r_{12}^2$, which gives back the formulas above.
+    \end{itemize}
+\end{frame}
+
+
+
+% \begin{frame}{The Estimates Are Too Long on Average}
+%     Measure how far the estimate is from the truth by the squared distance $L^2=\sum_j(\hat b_j-b_j)^2$. Since each $\hat b_j$ is unbiased, $\E(\hat b_j-b_j)^2=\Var(\hat b_j)$, and
+%     \[
+%     \E(L^2)=\sum_{j=1}^k\Var(\hat b_j)=\sigma_w^2\sum_{j=1}^k\frac{1}{1-R_j^2},
+%     \qquad
+%     \E\Bigl(\sum_j\hat b_j^{\,2}\Bigr)=\sum_jb_j^2+\E(L^2).
+%     \]
+%     \begin{itemize}
+%         \item The second identity holds because $\E(\hat b_j^{\,2})=b_j^2+\Var(\hat b_j)$: noise always adds to the squared size of a coefficient on average.
+%         \item So with large variances, least-squares coefficients tend to be too large in magnitude, often with offsetting signs.
+%         \item Uncorrelated regressors have all $R_j^2=0$ and $\E(L^2)=k\sigma_w^2$. One badly predicted coefficient is enough to make $\E(L^2)$ large.
+%     \end{itemize}
+% \end{frame}
+
+
+
+% \begin{frame}{Acetylene Data: Length of the Estimate}
+%     \begin{itemize}
+%         \item $\sum_j1/(1-R_j^2)=10{,}610$, against $9$ for uncorrelated regressors.
+%         \item In the unit-length scale, $\hat\sigma_w^2=\MSRes/\SST=0.8126/2123.7=0.000383$.
+%         \item Least squares: $\sum_j\hat b_j^{\,2}=6.77$.
+%         \item Expected inflation from noise alone: $\hat\sigma_w^2\sum_j1/(1-R_j^2)=0.000383\times10{,}610=4.06$.
+%     \end{itemize}
+%     \svspace{0.5em}
+%     More than half of the squared length of the least-squares coefficient vector can be accounted for by noise, not by the true coefficients.
+% \end{frame}
+
+
+\begin{frame}{Symptoms in a Fitted Model}
+    \begin{itemize}
+        \item Large standard errors and wide confidence intervals.
+        \item Individual $t$-tests insignificant while the overall $F$-test is highly significant.
+        \item Coefficients with the wrong sign or an implausible size.
+        \item Estimates that change a lot when an observation or a regressor is added or removed.
+    \end{itemize}
+    \svspace{0.5em}
+    Gasoline mileage, all ten regressors: $R^2=0.829$ and $F_0=9.18$ on $(10,19)$ df, yet no $t$-test is significant at 5\%. Displacement gets $-0.100$ but torque gets $+0.126$, although both are correlated about $-0.85$ with mileage.
+\end{frame}
+
+
+\subsection{Prediction}
+
+
+\begin{frame}{Prediction Is Not Always Hurt}
+    \small
+    A prediction uses the coefficients only in combination. With two regressors in unit-length form, the part of the prediction error at a new point $(w_{01},w_{02})$ that comes from the slopes is $w_{01}(\hat b_1-b_1)+w_{02}(\hat b_2-b_2)$.
+
+    Plot one regressor against the other: correlated regressors fill a narrow band, which we call the \textbf{data corridor} (next slide).
+    \begin{itemize}
+        \item \textbf{Inside the corridor}: the new point follows the pattern of the data (A and B visit a new client together; acetylene: high temperature, short contact time). The data estimate this combination well: a precise prediction.
+        \item \textbf{Outside the corridor}: the new point breaks the pattern (A visits without B; high temperature, long contact time). It needs the combination the data cannot estimate: a poor prediction.
+    \end{itemize}
+    Multicollinearity mainly hurts \emph{interpreting} coefficients and \emph{extrapolating} outside the corridor.
+\end{frame}
+
+
+\begin{frame}{Inside and Outside the Data Corridor}
+    \begin{columns}[T]
+        \begin{column}{0.45\textwidth}
+            \small
+            Simulated hours of A and B ($r_{12}=0.95$): the observed clients (green) fill a narrow corridor. Two new clients:
+            \begin{itemize}
+                \item \textbf{Joint visit}: both spend more time than average; inside the corridor. Prediction sd $0.28$.
+                \item \textbf{A alone}: A more, B less; outside the corridor. Prediction sd $1.76$, six times larger.
+            \end{itemize}
+            Same model, same data: only where the new point lies differs.
+        \end{column}
+        \begin{column}{0.55\textwidth}
+            \centering
+            % Figure: sim_prediction_corridor.pdf (see multicollinearity-simulation.R)
+            \mode<presentation>{\includegraphics[height=0.66\textheight]{figures/sim_prediction_corridor.pdf}}
+            \mode<article>{\includegraphics[width=0.8\linewidth]{figures/sim_prediction_corridor.pdf}}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+
+
+% \begin{frame}{Why the Errors Cancel: Two Regressors}
+%     \footnotesize
+%     \begin{columns}[T]
+%         \begin{column}{0.5\textwidth}
+%             \textbf{$r_{12}>0$: $x_1$ and $x_2$ rise together (salespeople).}
+%             \begin{itemize}
+%                 \item $\Corr(\hat b_1,\hat b_2)=-r_{12}<0$: the errors tend to have opposite signs (the seesaw).
+%                 \item A typical new point has both regressors up together: $w_{01}=w_{02}=w$.
+%                 \item Its error is $w\,[(\hat b_1-b_1)+(\hat b_2-b_2)]$, the \emph{sum}: opposite errors cancel. Variance $2w^2\sigma_w^2/(1+r_{12})$: small.
+%             \end{itemize}
+%         \end{column}
+%         \begin{column}{0.5\textwidth}
+%             \textbf{$r_{12}<0$: one rises as the other falls (acetylene).}
+%             \begin{itemize}
+%                 \item $\Corr(\hat b_1,\hat b_2)=-r_{12}>0$: the errors tend to have the \emph{same} sign.
+%                 \item A typical new point has one regressor up, the other down: $w_{02}=-w_{01}$.
+%                 \item Its error is $w_{01}[(\hat b_1-b_1)-(\hat b_2-b_2)]$, the \emph{difference}: like errors cancel. Variance $2w_{01}^2\sigma_w^2/(1-r_{12})$: small, since $r_{12}<0$.
+%             \end{itemize}
+%         \end{column}
+%     \end{columns}
+%     \svspace{0.5em}
+%     Both variances come from $\Var(\hat b_1\pm\hat b_2)$ on ``Some Combinations Are Still Well Estimated''. With $|r_{12}|=0.95$: $1.03\,w^2\sigma_w^2$ along the pattern, $40\,w^2\sigma_w^2$ against it.
+% \end{frame}
+
+
+\begin{frame}{Why the Errors Cancel}
+    The data estimate well exactly the combination that a typical observation uses, and a prediction inside the corridor uses that combination.
+    \begin{center}
+        \footnotesize
+        \setlength{\tabcolsep}{4pt}
+        \begin{tabular}{lll}
+            \toprule
+            & $r_{12}>0$ (salespeople) & $r_{12}<0$ (acetylene) \\
+            \midrule
+            Data pattern & rise together & one up, one down \\
+            Estimation errors & opposite signs & same sign \\
+            They cancel in & the sum $\hat\beta_1+\hat\beta_2$ & the difference $\hat\beta_1-\hat\beta_2$ \\
+            Inside the corridor (precise) & joint visit $\to$ sum & high temp., short time $\to$ difference \\
+            Outside the corridor (poor) & A alone $\to$ difference & high temp., long time $\to$ sum \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    The corridor numbers are the histograms scaled by 1.5: sd $1.5\times0.19=0.28$ for the joint visit at $(1.5,1.5)$, and $1.5\times1.17\approx1.76$ for A alone at $(1.5,-1.5)$.
+\end{frame}
+
+
+\begin{frame}{Question: Does Multicollinearity Bias Least Squares?}
+    \begin{itemize}
+        \item The Gauss--Markov conditions still hold. Is $\hat{\bbeta}$ still unbiased? Still BLUE?
+        \item If so, what exactly is the problem?
+    \end{itemize}
+    % Answer:
+    % - Yes: E(beta_hat) = beta and it is still the minimum-variance linear unbiased estimator. Nothing in Lecture 4's proofs needed the columns to be uncorrelated.
+    % - The problem is that the minimum variance among unbiased estimators is itself very large.
+    % - This opens the door to biased estimators with much smaller variance (ridge, PCR), which can have smaller mean squared error.
+\end{frame}
+
+
+\section{Detection: The Correlation Matrix}
+
+
+\begin{frame}{Inspecting $\bW'\bW$}
+    The off-diagonal elements $r_{jl}$ of $\bW'\bW$ are the pairwise correlations between regressors.
+    \begin{itemize}
+        \item $|r_{jl}|$ close to 1 signals a near dependence between $x_j$ and $x_l$.
+        \item Easy to compute and to read, and it shows \emph{which} pair is involved.
+    \end{itemize}
+    \svspace{0.5em}
+    Acetylene, original regressors: $r(x_1,x_3)=-0.958$, $r(x_1,x_2)=0.224$, $r(x_2,x_3)=-0.240$.
+
+    Among the nine terms of the quadratic model, the largest correlations are
+    \begin{center}
+        \footnotesize
+        \begin{tabular}{lr@{\qquad}lr}
+            \toprule
+            Pair & $r$ & Pair & $r$ \\
+            \midrule
+            $x_1x_2$, $x_2x_3$ & $-0.974$ & $x_1$, $x_3$ & $-0.958$ \\
+            $x_1x_3$, $x_1^2$ & $-0.972$ & $x_1^2$, $x_3^2$ & $0.894$ \\
+            $x_1x_3$, $x_3^2$ & $-0.972$ & $x_3$, $x_3^2$ & $0.765$ \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+\end{frame}
+
+
+\begin{frame}{Gasoline Mileage: Correlation Matrix}
+    \begin{columns}[T]
+        \begin{column}{0.42\textwidth}
+            \footnotesize
+            Six pairs exceed $0.9$:
+            \begin{itemize}
+                \item displacement--torque $0.990$
+                \item horsepower--torque $0.964$
+                \item displacement--horsepower $0.941$
+                \item length--weight $0.934$
+                \item displacement--weight $0.924$
+                \item torque--weight $0.910$
+            \end{itemize}
+            Displacement, horsepower, torque and weight all measure the size of the car.
+        \end{column}
+        \begin{column}{0.58\textwidth}
+            \centering
+            % Figure: gas_corr_heatmap.pdf (see multicollinearity-gasoline.R)
+            \mode<presentation>{\includegraphics[height=0.78\textheight]{figures/gas_corr_heatmap.pdf}}
+            \mode<article>{\includegraphics[width=0.60\linewidth]{figures/gas_corr_heatmap.pdf}}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+
+\begin{frame}{Gasoline Mileage: The Four Size Variables}
+    \begin{center}
+        % Figure: gas_pairs.pdf (see multicollinearity-gasoline.R)
+        \mode<presentation>{\includegraphics[height=0.78\textheight]{figures/gas_pairs.pdf}}
+        \mode<article>{\includegraphics[width=0.58\linewidth]{figures/gas_pairs.pdf}}
+    \end{center}
+\end{frame}
+
+
+\begin{frame}{Limitation: Only Pairs}
+    A near dependence can involve three or more regressors without any large pairwise correlation.
+    \svspace{0.5em}
+    \begin{columns}[T]
+        \begin{column}{0.45\textwidth}
+            \footnotesize
+            Webster, Gunst \& Mason data:
+            \begin{itemize}
+                \item Largest $|r_{jl}|$ is $0.505$.
+                \item Yet $x_1+x_2+x_3+x_4=10$ in 11 of the 12 rows (11 in the first).
+                \item The best single other regressor explains at most 26\% of the variation in any $x_j$.
+                \item All the others together explain at least 99.4\% of each of $x_1,\dots,x_4$.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.55\textwidth}
+            \centering
+            % Figure: webster_pairwise_vs_rj2.pdf (see multicollinearity-webster.R)
+            \mode<presentation>{\includegraphics[width=\linewidth]{figures/webster_pairwise_vs_rj2.pdf}}
+            \mode<article>{\includegraphics[width=0.65\linewidth]{figures/webster_pairwise_vs_rj2.pdf}}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+
+\begin{frame}{How a Dependency Can Hide from Pairs}
+    Think of $x_1,\dots,x_4$ as a \textbf{budget} of about 10 units split among four items.
+    \svspace{0.3em}
+    \begin{columns}[T]
+        \begin{column}{0.36\textwidth}
+            \centering
+            \footnotesize
+            Webster data, all 12 rows:\\[0.3em]
+            \begin{tabular}{lcccc|c}
+                \toprule
+                Rows & $x_1$ & $x_2$ & $x_3$ & $x_4$ & sum \\
+                \midrule
+                1 & 8 & 1 & 1 & 1 & 11 \\
+                2--3 & 8 & 1 & 1 & 0 & 10 \\
+                4--6 & 0 & 0 & 9 & 1 & 10 \\
+                7--9 & 2 & 7 & 0 & 1 & 10 \\
+                10--12 & 0 & 0 & 0 & 10 & 10 \\
+                \bottomrule
+            \end{tabular}
+        \end{column}
+        \begin{column}{0.64\textwidth}
+            \footnotesize
+            \begin{itemize}
+                \item \textbf{One item says little about another single item.} $x_1=0$ in six rows, but $x_3=9$ in three of them and $x_3=0$ in the other three: the rest of the budget can go anywhere. So every pairwise correlation is moderate.
+                \item \textbf{Three items almost fix the fourth}: $x_4\approx10-x_1-x_2-x_3$, so regressing $x_4$ on the others gives $R_4^2=0.997$.
+                \item A pairwise correlation looks at two regressors at a time, so it cannot see a rule involving four. $R_j^2$ (hence the VIF) and the eigenvalues use all regressors at once, so they can.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+
+\begin{frame}{Question: Is a Small Pairwise Correlation Reassuring?}
+    \begin{itemize}
+        \item With exactly two regressors, does a small $|r_{12}|$ rule out multicollinearity?
+        \item With $k\ge3$ regressors, does it?
+    \end{itemize}
+    % Answer:
+    % - With two regressors the only possible dependency is between x1 and x2, so |r12| tells the whole story: VIF = 1 / (1 - r12^2).
+    % - With three or more, a combination such as x1 + x2 + x3 + x4 can be nearly constant while every pair is only moderately correlated (Webster data). The correlation matrix can miss it; VIF and eigenvalues will not.
+\end{frame}
+
+
+\section{Detection: Variance Inflation Factors}
+
+
+\subsection{Definition and Guidelines}
+
+
+\begin{frame}{Variance Inflation Factor}
+    \small
+    The factor $1/(1-R_j^2)$ from ``The General Case'' gets a name:
+    \[
+    \VIF_j=\frac{1}{1-R_j^2}=C_{jj}=\bigl[(\bW'\bW)^{-1}\bigr]_{jj},
+    \qquad
+    \Var(\hat\beta_j)=\frac{\sigma^2}{S_{jj}}\,\VIF_j .
+    \]
+    \begin{itemize}
+        \item $R_j^2$: the $R^2$ from regressing $x_j$ on the other regressors, i.e.\ how well the others predict $x_j$.
+        \item Only the fraction $1-R_j^2$ of the variation in $x_j$ is free to estimate $\beta_j$. The VIF is its reciprocal: how many times larger $\Var(\hat\beta_j)$ is than if $x_j$ were uncorrelated with the other regressors. With $\VIF_j=10$, only $10\%$ of the variation in $x_j$ is its own: like estimating $\beta_j$ from a tenth of the spread.
+        \item Standard errors and confidence intervals are inflated by $\sqrt{\VIF_j}$.
+        \item $\VIF_j\ge1$, with equality when $x_j$ is uncorrelated with every other regressor.
+    \end{itemize}
+\end{frame}
+
+
+
+% \begin{frame}{Why $C_{jj}=1/(1-R_j^2)$}
+%     Put $\bw_j$ first: $\bW=[\bw_j\ \ \bW_{(-j)}]$. By the formula for the inverse of a partitioned matrix,
+%     \[
+%     C_{jj}=\Bigl[\bw_j'\bw_j-\bw_j'\bW_{(-j)}\bigl(\bW_{(-j)}'\bW_{(-j)}\bigr)^{-1}\bW_{(-j)}'\bw_j\Bigr]^{-1}
+%     =\Bigl[\bw_j'(\bI-\bH_{(-j)})\bw_j\Bigr]^{-1}.
+%     \]
+%     \begin{itemize}
+%         \item $\bw_j'(\bI-\bH_{(-j)})\bw_j$ is the residual sum of squares from regressing $\bw_j$ on $\bW_{(-j)}$.
+%         \item $\bw_j$ has mean 0 and $\bw_j'\bw_j=1$, so its total sum of squares is 1 and this residual sum of squares equals $1-R_j^2$.
+%         \item The same quantity appeared in Lecture 10 as the horizontal spread of the added-variable plot.
+%     \end{itemize}
+% \end{frame}
+
+
+\begin{frame}{How Large Is Too Large?}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{itemize}
+                \item Common guideline: $\VIF_j>5$ or $\VIF_j>10$ indicates a poorly estimated coefficient.
+                \item $\VIF=10$ means $R_j^2=0.9$ and standard errors $\sqrt{10}=3.2$ times larger.
+                \item With two regressors, $\VIF=1/(1-r_{12}^2)$; the delivery data ($r=0.824$) sit at $3.12$.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \centering
+            % Figure: sim_vif_curve.pdf (see multicollinearity-simulation.R)
+            \mode<presentation>{\includegraphics[width=\linewidth]{figures/sim_vif_curve.pdf}}
+            \mode<article>{\includegraphics[width=0.8\linewidth]{figures/sim_vif_curve.pdf}}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+
+\subsection{Examples and Limits}
+
+
+\begin{frame}{Acetylene Data: VIFs}
+    \begin{center}
+        \small
+        \begin{tabular}{lrr@{\qquad}lrr}
+            \toprule
+            Term & VIF & $R_j^2$ & Term & VIF & $R_j^2$ \\
+            \midrule
+            $x_1$ & 375.25 & 0.9973 & $x_2x_3$ & 35.61 & 0.9719 \\
+            $x_2$ & 1.74 & 0.4255 & $x_1^2$ & 1762.58 & 0.9994 \\
+            $x_3$ & 680.28 & 0.9985 & $x_2^2$ & 3.16 & 0.6840 \\
+            $x_1x_2$ & 31.04 & 0.9678 & $x_3^2$ & 1156.77 & 0.9991 \\
+            $x_1x_3$ & 6563.35 & 0.9998 & & & \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    \begin{itemize}
+        \item Every term involving temperature or contact time has a VIF above 30; the hydrogen ratio terms $x_2$ and $x_2^2$ are fine.
+        \item The standard error of $\hat\beta_{13}$ is $\sqrt{6563}=81$ times what it would be with orthogonal regressors.
+    \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Gasoline Mileage: VIFs for All Ten Regressors}
+    \begin{columns}[T]
+        \begin{column}{0.45\textwidth}
+            \begin{itemize}
+                \item Five VIFs exceed 10: torque, displacement, horsepower, weight, length.
+                \item Torque: $R_j^2=0.994$. The other nine regressors predict torque almost perfectly.
+                \item Compression ratio is nearly unaffected.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.55\textwidth}
+            \centering
+            % Figure: gas_vif_bar.pdf (see multicollinearity-gasoline.R)
+            \mode<presentation>{\includegraphics[width=\linewidth]{figures/gas_vif_bar.pdf}}
+            \mode<article>{\includegraphics[width=0.8\linewidth]{figures/gas_vif_bar.pdf}}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+
+\begin{frame}{Back to the Lecture 10 Puzzle}
+    The five-regressor gasoline model: every $t$-test insignificant, $F_0=14.66$.
+    \begin{center}
+        \footnotesize
+        \begin{tabular}{lrrr}
+            \toprule
+            Regressor & VIF & $\sqrt{\VIF}$ & $p$-value \\
+            \midrule
+            Horsepower & 29.05 & 5.4 & 0.882 \\
+            Torque & 47.34 & 6.9 & 0.676 \\
+            Rear axle ratio & 3.18 & 1.8 & 0.332 \\
+            Carburetor barrels & 3.80 & 1.9 & 0.971 \\
+            Weight & 8.98 & 3.0 & 0.205 \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    \begin{itemize}
+        \item The standard errors of horsepower and torque are five to seven times what they would be without collinearity.
+        \item Each $t$-test asks whether $x_j$ helps \emph{given the others}. When the others carry the same information, the answer is no, even though the group as a whole matters.
+    \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Webster and Cement Data: VIFs}
+    \begin{center}
+        \small
+        \begin{tabular}{lrrrrrr}
+            \toprule
+            & $x_1$ & $x_2$ & $x_3$ & $x_4$ & $x_5$ & $x_6$ \\
+            \midrule
+            Webster & 182.05 & 161.36 & 266.26 & 297.71 & 1.92 & 1.46 \\
+            Hald cement & 38.50 & 254.42 & 46.87 & 282.51 & & \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    \begin{itemize}
+        \item Webster: the VIFs flag $x_1$--$x_4$ even though no pairwise correlation exceeds $0.51$.
+        \item Cement: $R^2=0.982$ and the overall $F$-test is highly significant, yet no coefficient is significant at 5\%.
+    \end{itemize}
+\end{frame}
+
+
+\begin{frame}{VIFs in R, and What They Do Not Tell}
+    \begin{itemize}
+        \item \texttt{car::vif(fit)}, or directly \texttt{diag(solve(cor(X)))} for a numeric regressor matrix \texttt{X}.
+        \item VIFs say \emph{which} coefficients are poorly estimated.
+        \item They do not say how many near dependencies there are, or which regressors take part in each. Acetylene: seven terms have VIF above 30. Is that one dependency or several?
+    \end{itemize}
+    \svspace{0.5em}
+    The eigenvalues and eigenvectors of $\bW'\bW$ answer these questions.
+\end{frame}
+
+
+\begin{frame}{Question: Can a VIF Be Less Than 1?}
+    \begin{itemize}
+        \item Could adding a regressor correlated with $x_j$ ever make $\hat\beta_j$ \emph{more} precise?
+    \end{itemize}
+    % Answer:
+    % - No: VIF_j = 1 / (1 - R_j^2) and 0 <= R_j^2 < 1, so VIF_j >= 1. Adding regressors can only increase R_j^2.
+    % - In terms of sigma^2: adding a useful regressor can lower MSRes, which may shrink the estimated standard error overall even though the VIF goes up. The VIF isolates the effect of the design, holding sigma^2 fixed.
+\end{frame}
+
+
+\section{Detection: Eigensystem Analysis}
+
+
+\subsection{Eigenvalues as Spreads}
+
+
+\begin{frame}{Looking for Thin Directions}
+    VIFs say \emph{which} coefficients suffer, but not \emph{which combination} of regressors is nearly constant. To find it, look at the cloud of regressor values from every direction and ask where it is thin.
+    \svspace{0.5em}
+    \begin{itemize}
+        \item A direction is a unit vector $\bv=(v_1,\dots,v_k)'$ with $\bv'\bv=1$.
+        \item The position of observation $i$ along $\bv$ is the combination $\sum_lv_lw_{il}$; for all observations together, $\bW\bv$.
+        \item The spread of the cloud along $\bv$ is the sum of squares of these positions:
+        \[
+        (\bW\bv)'(\bW\bv)=\bv'\bW'\bW\bv .
+        \]
+        \item A thin direction, with spread near 0, means $\sum_lv_lw_{il}\approx0$ for \emph{every} observation: a near dependence among the regressors with weights $v_l$.
+    \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Two Regressors: The Spread in Each Direction}
+    \begin{center}
+        % Figure: sim_eigen_directions.pdf (see multicollinearity-simulation.R)
+        \mode<presentation>{\includegraphics[width=0.72\linewidth]{figures/sim_eigen_directions.pdf}}
+        \mode<article>{\includegraphics[width=0.9\linewidth]{figures/sim_eigen_directions.pdf}}
+    \end{center}
+    \vspace{-0.5em}
+    \small
+    With $\bW'\bW=\begin{bmatrix}1&r\\r&1\end{bmatrix}$: along $\bv_1=(1,1)'/\sqrt2$ the spread is $\tfrac12(1+1+2r)=1+r$; across it, along $\bv_2=(1,-1)'/\sqrt2$, it is $1-r$. With $r=0.95$ the cloud is $1.95$ wide one way and only $0.05$ the other: $w_1-w_2\approx0$, so $x_1$ and $x_2$ move together.
+\end{frame}
+
+
+\begin{frame}{Eigenvalues Are the Spreads}
+    \small
+    The directions of largest and smallest spread are the \textbf{eigenvectors} of $\bW'\bW$, and the spreads are the \textbf{eigenvalues}:
+    \[
+    \bW'\bW\bv_j=\lambda_j\bv_j,\ \ \bv_j'\bv_j=1
+    \quad\Longrightarrow\quad
+    \bv_j'\bW'\bW\bv_j=\lambda_j .
+    \]
+    \begin{itemize}
+        \item With $k$ regressors there are $k$ perpendicular directions $\bv_1,\dots,\bv_k$, with spreads $\lambda_1\ge\cdots\ge\lambda_k>0$. In matrix form, $\bW'\bW=\bV\bLambda\bV'$.
+        \item The total spread is fixed, $\sum_j\lambda_j=k$, because each column has length 1.
+        \item Uncorrelated regressors: a round ball, all $\lambda_j=1$. Correlation squashes it into a cigar or a paper-thin sheet, with some $\lambda_j$ near 0.
+        \item A small $\lambda_j$ is a thin direction, a near dependence; the entries of $\bv_j$ show which regressors take part. Delivery data: $\lambda=1.824,\ 0.176$; acetylene: the smallest is $0.000097$.
+    \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Thin Directions Are Poorly Estimated}
+    \small
+    The combination of coefficients along a direction, $\bv_j'\hat{\bb}$, has
+    \[
+    \Var(\bv_j'\hat{\bb})=\frac{\sigma_w^2}{\lambda_j} .
+    \]
+    \begin{itemize}
+        \item Little spread in a direction means little information about the coefficients in that direction, exactly as $\Var(\hat\beta_1)=\sigma^2/S_{xx}$ in simple regression.
+        \item Check with two regressors: $\bv_2'\hat{\bb}=(\hat b_1-\hat b_2)/\sqrt2$ has variance $\tfrac12\cdot2\sigma_w^2/(1-r)=\sigma_w^2/(1-r)=\sigma_w^2/\lambda_2$, as on the slide ``Some Combinations Are Still Well Estimated''.
+        \item Adding over all directions gives $\sum_j\VIF_j=\sum_j1/\lambda_j$: one tiny eigenvalue is enough to make the total variance of the coefficients huge. Acetylene: $\sum_j1/\lambda_j=10{,}610$, against $9$ for uncorrelated regressors.
+    \end{itemize}
+\end{frame}
+
+
+\subsection{Condition Number}
+
+
+\begin{frame}{Condition Number and Condition Indices}
+    \small
+    How elongated is the cloud? The condition number is its \textbf{aspect ratio} in squared units: the spread along the longest axis over the spread along the thinnest. Each condition index compares the longest axis with axis $j$:
+    \[
+    \kappa=\frac{\lambda_{\max}}{\lambda_{\min}},
+    \qquad
+    \kappa_j=\frac{\lambda_{\max}}{\lambda_j},\ j=1,\dots,k
+    \]
+    \begin{center}
+        \small
+        \begin{tabular}{lccc}
+            \toprule
+            Condition number & $\kappa<100$ & $100\le\kappa\le1000$ & $\kappa>1000$ \\
+            Multicollinearity & no serious problem & moderate to strong & severe \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    \begin{itemize}
+        \item $\kappa$ describes the whole cloud. Each condition index $\kappa_j$ belongs to one direction, so the number of $\kappa_j$ above 1000 counts the severe near dependencies.
+        \item $\det(\bW'\bW)=\prod_j\lambda_j$ lies between 0 and 1 and is close to 0 if any direction is thin, but it does not say how many thin directions there are.
+    \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Acetylene Data: Eigenvalues}
+    \begin{center}
+        \small
+        \begin{tabular}{crr@{\qquad}crr}
+            \toprule
+            $j$ & $\lambda_j$ & $\kappa_j$ & $j$ & $\lambda_j$ & $\kappa_j$ \\
+            \midrule
+            1 & 4.2052 & 1.0 & 6 & 0.0495 & 84.9 \\
+            2 & 2.1620 & 1.9 & 7 & 0.0136 & 308.6 \\
+            3 & 1.1387 & 3.7 & 8 & 0.0051 & 820.1 \\
+            4 & 1.0405 & 4.0 & 9 & 0.000097 & 43{,}381 \\
+            5 & 0.3852 & 10.9 & & & \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    \begin{itemize}
+        \item $\kappa=43{,}381$: severe. The cloud is $\sqrt{\kappa}\approx208$ times longer than it is thick: a paper-thin sheet. One condition index exceeds 1000, two more lie between 100 and 1000.
+        \item $\det(\bW'\bW)=1.4\times10^{-9}$.
+        \item The eigenvalues sum to $9=k$, but four of them hold almost all of it.
+    \end{itemize}
+\end{frame}
+
+
+\subsection{Finding the Dependency}
+
+
+\begin{frame}{Finding the Dependency in Four Steps}
+    \small
+    The eigenvalues say \emph{how many} near dependencies there are; the eigenvectors say \emph{what} they are.
+    \begin{enumerate}
+        \item \textbf{Find the thin directions}: eigenvalues near 0, i.e.\ condition indices $\kappa_j$ above 1000 (severe) or 100 (moderate). Each one is a near dependency.
+        \item \textbf{Read its eigenvector.} The entries of an eigenvector are called its \textbf{loadings}: the weight each regressor gets in that direction. A loading far from 0 (either sign) means the regressor takes part; a loading near 0 means it does not.
+        \item \textbf{Write the near-zero combination}: $\sum_l(\text{loading of }x_l)\,\bw_l\approx\bzero$ for every observation. Dividing each loading by $\sqrt{S_{ll}}$ states it in the original units.
+        \item \textbf{Interpret it}: what produced this rule? A sampling plan, a budget or mixture constraint, a physical law, \dots
+    \end{enumerate}
+    \svspace{0.3em}
+    The next three slides apply the steps to the acetylene, Webster and gasoline data.
+\end{frame}
+
+
+\begin{frame}{Acetylene Data: Finding the Dependency}
+    \small
+    \textbf{Finding:} one severe dependency, among the temperature and contact time terms.
+    \begin{center}
+        \footnotesize
+        Loadings of $\bv_9$, the thinnest direction:\\[0.2em]
+        \begin{tabular}{lccccccccc}
+            \toprule
+            & $x_1$ & $x_2$ & $x_3$ & $x_1x_2$ & $x_1x_3$ & $x_2x_3$ & $x_1^2$ & $x_2^2$ & $x_3^2$ \\
+            \midrule
+            Loading & 0.174 & $-0.003$ & 0.237 & 0.003 & 0.797 & 0.008 & 0.412 & 0.005 & 0.329 \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    \footnotesize
+    \begin{enumerate}
+        \setlength{\itemsep}{0.2em}
+        \item Only $\lambda_9=0.000097$ is severe ($\kappa_9=43{,}381$); $\lambda_7$ and $\lambda_8$ are moderate ($\kappa_j=309$ and $820$).
+        \item The loadings (table) are large for the terms built from $x_1$ and $x_3$, and near 0 for every term involving $x_2$.
+        \item $0.17\,\bw_{x_1}+0.24\,\bw_{x_3}+0.80\,\bw_{x_1x_3}+0.41\,\bw_{x_1^2}+0.33\,\bw_{x_3^2}\approx\bzero$: at most $0.0045$ in absolute value in every run.
+        \item Temperature and contact time were varied together when the data were collected ($r=-0.958$), so all terms built from them move together.
+    \end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Webster Data: Finding the Hidden Budget Rule}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \footnotesize
+            \textbf{Finding:} $x_1+x_2+x_3+x_4\approx$ constant, recovered from the data alone.
+            \begin{enumerate}
+                \item Eigenvalues 2.43, 1.55, 0.92, 0.79, 0.31 and 0.0011: one thin direction, $\kappa=2196$.
+                \item Loadings of $\bv_6$ (right): $0.42$ to $0.57$ for $x_1$--$x_4$; near 0 for $x_5$, $x_6$.
+                \item In original units (loadings $\div\sqrt{S_{jj}}$): $1.00$, $1.06$, $1.05$, $1.05$, $0.04$, $0.03$, i.e.\ $x_1+x_2+x_3+x_4\approx$ constant.
+                \item The budget rule of ``How a Dependency Can Hide from Pairs'': invisible to pairwise correlations, found here without being told.
+            \end{enumerate}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \centering
+            % Figure: webster_eigvec.pdf (see multicollinearity-webster.R)
+            \mode<presentation>{\includegraphics[width=\linewidth]{figures/webster_eigvec.pdf}}
+            \mode<article>{\includegraphics[width=0.8\linewidth]{figures/webster_eigvec.pdf}}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+
+\begin{frame}{Gasoline Mileage: Finding the Dependency}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \footnotesize
+            \textbf{Finding:} torque is almost fixed by displacement and horsepower.
+            \begin{enumerate}
+                \item $\kappa=1820$: one condition index above 1000, two between 100 and 1000 (right). Take the severe one, $\lambda_{10}$.
+                \item Loadings of $\bv_{10}$: displacement $0.55$, horsepower $0.31$, torque $-0.77$; all others below $0.08$ in absolute value.
+                \item $0.55\,\bw_{\text{disp}}+0.31\,\bw_{\text{hp}}-0.77\,\bw_{\text{torque}}\approx\bzero$, that is, $\bw_{\text{torque}}\approx0.71\,\bw_{\text{disp}}+0.40\,\bw_{\text{hp}}$.
+                \item A bigger engine delivers more of both horsepower and torque, so the three engine-size measures move together.
+            \end{enumerate}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \centering
+            % Figure: gas_condition_indices.pdf (see multicollinearity-gasoline.R)
+            \mode<presentation>{\includegraphics[width=\linewidth]{figures/gas_condition_indices.pdf}}
+            \mode<article>{\includegraphics[width=0.58\linewidth]{figures/gas_condition_indices.pdf}}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+
+
+% \begin{frame}{Variance-Decomposition Proportions}
+%     Belsley, Kuh and Welsch (1980) split each variance by eigenvalue. From $\bC=\bV\bLambda^{-1}\bV'$,
+%     \[
+%     \VIF_j=C_{jj}=\sum_{s=1}^k\frac{v_{js}^2}{\lambda_s},
+%     \qquad
+%     \pi_{sj}=\frac{v_{js}^2/\lambda_s}{\VIF_j}.
+%     \]
+%     \begin{itemize}
+%         \item $\pi_{sj}$ is the share of $\Var(\hat b_j)$ that comes from eigenvalue $s$; each column of proportions sums to 1.
+%         \item Condition index $\eta_s=\sqrt{\lambda_{\max}/\lambda_s}$ (the square root of $\kappa_s$).
+%         \item Rule: a row with $\eta_s>30$ and two or more $\pi_{sj}>0.5$ marks a dependency among those regressors.
+%         \item Belsley, Kuh and Welsch use $\bX$ scaled to unit length but not centered, with the intercept column; here we use $\bW$ to match the rest of the lecture.
+%     \end{itemize}
+% \end{frame}
+
+
+
+% \begin{frame}{Acetylene Data: Variance-Decomposition Proportions}
+%     \begin{center}
+%         \small
+%         \begin{tabular}{rrccccccccc}
+%             \toprule
+%             $s$ & $\eta_s$ & $x_1$ & $x_2$ & $x_3$ & $x_1x_2$ & $x_1x_3$ & $x_2x_3$ & $x_1^2$ & $x_2^2$ & $x_3^2$ \\
+%             \midrule
+%             5 & 3.3 & .000 & .508 & .000 & .002 & .000 & .003 & .000 & .442 & .000 \\
+%             6 & 9.2 & .003 & .005 & .000 & .087 & .000 & .056 & .003 & .032 & .007 \\
+%             7 & 17.6 & .010 & .005 & .003 & \textbf{.822} & .000 & \textbf{.793} & .004 & .000 & .005 \\
+%             8 & 28.6 & .151 & .093 & .146 & .077 & .001 & .121 & .000 & .353 & .023 \\
+%             9 & 208.3 & \textbf{.835} & .065 & \textbf{.851} & .002 & \textbf{.999} & .020 & \textbf{.992} & .082 & \textbf{.965} \\
+%             \bottomrule
+%         \end{tabular}
+%     \end{center}
+%     Rows 1--4 are omitted (all proportions small except $x_2$: $0.290$ in row 4).
+%     \begin{itemize}
+%         \item Row 9: the temperature and contact time terms, as the eigenvector showed.
+%         \item Row 7 ($\eta=17.6$, below 30 but clear): $x_1x_2$ and $x_2x_3$, which are nearly opposite because $x_1\approx-x_3$.
+%     \end{itemize}
+% \end{frame}
+
+
+\begin{frame}{Question: Why Must Some Eigenvalue Be Small?}
+    \begin{itemize}
+        \item The eigenvalues of $\bW'\bW$ always add up to $k$. If $\lambda_1=4.2$ for the acetylene data, what does that say about the others?
+        \item Is a large $\lambda_1$ by itself a sign of multicollinearity?
+    \end{itemize}
+    % Answer:
+    % - With sum fixed at k = 9 and lambda_1 = 4.2, the other eight share 4.8, so their average is 0.6 < 1.
+    % - A large lambda_1 means the regressors share a common direction (they are correlated as a group); it forces some other eigenvalues below 1 but not necessarily close to 0.
+    % - What matters for variances is how small the smallest eigenvalues are, since Var(b) involves 1/lambda_j; this is why kappa uses lambda_min.
+\end{frame}
+
+
+\section{Remedies}
+
+
+\begin{frame}{Three Kinds of Remedy}
+    \begin{enumerate}
+        \item \textbf{Collect more data} so that the dependency is broken.
+        \item \textbf{Respecify the model}: center, drop or combine regressors.
+        \item \textbf{Use a biased estimator} with much smaller variance: ridge regression, principal-component regression.
+    \end{enumerate}
+    \svspace{0.5em}
+    Which one fits depends on the source of the problem and on whether the goal is interpreting coefficients or predicting.
+\end{frame}
+
+
+\subsection{Better Data or a Better Model}
+
+
+\begin{frame}{Collecting Additional Data}
+    \begin{itemize}
+        \item New observations should fill the empty part of the regressor space. Acetylene: runs at high temperature with long contact time and at low temperature with short contact time.
+        \item This is the best remedy when it is possible, because it removes the cause rather than working around it.
+        \item Often it is not possible:
+        \begin{itemize}
+            \item the process may not run, or may be unsafe, at the missing combinations;
+            \item observational data cannot be designed;
+            \item a constraint in the population (cement percentages) holds in every new sample too.
+        \end{itemize}
+    \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Respecification I: Centering Polynomial Terms}
+    Windmill data, quadratic in wind velocity $x$ (range 2.45 to 10.2, mean 6.13):
+    \begin{center}
+        % Figure: windmill_centering.pdf (see multicollinearity-centering.R)
+        \mode<presentation>{\includegraphics[width=0.8\linewidth]{figures/windmill_centering.pdf}}
+        \mode<article>{\includegraphics[width=0.9\linewidth]{figures/windmill_centering.pdf}}
+    \end{center}
+    \vspace{-0.5em}
+    VIF falls from 38.5 to 1.03 when $x$ is replaced by $x-\bar x$.
+\end{frame}
+
+
+\begin{frame}{Centering Changes the Parameterization, Not the Fit}
+    \begin{center}
+        \small
+        \begin{tabular}{lrr}
+            \toprule
+            & Raw $x$ & Centered $x-\bar x$ \\
+            \midrule
+            Intercept & $-1.156$ & $1.844$ \\
+            Linear (se) & $0.7229\ (0.0614)$ & $0.2554\ (0.0101)$ \\
+            Quadratic (se) & $-0.0381\ (0.0048)$ & $-0.0381\ (0.0048)$ \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    \begin{itemize}
+        \item Same fitted values, same $R^2$, same quadratic coefficient.
+        \item The linear coefficient now means the slope at $x=\bar x$, which the data estimate well.
+        \item Why it works: for $u=x-\bar x$, $\sum_iu_i\cdot u_i^2=\sum_iu_i^3$, which is close to 0 when the $u_i$ are spread symmetrically around 0. Far from 0, $x^2$ is almost a straight-line function of $x$.
+        \item Centering does not help when the dependency is between different regressors: $\bW$ is already centered.
+    \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Respecification II: Dropping or Combining Regressors}
+    Hald cement: drop $x_4$, which takes part in the near-sum constraint.
+    \begin{center}
+        \small
+        \begin{tabular}{lrrr}
+            \toprule
+            & $x_1$ & $x_2$ & $x_3$ \\
+            \midrule
+            Estimate (se) & $1.696\ (0.205)$ & $0.657\ (0.044)$ & $0.250\ (0.185)$ \\
+            VIF & 3.25 & 1.06 & 3.14 \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    \begin{itemize}
+        \item $R^2$ goes from $0.9824$ to $0.9823$: $x_4$ added almost nothing that $x_1$--$x_3$ did not already carry.
+        \item Dropping a regressor whose true coefficient is not zero biases the others. Which regressors to keep is the subject of the next lecture.
+        \item Combining: replace highly correlated regressors by one index (for example, a single measure of engine size in place of displacement, horsepower and torque).
+    \end{itemize}
+\end{frame}
+
+
+\subsection{Ridge Regression}
+
+
+\begin{frame}{Ridge Regression: The Idea}
+    \begin{itemize}
+        \item Along a thin direction the data carry almost no information, so least squares fits the noise there. It makes large bets that offset one another: acetylene, $x_1x_3$: $-2.03$, $x_1^2$: $-0.83$, $x_3^2$: $-1.00$.
+        \item Ridge regression puts the coefficients on a \textbf{leash}: it adds a penalty for large coefficients, so they can grow only if that clearly improves the fit. In unit-length form, it minimizes
+        \[
+        \underbrace{(\by^*-\bW\bb)'(\by^*-\bW\bb)}_{\text{lack of fit}}+\underbrace{\theta\,\bb'\bb}_{\text{size of the coefficients}},\qquad\theta\ge0 .
+        \]
+        \item Setting the gradient $-2\bW'\by^*+2\bW'\bW\bb+2\theta\bb$ to zero gives
+        \[
+        \hat{\bb}_R=(\bW'\bW+\theta\bI)^{-1}\bW'\by^* .
+        \]
+        \item $\theta=0$ gives least squares; a larger $\theta$ gives shorter coefficient vectors.
+    \end{itemize}
+\end{frame}
+
+
+
+% \begin{frame}{Ridge as Least Squares on Augmented Data}
+%     Append $k$ pseudo-observations: rows $\sqrt{\theta}\,\bI$ to $\bW$ and zeros to $\by^*$:
+%     \[
+%     \bW_A=\begin{bmatrix}\bW\\\sqrt{\theta}\,\bI\end{bmatrix},
+%     \qquad
+%     \by_A=\begin{bmatrix}\by^*\\\bzero\end{bmatrix}.
+%     \]
+%     \begin{itemize}
+%         \item $\bW_A'\bW_A=\bW'\bW+\theta\bI$ and $\bW_A'\by_A=\bW'\by^*$, so least squares on the augmented data gives $\hat{\bb}_R$.
+%         \item The pseudo-observations fill in the missing directions of the regressor space, with responses that pull the coefficients toward 0.
+%         \item Ridge regression can be fit with any least-squares routine.
+%     \end{itemize}
+% \end{frame}
+
+
+
+% \begin{frame}{What Ridge Does in Each Direction}
+%     Look at the coefficients along each eigen-direction: $\alpha_j=\bv_j'\bb$ (true), $\hat\alpha_j=\bv_j'\hat{\bb}$ (least squares), and $\bv_j'\hat{\bb}_R$ (ridge).
+%     \begin{itemize}
+%         \item $\bW'\bW+\theta\bI$ has the same eigenvectors as $\bW'\bW$, with eigenvalues $\lambda_j+\theta$: ridge adds $\theta$ to the spread of every direction.
+%         \item Therefore $\bv_j'\hat{\bb}_R=\dfrac{\bv_j'\bW'\by^*}{\lambda_j+\theta}$, while $\hat\alpha_j=\dfrac{\bv_j'\bW'\by^*}{\lambda_j}$, so
+%         \[
+%         \bv_j'\hat{\bb}_R=\frac{\lambda_j}{\lambda_j+\theta}\,\hat\alpha_j .
+%         \]
+%         \item Wide directions ($\lambda_j\gg\theta$) are left almost alone; thin directions ($\lambda_j\ll\theta$), where $\hat\alpha_j$ is mostly noise, are shrunk toward 0.
+%         \item Acetylene with $\theta=0.032$: the factor is $0.99$ for $\lambda_1=4.21$, $0.61$ for $\lambda_6=0.050$, and $0.003$ for $\lambda_9=0.0001$.
+%     \end{itemize}
+% \end{frame}
+
+
+
+% \begin{frame}{Bias and Variance of the Ridge Estimator}
+%     \small
+%     In direction $j$ the ridge estimate is $c_j\hat\alpha_j$ with $c_j=\lambda_j/(\lambda_j+\theta)$, and $\Var(\hat\alpha_j)=\sigma_w^2/\lambda_j$.
+%     \begin{itemize}
+%         \item Variance $c_j^2\,\sigma_w^2/\lambda_j=\sigma_w^2\lambda_j/(\lambda_j+\theta)^2$, smaller than $\sigma_w^2/\lambda_j$; bias $c_j\alpha_j-\alpha_j=-\theta\,\alpha_j/(\lambda_j+\theta)$, toward 0.
+%         \item The directions are perpendicular, so the squared errors add over directions:
+%         \[
+%         \E\bigl[(\hat{\bb}_R-\bb)'(\hat{\bb}_R-\bb)\bigr]
+%         =\underbrace{\sigma_w^2\sum_{j=1}^k\frac{\lambda_j}{(\lambda_j+\theta)^2}}_{\text{total variance}}
+%         +\underbrace{\theta^2\sum_{j=1}^k\frac{\alpha_j^2}{(\lambda_j+\theta)^2}}_{\text{squared bias}}.
+%         \]
+%         \item As $\theta$ grows, the variance falls and the bias rises. In a thin direction $\sigma_w^2/\lambda_j$ is huge, so a little bias buys a large drop in variance. Hoerl and Kennard (1970): some $\theta>0$ always beats least squares, whose mean squared error is $\sigma_w^2\sum_j1/\lambda_j$.
+%     \end{itemize}
+% \end{frame}
+
+
+\begin{frame}{How Ridge Treats Each Direction}
+    \begin{columns}[T]
+        \begin{column}{0.54\textwidth}
+            \footnotesize
+            \begin{itemize}
+                \setlength{\itemsep}{0.3em}
+                \item Ridge uses $\bW'\bW+\theta\bI$ in place of $\bW'\bW$: it pretends every direction of the data cloud has $\theta$ more spread than it really has, $\lambda_j\to\lambda_j+\theta$: a \textbf{floor} under the paper-thin directions.
+                \item Least squares estimates the coefficient along direction $j$, $\alpha_j=\bv_j'\bb$, by $\hat\alpha_j=\bv_j'\bW'\by^*/\lambda_j$. Ridge divides by the padded spread instead, so it reports $c_j\hat\alpha_j$ with $c_j=\lambda_j/(\lambda_j+\theta)$: real spread over padded spread.
+                \item Wide directions hardly notice the padding ($c_j\approx1$); in thin ones it dominates ($c_j\approx0$).
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.46\textwidth}
+            \centering
+            % Figure: acetylene_shrink_factors.pdf (see multicollinearity-acetylene.R)
+            \mode<presentation>{\includegraphics[width=\linewidth]{figures/acetylene_shrink_factors.pdf}}
+            \mode<article>{\includegraphics[width=0.8\linewidth]{figures/acetylene_shrink_factors.pdf}}
+
+            \footnotesize Acetylene, $\theta=0.032$.
+        \end{column}
+    \end{columns}
+\end{frame}
+
+
+\begin{frame}{Shrinking Trades a Little Bias for Less Noise}
+    \begin{columns}[T]
+        \begin{column}{0.56\textwidth}
+            \footnotesize
+            In each direction ridge reports $c_j\hat\alpha_j$ instead of $\hat\alpha_j$, with $c_j=\lambda_j/(\lambda_j+\theta)<1$.
+            \begin{itemize}
+                \setlength{\itemsep}{0.2em}
+                \item \textbf{Less noise}: the spread of the estimate shrinks by the factor $c_j$.
+                \item \textbf{Some bias}: on average the estimate is $c_j\alpha_j$, pulled toward 0.
+                \item What matters is the distance from the truth, $\text{MSE}=\text{variance}+\text{bias}^2$. In the picture ($c=0.5$) it halves.
+                \item Shrinking pays most where the noise is largest: the thin directions, exactly where ridge shrinks most (acetylene: $\operatorname{sd}(\hat\alpha_9)=1.99$, factor $0.003$).
+                \item Hoerl and Kennard (1970): some $\theta>0$ always beats least squares in total MSE.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.44\textwidth}
+            \centering
+            % Figure: ridge_bias_variance.pdf (see multicollinearity-simulation.R)
+            \mode<presentation>{\includegraphics[width=\linewidth]{figures/ridge_bias_variance.pdf}}
+            \mode<article>{\includegraphics[width=0.8\linewidth]{figures/ridge_bias_variance.pdf}}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+
+\begin{frame}{Choosing $\theta$}
+    \begin{itemize}
+        \item \textbf{Ridge trace}: plot each $\hat b_{R,j}$ against $\theta$. Choose the smallest $\theta$ at which the coefficients have stabilized, have sensible signs, and $\SSRes$ has not grown much.
+        \item \textbf{VIFs of the ridge estimator}: the diagonal of $(\bW'\bW+\theta\bI)^{-1}\bW'\bW(\bW'\bW+\theta\bI)^{-1}$; choose $\theta$ so that they are all small (they can fall below 1).
+        \item \textbf{Hoerl, Kennard and Baldwin (1975)}: $\theta=k\hat\sigma_w^2/\hat{\bb}'\hat{\bb}$, with $\hat\sigma_w^2$ and $\hat{\bb}$ from least squares in the unit-length scale.
+        \item \textbf{Cross-validation} or generalized cross-validation: choose $\theta$ to minimize prediction error.
+    \end{itemize}
+    \svspace{0.5em}
+    The choice is a judgment call, and the methods often disagree.
+\end{frame}
+
+
+\begin{frame}{Acetylene Data: Ridge Trace}
+    \begin{columns}[T]
+        \begin{column}{0.4\textwidth}
+            \small
+            \begin{itemize}
+                \item $x_1x_3$, $x_1^2$ and $x_3^2$ change most: the coefficient of $x_1x_3$ goes from $-2.03$ to $-0.19$ by $\theta=0.002$.
+                \item The trace has flattened by $\theta\approx0.03$.
+                \item We take $\theta=0.032$ (dashed line), the value MPV chooses.
+                \item Square-root scale for $\theta$: most of the change happens at very small $\theta$.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.6\textwidth}
+            \centering
+            % Figure: acetylene_ridge_trace.pdf (see multicollinearity-acetylene.R)
+            \mode<presentation>{\includegraphics[width=\linewidth]{figures/acetylene_ridge_trace.pdf}}
+            \mode<article>{\includegraphics[width=0.8\linewidth]{figures/acetylene_ridge_trace.pdf}}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+
+\begin{frame}{Acetylene Data: Fit and VIFs Along the Trace}
+    \begin{center}
+        \small
+        \begin{tabular}{lrrrrrrr}
+            \toprule
+            $\theta$ & 0 & 0.001 & 0.005 & 0.01 & 0.02 & 0.032 & 0.05 \\
+            \midrule
+            $R^2$ & 0.9977 & 0.9972 & 0.9967 & 0.9961 & 0.9952 & 0.9944 & 0.9933 \\
+            Largest VIF & 6563 & 76.0 & 27.0 & 12.4 & 6.39 & 4.18 & 2.63 \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    \begin{itemize}
+        \item A tiny $\theta$ removes most of the variance inflation at almost no cost in fit.
+        \item At $\theta=0.032$: $\SSRes$ grows from $4.88$ to $11.92$, $R^2$ drops by $0.003$, and every VIF is below $4.2$.
+        \item The Hoerl--Kennard--Baldwin rule gives $\theta=0.0005$, which leaves the largest VIF above 170. Here it shrinks far less than the trace suggests.
+    \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Acetylene Data: Least Squares vs.\ Ridge}
+    Coefficients in the unit-length scale:
+    \begin{center}
+        \small
+        \begin{tabular}{lrr@{\qquad}lrr}
+            \toprule
+            Term & LS & Ridge & Term & LS & Ridge \\
+            \midrule
+            $x_1$ & 0.337 & 0.539 & $x_2x_3$ & $-0.266$ & 0.012 \\
+            $x_2$ & 0.234 & 0.212 & $x_1^2$ & $-0.835$ & 0.125 \\
+            $x_3$ & $-0.676$ & $-0.374$ & $x_2^2$ & $-0.090$ & $-0.048$ \\
+            $x_1x_2$ & $-0.480$ & $-0.233$ & $x_3^2$ & $-1.001$ & $-0.027$ \\
+            $x_1x_3$ & $-2.034$ & $-0.068$ & & & \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    \begin{itemize}
+        \item $\hat{\bb}'\hat{\bb}$: $6.77$ for least squares, $0.55$ for ridge ($\theta=0.032$).
+        \item The large least-squares coefficients of $x_1x_3$, $x_1^2$ and $x_3^2$ offset one another along the near dependency; ridge removes most of them.
+    \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Ridge Regression in R}
+    \begin{itemize}
+        \item By hand: \texttt{solve(crossprod(W) + theta * diag(ncol(W)), crossprod(W, ys))}, with \texttt{W} and \texttt{ys} scaled to unit length.
+        \item \texttt{MASS::lm.ridge(y \textasciitilde{} ., data, lambda = n * theta)}: \texttt{lm.ridge} scales the regressors by their standard deviation with divisor $n$, so its \texttt{lambda} is $n$ times our $\theta$. \texttt{coef()} returns coefficients in the original units.
+        \item \texttt{glmnet::glmnet(X, y, alpha = 0)} uses yet another scaling of the penalty, so its \texttt{lambda} is not comparable with $\theta$.
+    \end{itemize}
+    \svspace{0.5em}
+    Always check which scaling a package uses before comparing values of $\theta$.
+\end{frame}
+
+
+
+% \begin{frame}{Principal-Component Regression: The Idea}
+%     Ridge shrinks every direction a little, by the factor $\lambda_j/(\lambda_j+\theta)$. Principal-component regression (PCR) makes the choice all or nothing:
+%     \begin{itemize}
+%         \item keep the least-squares estimate $\hat\alpha_j$ (factor 1) in the $m$ widest directions;
+%         \item set it to 0 (factor 0) in the thin directions, where it is mostly noise.
+%     \end{itemize}
+%     \svspace{0.5em}
+%     The new regressors are the positions of the observations along each direction, $\bz_j=\bW\bv_j$, called the \textbf{principal components}.
+%     \begin{itemize}
+%         \item They are uncorrelated: $\bZ'\bZ=\bV'\bW'\bW\bV=\bLambda$ for $\bZ=\bW\bV$.
+%         \item The model is the same, only rewritten: $\by^*=\bW\bb+\bvarepsilon^*=\bZ\balpha+\bvarepsilon^*$ with $\balpha=\bV'\bb$.
+%     \end{itemize}
+% \end{frame}
+
+
+
+% \begin{frame}{Principal-Component Regression: The Estimator}
+%     \begin{itemize}
+%         \item Because the components are uncorrelated, each coefficient is estimated as in a simple regression: $\hat\alpha_j=\bz_j'\by^*/\lambda_j$, with $\Var(\hat\alpha_j)=\sigma_w^2/\lambda_j$ (the spread of $\bz_j$ is $\lambda_j$).
+%         \item Keep the first $m$ components and translate back to the original coefficients:
+%         \[
+%         \hat{\bb}_{PC}=\sum_{j=1}^m\hat\alpha_j\bv_j .
+%         \]
+%         \item Variance $\sigma_w^2\sum_{j\le m}1/\lambda_j$: the huge terms from the thin directions are gone.
+%         \item Bias: the dropped $\alpha_j$ are set to 0, which is wrong unless they really are 0.
+%     \end{itemize}
+% \end{frame}
+
+
+\subsection{Principal-Component Regression}
+
+
+\begin{frame}{Background: Principal Component Analysis}
+    \small
+    Principal component analysis (PCA) replaces $k$ correlated variables by $k$ new variables, the \textbf{principal components}. Each is a \textbf{combination} of the originals (a weighted sum, such as $0.71\,w_1+0.71\,w_2$); they are \textbf{uncorrelated} with one another; and they are \textbf{ordered} by spread, the first varying the most.
+    \svspace{0.3em}
+
+    Where they come from (eigenvalue section): the eigenvectors $\bv_1,\dots,\bv_k$ are perpendicular directions through the data cloud, and $\lambda_j$ is the spread of the cloud along $\bv_j$, the sum of squares of the observations' positions along it.
+    \begin{itemize}
+        \item The $j$th principal component is each observation's position along $\bv_j$: $\bz_j=\bW\bv_j=\sum_lv_{lj}\bw_l$. The weights are the entries of $\bv_j$.
+        \item Its spread is $\lambda_j$. The total spread is $\sum_j\lambda_j=k$, so component $j$ carries the share $\lambda_j/k$ of it.
+    \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Principal Components: Two Examples}
+    \small
+    \begin{itemize}
+        \item \textbf{Two regressors with $r=0.95$} (the salespeople). The directions are $\bv_1=(1,1)'/\sqrt2$ and $\bv_2=(1,-1)'/\sqrt2$, so
+        \begin{align*}
+            \bz_1&=(\bw_1+\bw_2)/\sqrt2 && \text{(the overall level)},\\
+            \bz_2&=(\bw_1-\bw_2)/\sqrt2 && \text{(the difference)} .
+        \end{align*}
+        The overall level is high when both regressors are high and low when both are low. It carries $\lambda_1/2=1.95/2=97.5\%$ of the spread, the difference only $2.5\%$. These are the long and short lines in the figure on ``Two Regressors: The Spread in Each Direction''.
+        \item \textbf{Acetylene}, nine terms: the first five components carry $99.2\%$ of the spread, the last three only $0.2\%$.
+    \end{itemize}
+    \svspace{0.5em}
+    A component with a tiny share is a combination that barely varies in the data: a near dependence.
+\end{frame}
+
+
+\begin{frame}{Principal-Component Regression: The Idea}
+    \footnotesize
+    \begin{itemize}
+        \setlength{\itemsep}{0.3em}
+        \item Regress $y$ on the principal components instead of the original regressors. Nothing is lost: the components are the regressors seen from rotated axes ($\bZ=\bW\bV$, and back again $\bW=\bZ\bV'$). With $\balpha=\bV'\bb$ the same model reads
+        \[
+        \by^*=\bW\bb+\bvarepsilon^*=\bZ\balpha+\bvarepsilon^* .
+        \]
+        \item \textbf{Why uncorrelated regressors help}: each coefficient can be estimated by its own simple regression, ignoring the others. A simple regression through the origin has slope $\sum zy/\sum z^2$ and variance $\sigma^2/\sum z^2$ (Lecture 2's $\sigma^2/S_{xx}$). For component $j$, $\sum_iz_{ij}^2$ is its spread $\lambda_j$, so
+        \[
+        \hat\alpha_j=\frac{\bz_j'\by^*}{\lambda_j},\qquad \Var(\hat\alpha_j)=\frac{\sigma_w^2}{\lambda_j} .
+        \]
+        \item A component with almost no spread is like a simple regression in which $x$ barely varies: a hopelessly noisy slope. PCR keeps the first $m$ components and drops the rest.
+    \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Principal-Component Regression: Back to the Original Regressors}
+    \footnotesize
+    We want coefficients for the original regressors (temperature, contact time, \dots), not for the components.
+    \begin{itemize}
+        \setlength{\itemsep}{0.3em}
+        \item The PCR fitted values add up the kept components, and each component is a weighted sum of the regressors, $\bz_j=\bW\bv_j$:
+        \[
+        \hat\by^*=\sum_{j\le m}\hat\alpha_j\bz_j=\sum_{j\le m}\hat\alpha_j\bW\bv_j=\bW\Bigl(\sum_{j\le m}\hat\alpha_j\bv_j\Bigr),
+        \qquad\text{so}\qquad
+        \hat{\bb}_{PC}=\sum_{j=1}^m\hat\alpha_j\bv_j .
+        \]
+        \item In words: each kept component hands its estimate back to the regressors in proportion to its weights. Keeping all $k$ components gives exactly least squares.
+        \item Salespeople, keeping only $\bz_1$: $\hat{\bb}_{PC}=\hat\alpha_1(1,1)'/\sqrt2$, so A and B get equal coefficients. PCR estimates the combined credit and splits it evenly, since the data cannot tell how to split it.
+        \item The price is bias: a dropped $\alpha_j$ is set to 0, which is wrong unless it really is 0.
+    \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Ridge vs.\ PCR}
+    \begin{columns}[T]
+        \begin{column}{0.56\textwidth}
+            \footnotesize
+            \begin{itemize}
+                \setlength{\itemsep}{0.1em}
+                \item Both keep a share of each direction's least-squares estimate $\hat\alpha_j$ (the bars).
+                \item Ridge is like a \textbf{dimmer switch} on a lamp: it turns each estimate down by $c_j=\lambda_j/(\lambda_j+\theta)$, a factor between 0 and 1, barely in wide directions and almost to 0 in thin ones. Nothing is switched fully off.
+                \item PCR is like an ordinary \textbf{on/off switch}: each direction is kept in full (1) or dropped (0). The \textbf{cutoff} $m$ sets where it switches.
+                \item PCR's blind spot: it picks directions from the regressors alone, never looking at $y$, so a thin direction that predicts $y$ is dropped anyway.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.44\textwidth}
+            \centering
+            % Figure: acetylene_ridge_vs_pcr.pdf (see multicollinearity-acetylene.R)
+            \mode<presentation>{\includegraphics[width=\linewidth]{figures/acetylene_ridge_vs_pcr.pdf}}
+            \mode<article>{\includegraphics[width=0.65\linewidth]{figures/acetylene_ridge_vs_pcr.pdf}}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+
+\begin{frame}{Acetylene Data: Principal Components}
+    \begin{center}
+        \footnotesize
+        \setlength{\tabcolsep}{4pt}
+        \begin{tabular}{lrrrrrrrrr}
+            \toprule
+            $j$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+            \midrule
+            $\lambda_j$ & 4.21 & 2.16 & 1.14 & 1.04 & 0.385 & 0.050 & 0.014 & 0.005 & 0.0001 \\
+            $\hat\alpha_j$ & $-0.352$ & 0.005 & 0.602 & $-0.234$ & 0.009 & 0.217 & 0.383 & 0.520 & $-2.401$ \\
+            $\hat\alpha_j/\se(\hat\alpha_j)$ & $-36.9$ & 0.4 & 32.8 & $-12.2$ & 0.3 & 2.5 & 2.3 & 1.9 & $-1.2$ \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    \begin{itemize}
+        \item $\hat\alpha_9=-2.40$ is the largest estimate but also the least reliable: its standard error is $\sqrt{\hat\sigma_w^2/\lambda_9}=1.99$.
+        \item Drop components 7--9 ($\kappa_j>100$) and keep $m=6$: $R^2=0.9938$, $\SSRes=13.26$, all VIFs below $8.3$.
+        \item PCR chooses components by their eigenvalue, not by how well they predict $y$. A component with small $\lambda_j$ can still matter for $y$.
+    \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Acetylene Data: PCR Coefficients}
+    \begin{columns}[T]
+        \begin{column}{0.4\textwidth}
+            \small
+            \begin{itemize}
+                \item $m=9$ reproduces least squares.
+                \item Dropping the 9th component alone already brings the coefficient of $x_1x_3$ from $-2.03$ to $-0.12$.
+                \item From $m=6$ downward the coefficients barely move.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.6\textwidth}
+            \centering
+            % Figure: acetylene_pcr.pdf (see multicollinearity-acetylene.R)
+            \mode<presentation>{\includegraphics[width=\linewidth]{figures/acetylene_pcr.pdf}}
+            \mode<article>{\includegraphics[width=0.8\linewidth]{figures/acetylene_pcr.pdf}}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+
+\subsection{Comparing the Remedies}
+
+
+\begin{frame}{Acetylene Data: Three Estimates Side by Side}
+    \begin{columns}[T]
+    \begin{column}{0.62\textwidth}
+    \centering
+        \footnotesize
+        \begin{tabular}{lrrr}
+            \toprule
+            & LS & Ridge & PCR \\
+            \midrule
+            $x_1$ & 0.337 & 0.539 & 0.560 \\
+            $x_2$ & 0.234 & 0.212 & 0.215 \\
+            $x_3$ & $-0.676$ & $-0.374$ & $-0.413$ \\
+            $x_1x_2$ & $-0.480$ & $-0.233$ & $-0.190$ \\
+            $x_1x_3$ & $-2.034$ & $-0.068$ & $-0.065$ \\
+            $x_2x_3$ & $-0.266$ & 0.012 & 0.069 \\
+            $x_1^2$ & $-0.835$ & 0.125 & 0.056 \\
+            $x_2^2$ & $-0.090$ & $-0.048$ & $-0.038$ \\
+            $x_3^2$ & $-1.001$ & $-0.027$ & 0.092 \\
+            \midrule
+            $R^2$ & 0.9977 & 0.9944 & 0.9938 \\
+            Largest VIF & 6563 & 4.18 & 8.27 \\
+            \bottomrule
+        \end{tabular}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+        \small
+        Least squares (LS), ridge with $\theta=0.032$, PCR with $m=6$ components.
+        \begin{itemize}
+            \item Ridge and PCR agree closely with each other.
+            \item Both differ sharply from least squares on the temperature and contact time terms.
+            \item Both give up less than $0.004$ in $R^2$.
+        \end{itemize}
+    \end{column}
+    \end{columns}
+\end{frame}
+
+
+\begin{frame}{Other Biased Estimators}
+    \begin{itemize}
+        \item \textbf{Lasso}: penalty $\theta\sum_j|b_j|$ instead of $\theta\sum_jb_j^2$. It shrinks and also sets some coefficients exactly to 0, so it selects regressors as well.
+        \item \textbf{Elastic net}: a mix of the ridge and lasso penalties; useful when groups of correlated regressors should enter together.
+        \item \textbf{Latent root regression} (Webster, Gunst and Mason, 1974): like PCR, but uses the eigenvectors of the correlation matrix of $y$ and the regressors together.
+    \end{itemize}
+    \svspace{0.5em}
+    All trade a little bias for a large reduction in variance.
+\end{frame}
+
+
+\begin{frame}{Question: Why Accept a Worse Fit?}
+    \begin{itemize}
+        \item Ridge and PCR always have a larger $\SSRes$ than least squares on the same data. Why would we prefer them?
+        \item Should the regressors be scaled before ridge regression? Does it matter?
+    \end{itemize}
+    % Answer:
+    % - Least squares minimizes SSRes on this sample by construction; the goal is accurate coefficients and good predictions for new data, i.e. small mean squared error, not the smallest residuals here.
+    % - With severe multicollinearity the least-squares coefficients are mostly noise along the small-eigenvalue directions; a small increase in SSRes buys a large drop in variance.
+    % - Yes, scaling matters: the penalty theta * sum b_j^2 treats all coefficients alike, so the result depends on the units of each regressor. Unit-length (or standard-deviation) scaling puts all regressors on the same footing.
+\end{frame}
+
+
+\section{Summary}
+
+
+\begin{frame}{Diagnostics at a Glance}
+    \begin{center}
+        \footnotesize
+        \begin{tabular}{lll}
+            \toprule
+            Diagnostic & Warning level & What it shows \\
+            \midrule
+            Pairwise $r_{jl}$ & $|r_{jl}|$ near 1 & which pairs (misses larger groups) \\
+            $\VIF_j=1/(1-R_j^2)$ & above 5 or 10 & which coefficients suffer \\
+            $\kappa=\lambda_{\max}/\lambda_{\min}$ & 100--1000; above 1000 severe & overall severity \\
+            $\kappa_j$ & above 1000 & how many dependencies \\
+            Eigenvector $\bv_j$ & large loadings & which regressors are involved \\
+            % Proportions $\pi_{sj}$ & two or more above 0.5 & which coefficients each affects \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+\end{frame}
+
+
+\begin{frame}{The Examples at a Glance}
+    \begin{center}
+        \footnotesize
+        \begin{tabular}{llrrl}
+            \toprule
+            Data & Source & Largest VIF & $\kappa$ & Remedy shown \\
+            \midrule
+            Acetylene & sampling, model terms & 6563 & 43{,}381 & ridge, PCR \\
+            Webster & constraint & 298 & 2196 & --- \\
+            Gasoline (10 reg.) & population & 161 & 1820 & --- \\
+            Hald cement & constraint & 283 & 1377 & drop $x_4$ \\
+            Windmill & model terms & 38.5 & 152 & centering \\
+            Delivery time & --- (mild) & 3.12 & 10.4 & none needed \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+\end{frame}
+
+
+\begin{frame}{Key Takeaways}
+    \begin{itemize}
+        \item Multicollinearity is a near linear dependence among the regressors. Least squares stays unbiased, but its variances can be enormous.
+        \item The data pin down combinations of correlated coefficients well and the individual coefficients poorly; prediction inside the data region is often fine.
+        \item Pairwise correlations can miss a dependency; VIFs and the eigenvalues of $\bW'\bW$ do not.
+        \item Small eigenvalues of $\bW'\bW$ mark thin directions of the data; their eigenvectors show which regressors are involved.
+        % \item Eigenvectors and variance-decomposition proportions show which regressors are involved.
+        \item Remedies: better data, a better parameterization, or a biased estimator such as ridge regression or PCR that trades a little bias for a large drop in variance.
+    \end{itemize}
+\end{frame}
