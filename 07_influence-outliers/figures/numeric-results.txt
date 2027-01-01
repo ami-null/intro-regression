@@ -1,0 +1,117 @@
+
+Call:
+lm(formula = time ~ cases + distance, data = delivery)
+
+Residuals:
+    Min      1Q  Median      3Q     Max
+-5.7880 -0.6629  0.4364  1.1566  7.4197
+
+Coefficients:
+            Estimate Std. Error t value Pr(>|t|)
+(Intercept) 2.341231   1.096730   2.135 0.044170 *
+cases       1.615907   0.170735   9.464 3.25e-09 ***
+distance    0.014385   0.003613   3.981 0.000631 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 3.259 on 22 degrees of freedom
+Multiple R-squared:  0.9596,	Adjusted R-squared:  0.9559
+F-statistic: 261.2 on 2 and 22 DF,  p-value: 4.687e-16
+
+
+--- Slide 40: All Measures for Every Observation ---
+   obs  time cases dist   h_ii    e_i    r_i    t_i cooks_d dffits  dfb_0  dfb_c  dfb_d covratio
+1    1 16.68     7  560 0.1018 -5.028 -1.628 -1.696  0.1001 -0.571 -0.187  0.411 -0.435    0.871
+2    2 11.50     3  220 0.0707  1.146  0.365  0.358  0.0034  0.099  0.090 -0.048  0.014    1.215
+3    3 12.03     3  340 0.0987 -0.050 -0.016 -0.016  0.0000 -0.005 -0.004  0.004 -0.003    1.276
+4    4 14.88     4   80 0.0854  4.924  1.580  1.639  0.0776  0.501  0.452  0.088 -0.273    0.876
+5    5 13.75     6  150 0.0750 -0.444 -0.142 -0.139  0.0005 -0.039 -0.032 -0.013  0.024    1.240
+6    6 18.11     7  330 0.0429 -0.290 -0.091 -0.089  0.0001 -0.019 -0.015  0.002  0.001    1.200
+7    7  8.00     2  110 0.0818  0.845  0.270  0.265  0.0022  0.079  0.078 -0.022 -0.011    1.240
+8    8 17.83     7  210 0.0637  1.157  0.367  0.359  0.0031  0.094  0.071  0.033 -0.054    1.206
+9    9 79.24    30 1460 0.4983  7.420  3.214  4.311  3.4193  4.296 -2.576  0.929  1.508    0.342
+10  10 21.50     5  605 0.1963  2.376  0.813  0.807  0.0538  0.399  0.108 -0.338  0.341    1.305
+11  11 40.33    16  688 0.0861  2.237  0.718  0.710  0.0162  0.218 -0.034  0.093 -0.003    1.172
+12  12 21.00    10  215 0.1137 -0.593 -0.193 -0.189  0.0016 -0.068 -0.030 -0.049  0.054    1.291
+13  13 13.50     4  255 0.0611  1.027  0.325  0.318  0.0023  0.081  0.072 -0.036  0.011    1.207
+14  14 19.75     6  462 0.0782  1.068  0.341  0.334  0.0033  0.097  0.050 -0.067  0.062    1.228
+15  15 24.00     9  448 0.0411  0.671  0.210  0.206  0.0006  0.043  0.022 -0.005  0.007    1.192
+16  16 29.00    10  776 0.1659 -0.663 -0.223 -0.218  0.0033 -0.097 -0.003  0.064 -0.084    1.369
+17  17 15.35     6  200 0.0594  0.436  0.138  0.135  0.0004  0.034  0.029  0.006 -0.016    1.219
+18  18 19.00     7  132 0.0963  3.449  1.113  1.119  0.0440  0.365  0.249  0.190 -0.272    1.069
+19  19  9.50     3   36 0.0964  1.793  0.579  0.570  0.0119  0.186  0.173  0.024 -0.099    1.215
+20  20 35.10    17  770 0.1017 -5.788 -1.874 -1.997  0.1324 -0.672  0.168 -0.215 -0.093    0.760
+21  21 17.90    10  140 0.1653 -2.614 -0.878 -0.873  0.0509 -0.389 -0.162 -0.297  0.336    1.238
+22  22 52.32    26  810 0.3916 -3.687 -1.450 -1.490  0.4510 -1.195  0.399 -1.025  0.573    1.398
+23  23 18.75     9  450 0.0413 -4.608 -1.444 -1.482  0.0299 -0.308 -0.160  0.037 -0.053    0.890
+24  24 19.83     8  635 0.1206 -4.573 -1.496 -1.542  0.1023 -0.571 -0.120  0.405 -0.465    0.948
+25  25 10.75     4  150 0.0666 -0.213 -0.068 -0.066  0.0001 -0.018 -0.017  0.001  0.006    1.231
+
+--- Screening Guidelines & Cutoffs ---
+Average leverage h_bar = p/n      : 0.120
+Leverage cutoff 2p/n              : 0.240
+Leverage cutoff 3p/n              : 0.360
+Bonferroni outlier t_crit (alpha=0.05): 3.5272 (df = 21)
+Cook's D cutoff 4/n               : 0.160
+Cook's D cutoff F_0.50            : 0.814
+DFBETAS size-adjusted cutoff      : 0.400
+DFFITS cutoff 2*sqrt(p/n)         : 0.693
+COVRATIO bounds [1 - 3p/n, 1 + 3p/n]: [0.640, 1.360]
+
+--- Key Observations Profile ---
+Observation 9:
+  Cases = 30, Distance = 1460 ft, Time = 79.24 min
+  Leverage h_99  = 0.4983  (exceeds 2p/n = 0.24 and 3p/n = 0.36)
+  Studentized r_9 = +3.214,  R-student t_9 = +4.311  (|t_9| > 3.527 => Outlier!)
+  Cook's D_9     = 3.4193  (>> 1.0 and >> 4/n => Dominant influence)
+  DFFITS_9       = +4.296  (exceeds cutoff 0.693)
+  DFBETAS_9      : Intercept = -2.576, Cases = +0.929, Distance = +1.508
+  COVRATIO_9     = 0.3422  (< 0.64 => Degrades overall estimation precision)
+
+Observation 22:
+  Cases = 26, Distance = 810 ft, Time = 52.32 min
+  Leverage h_22  = 0.3916  (exceeds 2p/n = 0.24)
+  Studentized r_22 = -1.450, R-student t_22 = -1.490  (not an outlier)
+  Cook's D_22    = 0.4510  (exceeds 4/n = 0.160)
+  DFFITS_22      = -1.195  (exceeds cutoff 0.693)
+  DFBETAS_22     : Intercept = +0.399, Cases = -1.025, Distance = +0.573
+  COVRATIO_22    = 1.3981  (> 1.36 => High leverage enhances precision)
+
+--- Slide 41: Refitting Without the Flagged Points ---
+         Metric        Full_Model      Without_Obs9     Without_Obs22   Without_Obs9_22
+ Intercept (b0)     2.341 (1.097)     4.447 (0.952)     1.916 (1.105)     4.643 (1.126)
+     Cases (b1)     1.616 (0.171)     1.498 (0.130)     1.786 (0.202)     1.456 (0.180)
+  Distance (b2) 0.01438 (0.00361) 0.01032 (0.00285) 0.01237 (0.00377) 0.01055 (0.00299)
+      R-squared            0.9596            0.9487            0.9564            0.9072
+  Adj R-squared            0.9559            0.9438            0.9523            0.8979
+          MSRes            10.624             5.905            10.066             6.163
+    Residual SE             3.259             2.430             3.173             2.483
+              n                25                24                24                23
+
+--- Slide 2: Coefficients Without Observation 9, with p-values ---
+            Estimate Std. Error t value   Pr(>|t|)
+(Intercept) 4.447200  0.9524700  4.6692 1.3136e-04
+cases       1.497700  0.1302100 11.5020 1.5836e-10
+distance    0.010324  0.0028536  3.6179 1.6136e-03
+
+--- Slide 12: Correlation of Cases and Distance ---
+cor(cases, distance)              : 0.8242
+
+--- Slide 17: PRESS Residual of Observation 9 ---
+e_(9) = e_9 / (1 - h_99)          : 14.7889
+
+--- Slides 22 and 23: Outlier Test ---
+Cutoff with Bonferroni correction : 3.5272
+Cutoff without correction         : 2.0796
+Observation 9, p-value            : 0.000309
+Observation 9, adjusted p-value   : 0.007726
+
+--- Slide 35: Predicted Time With and Without Observation 9 ---
+ cases distance all_25 without_9 change
+    10      500 25.693    24.586 -1.107
+    30     1460 71.820    64.451 -7.369
+
+--- Slide 38: COVRATIO Factors ---
+ obs s2_ratio_p one_minus_h covratio
+   9     0.1717      0.5017   0.3422
+  22     0.8506      0.6084   1.3981

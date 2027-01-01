@@ -8,6 +8,7 @@
 #   3. dfbetas-delivery.pdf  - Index plots of DFBETAS for cases (beta1) and distance (beta2)
 #   4. covratio-delivery.pdf - Index plot of COVRATIO with precision threshold bounds
 #   5. dffits-delivery.pdf   - Index plot of DFFITS (cutoff 2*sqrt(p/n))
+#   6. numeric-results.txt   - Numbers used on the slides
 
 library(ggplot2)
 
@@ -57,8 +58,6 @@ fit <- lm(time ~ cases + distance, data = delivery)
 p <- length(coef(fit))   # 3 (intercept, cases, distance)
 
 
-print(summary(fit))
-
 # ---- 2. Diagnostic Calculations from Definitions -----------------------------
 e_raw <- unname(resid(fit))
 y_hat <- unname(fitted(fit))
@@ -79,6 +78,12 @@ alpha     <- 0.05
 df_t      <- n - p - 1                  # 25 - 3 - 1 = 21
 t_bonf    <- qt(1 - alpha / (2 * n), df = df_t)   # qt(1 - 0.001, 21) = 3.5272
 outliers  <- which(abs(r_stu) > t_bonf)
+t_single  <- qt(1 - alpha / 2, df = df_t)         # one point, no correction: 2.0796
+p_raw     <- 2 * pt(-abs(r_stu), df_t)
+p_bonf    <- pmin(1, n * p_raw)                   # Bonferroni-adjusted p-values
+
+# PRESS residuals: y_i minus its prediction from the fit without observation i
+e_press   <- e_raw / (1 - h_ii)
 
 # Cook's Distance
 cook_d    <- unname(cooks.distance(fit))
@@ -102,111 +107,159 @@ cov_cut_u <- 1 + 3 * p / n              # 1 + 0.36 = 1.36
 cook_d_fact <- (r_std^2 / p) * (h_ii / (1 - h_ii))
 stopifnot(isTRUE(all.equal(cook_d, cook_d_fact)))
 
-# ---- 3. Console Reporting & Summary Table ------------------------------------
-diag_df <- data.frame(
-  obs      = delivery$obs,
-  time     = delivery$time,
-  cases    = delivery$cases,
-  dist     = delivery$distance,
-  h_ii     = round(h_ii, 4),
-  e_i      = round(e_raw, 3),
-  r_i      = round(r_std, 3),
-  t_i      = round(r_stu, 3),
-  cooks_d  = round(cook_d, 4),
-  dffits   = round(dff, 3),
-  dfb_c    = round(dfb[, "cases"], 3),
-  dfb_d    = round(dfb[, "distance"], 3),
-  covratio = round(cov_r, 3)
-)
+# Everything printed in sections 3 and 4 is also saved in numeric-results.txt
+options(width = 130)
+results <- capture.output({
+  print(summary(fit))
 
-
-print(diag_df)
-
-cat("\n--- Screening Guidelines & Cutoffs ---\n")
-cat(sprintf("Average leverage h_bar = p/n      : %.3f\n", h_bar))
-cat(sprintf("Leverage cutoff 2p/n              : %.3f\n", h_cut2))
-cat(sprintf("Leverage cutoff 3p/n              : %.3f\n", h_cut3))
-cat(sprintf("Bonferroni outlier t_crit (alpha=0.05): %.4f (df = %d)\n", t_bonf, df_t))
-cat(sprintf("Cook's D cutoff 4/n               : %.3f\n", d_cut_n))
-cat(sprintf("Cook's D cutoff F_0.50            : %.3f\n", d_cut_f))
-cat(sprintf("DFBETAS size-adjusted cutoff      : %.3f\n", dfb_cut))
-cat(sprintf("DFFITS cutoff 2*sqrt(p/n)         : %.3f\n", dff_cut))
-cat(sprintf("COVRATIO bounds [1 - 3p/n, 1 + 3p/n]: [%.3f, %.3f]\n\n", cov_cut_l, cov_cut_u))
-
-cat("--- Key Observations Profile ---\n")
-cat("Observation 9:\n")
-cat(sprintf("  Cases = %d, Distance = %d ft, Time = %.2f min\n",
-            delivery$cases[9], delivery$distance[9], delivery$time[9]))
-cat(sprintf("  Leverage h_99  = %.4f  (exceeds 2p/n = %.2f and 3p/n = %.2f)\n",
-            h_ii[9], h_cut2, h_cut3))
-cat(sprintf("  Studentized r_9 = %+.3f,  R-student t_9 = %+.3f  (|t_9| > %.3f => Outlier!)\n",
-            r_std[9], r_stu[9], t_bonf))
-cat(sprintf("  Cook's D_9     = %.4f  (>> 1.0 and >> 4/n => Dominant influence)\n",
-            cook_d[9]))
-cat(sprintf("  DFFITS_9       = %+.3f  (exceeds cutoff %.3f)\n",
-            dff[9], dff_cut))
-cat(sprintf("  DFBETAS_9      : Intercept = %+.3f, Cases = %+.3f, Distance = %+.3f\n",
-            dfb[9, 1], dfb[9, 2], dfb[9, 3]))
-cat(sprintf("  COVRATIO_9     = %.4f  (< %.2f => Degrades overall estimation precision)\n\n",
-            cov_r[9], cov_cut_l))
-
-cat("Observation 22:\n")
-cat(sprintf("  Cases = %d, Distance = %d ft, Time = %.2f min\n",
-            delivery$cases[22], delivery$distance[22], delivery$time[22]))
-cat(sprintf("  Leverage h_22  = %.4f  (exceeds 2p/n = %.2f)\n",
-            h_ii[22], h_cut2))
-cat(sprintf("  Studentized r_22 = %+.3f, R-student t_22 = %+.3f  (not an outlier)\n",
-            r_std[22], r_stu[22]))
-cat(sprintf("  Cook's D_22    = %.4f  (exceeds 4/n = %.3f)\n",
-            cook_d[22], d_cut_n))
-cat(sprintf("  DFFITS_22      = %+.3f  (exceeds cutoff %.3f)\n",
-            dff[22], dff_cut))
-cat(sprintf("  DFBETAS_22     : Intercept = %+.3f, Cases = %+.3f, Distance = %+.3f\n",
-            dfb[22, 1], dfb[22, 2], dfb[22, 3]))
-cat(sprintf("  COVRATIO_22    = %.4f  (> %.2f => High leverage enhances precision)\n\n",
-            cov_r[22], cov_cut_u))
-
-# ---- 4. Side-by-Side Model Comparison ----------------------------------------
-fit_no9    <- lm(time ~ cases + distance, data = delivery[-9, ])
-fit_no9_22 <- lm(time ~ cases + distance, data = delivery[-c(9, 22), ])
-
-mod_comp <- data.frame(
-  Metric = c("Intercept (b0)", "Cases (b1)", "Distance (b2)",
-             "R-squared", "Adj R-squared", "MSRes", "Residual SE", "n"),
-  Full_Model = c(
-    sprintf("%.3f (%.3f)", coef(fit)[1], coef(summary(fit))[1, 2]),
-    sprintf("%.3f (%.3f)", coef(fit)[2], coef(summary(fit))[2, 2]),
-    sprintf("%.5f (%.5f)", coef(fit)[3], coef(summary(fit))[3, 2]),
-    sprintf("%.4f", summary(fit)$r.squared),
-    sprintf("%.4f", summary(fit)$adj.r.squared),
-    sprintf("%.3f", msres),
-    sprintf("%.3f", summary(fit)$sigma),
-    "25"
-  ),
-  Without_Obs9 = c(
-    sprintf("%.3f (%.3f)", coef(fit_no9)[1], coef(summary(fit_no9))[1, 2]),
-    sprintf("%.3f (%.3f)", coef(fit_no9)[2], coef(summary(fit_no9))[2, 2]),
-    sprintf("%.5f (%.5f)", coef(fit_no9)[3], coef(summary(fit_no9))[3, 2]),
-    sprintf("%.4f", summary(fit_no9)$r.squared),
-    sprintf("%.4f", summary(fit_no9)$adj.r.squared),
-    sprintf("%.3f", sum(resid(fit_no9)^2) / fit_no9$df.residual),
-    sprintf("%.3f", summary(fit_no9)$sigma),
-    "24"
-  ),
-  Without_Obs9_22 = c(
-    sprintf("%.3f (%.3f)", coef(fit_no9_22)[1], coef(summary(fit_no9_22))[1, 2]),
-    sprintf("%.3f (%.3f)", coef(fit_no9_22)[2], coef(summary(fit_no9_22))[2, 2]),
-    sprintf("%.5f (%.5f)", coef(fit_no9_22)[3], coef(summary(fit_no9_22))[3, 2]),
-    sprintf("%.4f", summary(fit_no9_22)$r.squared),
-    sprintf("%.4f", summary(fit_no9_22)$adj.r.squared),
-    sprintf("%.3f", sum(resid(fit_no9_22)^2) / fit_no9_22$df.residual),
-    sprintf("%.3f", summary(fit_no9_22)$sigma),
-    "23"
+  # ---- 3. Console Reporting & Summary Table ------------------------------------
+  diag_df <- data.frame(
+    obs      = delivery$obs,
+    time     = delivery$time,
+    cases    = delivery$cases,
+    dist     = delivery$distance,
+    h_ii     = round(h_ii, 4),
+    e_i      = round(e_raw, 3),
+    r_i      = round(r_std, 3),
+    t_i      = round(r_stu, 3),
+    cooks_d  = round(cook_d, 4),
+    dffits   = round(dff, 3),
+    dfb_0    = round(dfb[, "(Intercept)"], 3),
+    dfb_c    = round(dfb[, "cases"], 3),
+    dfb_d    = round(dfb[, "distance"], 3),
+    covratio = round(cov_r, 3)
   )
-)
 
+  cat("\n--- Slide 40: All Measures for Every Observation ---\n")
+  print(diag_df)
 
-print(mod_comp, row.names = FALSE)
+  cat("\n--- Screening Guidelines & Cutoffs ---\n")
+  cat(sprintf("Average leverage h_bar = p/n      : %.3f\n", h_bar))
+  cat(sprintf("Leverage cutoff 2p/n              : %.3f\n", h_cut2))
+  cat(sprintf("Leverage cutoff 3p/n              : %.3f\n", h_cut3))
+  cat(sprintf("Bonferroni outlier t_crit (alpha=0.05): %.4f (df = %d)\n", t_bonf, df_t))
+  cat(sprintf("Cook's D cutoff 4/n               : %.3f\n", d_cut_n))
+  cat(sprintf("Cook's D cutoff F_0.50            : %.3f\n", d_cut_f))
+  cat(sprintf("DFBETAS size-adjusted cutoff      : %.3f\n", dfb_cut))
+  cat(sprintf("DFFITS cutoff 2*sqrt(p/n)         : %.3f\n", dff_cut))
+  cat(sprintf("COVRATIO bounds [1 - 3p/n, 1 + 3p/n]: [%.3f, %.3f]\n\n", cov_cut_l, cov_cut_u))
+
+  cat("--- Key Observations Profile ---\n")
+  cat("Observation 9:\n")
+  cat(sprintf("  Cases = %d, Distance = %d ft, Time = %.2f min\n",
+              delivery$cases[9], delivery$distance[9], delivery$time[9]))
+  cat(sprintf("  Leverage h_99  = %.4f  (exceeds 2p/n = %.2f and 3p/n = %.2f)\n",
+              h_ii[9], h_cut2, h_cut3))
+  cat(sprintf("  Studentized r_9 = %+.3f,  R-student t_9 = %+.3f  (|t_9| > %.3f => Outlier!)\n",
+              r_std[9], r_stu[9], t_bonf))
+  cat(sprintf("  Cook's D_9     = %.4f  (>> 1.0 and >> 4/n => Dominant influence)\n",
+              cook_d[9]))
+  cat(sprintf("  DFFITS_9       = %+.3f  (exceeds cutoff %.3f)\n",
+              dff[9], dff_cut))
+  cat(sprintf("  DFBETAS_9      : Intercept = %+.3f, Cases = %+.3f, Distance = %+.3f\n",
+              dfb[9, 1], dfb[9, 2], dfb[9, 3]))
+  cat(sprintf("  COVRATIO_9     = %.4f  (< %.2f => Degrades overall estimation precision)\n\n",
+              cov_r[9], cov_cut_l))
+
+  cat("Observation 22:\n")
+  cat(sprintf("  Cases = %d, Distance = %d ft, Time = %.2f min\n",
+              delivery$cases[22], delivery$distance[22], delivery$time[22]))
+  cat(sprintf("  Leverage h_22  = %.4f  (exceeds 2p/n = %.2f)\n",
+              h_ii[22], h_cut2))
+  cat(sprintf("  Studentized r_22 = %+.3f, R-student t_22 = %+.3f  (not an outlier)\n",
+              r_std[22], r_stu[22]))
+  cat(sprintf("  Cook's D_22    = %.4f  (exceeds 4/n = %.3f)\n",
+              cook_d[22], d_cut_n))
+  cat(sprintf("  DFFITS_22      = %+.3f  (exceeds cutoff %.3f)\n",
+              dff[22], dff_cut))
+  cat(sprintf("  DFBETAS_22     : Intercept = %+.3f, Cases = %+.3f, Distance = %+.3f\n",
+              dfb[22, 1], dfb[22, 2], dfb[22, 3]))
+  cat(sprintf("  COVRATIO_22    = %.4f  (> %.2f => High leverage enhances precision)\n\n",
+              cov_r[22], cov_cut_u))
+
+  # ---- 4. Side-by-Side Model Comparison ----------------------------------------
+  fit_no9    <- lm(time ~ cases + distance, data = delivery[-9, ])
+  fit_no22   <- lm(time ~ cases + distance, data = delivery[-22, ])
+  fit_no9_22 <- lm(time ~ cases + distance, data = delivery[-c(9, 22), ])
+
+  mod_comp <- data.frame(
+    Metric = c("Intercept (b0)", "Cases (b1)", "Distance (b2)",
+               "R-squared", "Adj R-squared", "MSRes", "Residual SE", "n"),
+    Full_Model = c(
+      sprintf("%.3f (%.3f)", coef(fit)[1], coef(summary(fit))[1, 2]),
+      sprintf("%.3f (%.3f)", coef(fit)[2], coef(summary(fit))[2, 2]),
+      sprintf("%.5f (%.5f)", coef(fit)[3], coef(summary(fit))[3, 2]),
+      sprintf("%.4f", summary(fit)$r.squared),
+      sprintf("%.4f", summary(fit)$adj.r.squared),
+      sprintf("%.3f", msres),
+      sprintf("%.3f", summary(fit)$sigma),
+      "25"
+    ),
+    Without_Obs9 = c(
+      sprintf("%.3f (%.3f)", coef(fit_no9)[1], coef(summary(fit_no9))[1, 2]),
+      sprintf("%.3f (%.3f)", coef(fit_no9)[2], coef(summary(fit_no9))[2, 2]),
+      sprintf("%.5f (%.5f)", coef(fit_no9)[3], coef(summary(fit_no9))[3, 2]),
+      sprintf("%.4f", summary(fit_no9)$r.squared),
+      sprintf("%.4f", summary(fit_no9)$adj.r.squared),
+      sprintf("%.3f", sum(resid(fit_no9)^2) / fit_no9$df.residual),
+      sprintf("%.3f", summary(fit_no9)$sigma),
+      "24"
+    ),
+    Without_Obs22 = c(
+      sprintf("%.3f (%.3f)", coef(fit_no22)[1], coef(summary(fit_no22))[1, 2]),
+      sprintf("%.3f (%.3f)", coef(fit_no22)[2], coef(summary(fit_no22))[2, 2]),
+      sprintf("%.5f (%.5f)", coef(fit_no22)[3], coef(summary(fit_no22))[3, 2]),
+      sprintf("%.4f", summary(fit_no22)$r.squared),
+      sprintf("%.4f", summary(fit_no22)$adj.r.squared),
+      sprintf("%.3f", sum(resid(fit_no22)^2) / fit_no22$df.residual),
+      sprintf("%.3f", summary(fit_no22)$sigma),
+      "24"
+    ),
+    Without_Obs9_22 = c(
+      sprintf("%.3f (%.3f)", coef(fit_no9_22)[1], coef(summary(fit_no9_22))[1, 2]),
+      sprintf("%.3f (%.3f)", coef(fit_no9_22)[2], coef(summary(fit_no9_22))[2, 2]),
+      sprintf("%.5f (%.5f)", coef(fit_no9_22)[3], coef(summary(fit_no9_22))[3, 2]),
+      sprintf("%.4f", summary(fit_no9_22)$r.squared),
+      sprintf("%.4f", summary(fit_no9_22)$adj.r.squared),
+      sprintf("%.3f", sum(resid(fit_no9_22)^2) / fit_no9_22$df.residual),
+      sprintf("%.3f", summary(fit_no9_22)$sigma),
+      "23"
+    )
+  )
+
+  cat("--- Slide 41: Refitting Without the Flagged Points ---\n")
+  print(mod_comp, row.names = FALSE)
+
+  cat("\n--- Slide 2: Coefficients Without Observation 9, with p-values ---\n")
+  print(signif(coef(summary(fit_no9)), 5))
+
+  cat("\n--- Slide 12: Correlation of Cases and Distance ---\n")
+  cat(sprintf("cor(cases, distance)              : %.4f\n", cor(delivery$cases, delivery$distance)))
+
+  cat("\n--- Slide 17: PRESS Residual of Observation 9 ---\n")
+  cat(sprintf("e_(9) = e_9 / (1 - h_99)          : %.4f\n", e_press[9]))
+
+  cat("\n--- Slides 22 and 23: Outlier Test ---\n")
+  cat(sprintf("Cutoff with Bonferroni correction : %.4f\n", t_bonf))
+  cat(sprintf("Cutoff without correction         : %.4f\n", t_single))
+  cat(sprintf("Observation 9, p-value            : %.6f\n", p_raw[9]))
+  cat(sprintf("Observation 9, adjusted p-value   : %.6f\n", p_bonf[9]))
+
+  cat("\n--- Slide 35: Predicted Time With and Without Observation 9 ---\n")
+  routes <- data.frame(cases = c(10, 30), distance = c(500, 1460))
+  routes$all_25    <- predict(fit, routes)
+  routes$without_9 <- predict(fit_no9, routes)
+  routes$change    <- routes$without_9 - routes$all_25
+  print(round(routes, 3), row.names = FALSE)
+
+  cat("\n--- Slide 38: COVRATIO Factors ---\n")
+  print(data.frame(
+    obs         = c(9, 22),
+    s2_ratio_p  = round((s2_i[c(9, 22)] / msres)^p, 4),
+    one_minus_h = round(1 - h_ii[c(9, 22)], 4),
+    covratio    = round(cov_r[c(9, 22)], 4)
+  ), row.names = FALSE)
+})
 
 
 # ---- FIGURE 1: Residuals vs Leverage with Cook's Contours (`rvl-delivery.pdf`) ----
@@ -488,3 +541,9 @@ p_dff <- ggplot(delivery, aes(x = obs, y = dff)) +
 
 ggsave(out_file("dffits-delivery.pdf"), p_dff, bg = "transparent",
        device = cairo_pdf, width = 4.8, height = 3.4)
+
+
+# ---- 5. Saved Results (`numeric-results.txt`) ---------------------------------
+# The simulation for slide 32 is in dfbetas-simulation.R, which saves its own file
+cat(results, sep = "\n")
+writeLines(trimws(results, which = "right"), out_file("numeric-results.txt"))
