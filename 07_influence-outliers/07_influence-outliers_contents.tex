@@ -1,3 +1,32 @@
+% Text links from the main slides to the proofs in the appendix
+% \linktarget{name} marks a proof and \prooflink{name} points to it.
+% Defined separately for each mode because \mode inside a sentence starts a new paragraph.
+% \proofnote{text} opens a proof by saying what it shows and where we use it.
+\newcommand{\proofnote}[1]{\begingroup\small\noindent #1\par\endgroup}
+\colorlet{linktext}{airforceblue!80!black}
+\newcommand{\textlink}[2]{\hyperlink{#1}{\textcolor{linktext}{#2}}}
+\mode<presentation>{
+	\newcommand{\linktarget}[1]{\hypertarget{#1}{}}
+	\newcommand{\prooflink}[2][proof in appendix]{(\textlink{#2}{#1})}
+}
+\mode<article>{
+	\newcommand{\linktarget}[1]{\hypertarget{#1}{}\label{#1}}
+	\newcommand{\prooflink}[2][proof in appendix]{(\textlink{#2}{#1}, page~\pageref*{#2})}
+}
+
+
+\begin{frame}{Learning Objectives}
+    By the end of this lecture you should be able to:
+    \begin{itemize}
+        \item tell outliers, high-leverage points and influential points apart;
+        \item interpret the leverage $h_{ii}$ as a distance from the center of the data;
+        \item test for outliers with R-student and the Bonferroni cutoff;
+        \item compute Cook's $D$, DFBETAS, DFFITS and COVRATIO, and say which question each one answers;
+        \item decide what to do with a flagged observation, and say which conclusions depend on it.
+    \end{itemize}
+\end{frame}
+
+
 \section{Where We Left Off}
 
 
@@ -105,7 +134,7 @@
             % lever arm: the leverage
             \draw[dotted] (4.5,0.55) -- (4.5,-1.5);
             \draw[dotted] (0,-0.6) -- (0,-0.68);
-            \draw[dotted] (0,-1.05) -- (0,-1.5);
+            \draw[dotted] (0,-1.2) -- (0,-1.5);
             \draw[|<->|, thick, blue!70!black] (0,-1.5) -- (4.5,-1.5);
             \node[anchor=north, blue!70!black] at (2.25,-1.55) {\textbf{lever arm}: leverage $h_{ii}$ (distance of $x_i$ from $\bar x$)};
             % turning effect: the influence
@@ -175,21 +204,21 @@
     \]
     \begin{itemize}
         \item $h_{ii}=\partial\hat y_i/\partial y_i$: if $y_i$ goes up by one unit, its own fitted value goes up by $h_{ii}$ units.
-        \item So $h_{ii}$ is the \emph{share of the say} that observation $i$ has in its own fitted value. The rest comes from its neighbours.
+        \item So $h_{ii}$ is the \emph{share of the say} that observation $i$ has in its own fitted value. The rest comes from its neighbors.
         \item Observation 9: $h_{99}=0.498$. Half of $\hat y_9$ is $y_9$ itself; the other 24 deliveries together decide only the other half.
     \end{itemize}
 \end{frame}
 
 
-\begin{frame}{Leverage Is Distance from the Centre}
+\begin{frame}{Leverage Is Distance from the Center}
     \small
-    With an intercept, let $\tilde{\bx}_i$ be row $i$'s regressor values (without the 1), $\bar{\tilde{\bx}}$ their means, and $\tilde{\bX}_c$ the centered regressor matrix:
+    With an intercept, let $\tilde{\bx}_i$ be row $i$'s regressor values (without the 1), $\bar{\tilde{\bx}}$ their means, and $\tilde{\bX}_c$ the centered regressor matrix \prooflink{app-center}:
     \[
     h_{ii}=\frac1n+(\tilde{\bx}_i-\bar{\tilde{\bx}})'\,(\tilde{\bX}_c'\tilde{\bX}_c)^{-1}\,(\tilde{\bx}_i-\bar{\tilde{\bx}}).
     \]
     \begin{itemize}
         \item Simple regression: $h_{ii}=1/n+(x_i-\bar x)^2/S_{xx}$, the squared distance from $\bar x$ in units of the spread of the $x$'s.
-        \item The point at the centre has the smallest leverage, $1/n$: it only shifts the level of the line. Leverage grows with distance from the centre, like the lever arm of the seesaw.
+        \item The point at the center has the smallest leverage, $1/n$: it only shifts the level of the line. Leverage grows with distance from the center, like the lever arm of the seesaw.
         \item With several regressors: the (Mahalanobis) distance from the centroid of the data cloud.
     \end{itemize}
 \end{frame}
@@ -213,7 +242,7 @@
 
 \begin{frame}{Euclidean and Mahalanobis Distance in the Delivery Data}
     \centering
-    \includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{figures/distance-contours.pdf}
+    \includegraphics[width=\linewidth,height=0.57\textheight,keepaspectratio]{figures/distance-contours.pdf}
 
     \footnotesize
     \textbf{Both axes show standard deviations from the mean.} On either axis, $+1$ means one standard deviation above that variable's mean. The cross marks the two means at $(0,0)$.
@@ -332,7 +361,7 @@
     \begin{itemize}
         \item $\gamma$ is how far observation $i$'s mean is shifted from where the model puts it.
         \item This variable lets the model fit $y_i$ exactly, so $\bbeta$ is estimated from the other $n-1$ points: the same as deleting $i$.
-        \item The $t$ statistic for $H_0:\gamma=0$ is exactly $t_i$.
+        \item The $t$ statistic for $H_0:\gamma=0$ is exactly $t_i$ \prooflink{app-shift}.
     \end{itemize}
     \svspace{0.3em}
     So ``is observation $i$ an outlier?'' is an ordinary hypothesis test: does this point need a shift of its own?
@@ -403,7 +432,7 @@
 
 
 \begin{frame}{From Unusual to Influential}
-    The direct question: how much does $\hat{\bbeta}$ change when observation $i$ is left out? The answer again needs no refitting:
+    The direct question: how much does $\hat{\bbeta}$ change when observation $i$ is left out? The answer again needs no refitting \prooflink{app-coef}:
     \[
     \hat{\bbeta}-\hat{\bbeta}_{(i)}=\frac{(\bX'\bX)^{-1}\bx_i\,e_i}{1-h_{ii}} .
     \]
@@ -544,17 +573,20 @@
 
 
 \begin{frame}{Delivery Time Data: DFBETAS}
-    \vspace{-0.5em}
     \begin{center}
         % Figure: dfbetas-delivery.pdf (see influence-delivery.R)
-        \mode<presentation>{\includegraphics[height=0.5\textheight]{figures/dfbetas-delivery.pdf}}
+        \mode<presentation>{\includegraphics[height=0.6\textheight]{figures/dfbetas-delivery.pdf}}
         \mode<article>{\includegraphics[width=0.9\linewidth]{figures/dfbetas-delivery.pdf}}
     \end{center}
-    \vspace{-0.5em}
-    \footnotesize
     \begin{itemize}
         \item Cutoff $2/\sqrt{25}=0.4$ (dashed), and $\pm1$ (dotted).
-        \item Observation 9: intercept $-2.58$, cases $0.93$, distance $1.51$. It holds the distance slope up and the intercept down.
+    \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Delivery Time Data: DFBETAS (cont.)}
+    \begin{itemize}
+        \item Observation 9: intercept $-2.58$, cases $0.93$, distance $1.51$. It holds the distance slope up and the intercept down. The distance slope moves by about 1.1 of the usual standard errors. Its DFBETAS is larger because $S_{(9)}=2.43$ replaces $\sqrt{\MSRes}=3.26$.
         \item Observation 22: cases $-1.03$, distance $0.57$. It pulls the cases slope \emph{down}, while observation 9 pulls it up.
     \end{itemize}
 \end{frame}
@@ -583,7 +615,7 @@
 
 
 \begin{frame}{DFFITS: Does a Point Pull Its Own Fit?}
-    How far does $\hat y_i$ move when observation $i$ is left out, in standard errors of $\hat y_i$?
+    How far does $\hat y_i$ move when observation $i$ is left out, in standard errors of $\hat y_i$ \prooflink{app-coef}?
     \[
     \DFFITS_i=\frac{\hat y_i-\hat y_{(i)}}{\sqrt{S_{(i)}^2\,h_{ii}}}
     =\underbrace{t_i}_{\text{push}}\times\underbrace{\sqrt{h_{ii}/(1-h_{ii})}}_{\text{lever arm}} .
@@ -660,7 +692,7 @@
     \COVRATIO_i=\underbrace{\frac{1}{1-h_{ii}}}_{\text{spread in }\bx\text{: helps}}\;\times\;\underbrace{\left(\frac{S_{(i)}^2}{\MSRes}\right)^p}_{\text{noise in }y\text{: hurts}}
     \]
     \begin{itemize}
-        \item \textbf{Leverage helps}: a point far from the centre widens the base of the data, as a longer seesaw is easier to level. In simple regression, $\Var(\hat\beta_1)=\sigma^2/S_{xx}$ shrinks as $S_{xx}$ grows.
+        \item \textbf{Leverage helps}: a point far from the center widens the base of the data, as a longer seesaw is easier to level. In simple regression, $\Var(\hat\beta_1)=\sigma^2/S_{xx}$ shrinks as $S_{xx}$ grows.
         \item \textbf{A large residual hurts}: the point inflates $\MSRes$, so $S_{(i)}^2<\MSRes$ and every standard error grows.
         \item Flag $|\COVRATIO_i-1|>3p/n$. For the delivery data, outside $[0.64,\,1.36]$.
     \end{itemize}
@@ -732,6 +764,43 @@
         \item Bold: beyond the cutoff. Observation 9 fails every check; observation 22 is a high-leverage point that moves the slopes but fits reasonably well.
         \item Observations 1, 24, 4 and 16 cross only a DFBETAS or COVRATIO cutoff, and by a small margin.
     \end{itemize}
+\end{frame}
+
+
+\begin{frame}[fragile]{Influence Measures in R}
+    \mode<presentation>{\footnotesize}
+    \mode<article>{\small}
+    \begin{verbatim}
+library(MPV)
+delivery <- softdrink
+names(delivery) <- c("time", "cases", "distance")
+fit <- lm(time ~ cases + distance, data = delivery)
+res <- data.frame(h = hatvalues(fit), t = rstudent(fit),
+                  D = cooks.distance(fit),
+                  dffits = dffits(fit), covratio = covratio(fit))
+round(res[c(1, 9, 22), ], 3)
+##        h      t     D dffits covratio
+## 1  0.102 -1.696 0.100 -0.571    0.871
+## 9  0.498  4.311 3.419  4.296    0.342
+## 22 0.392 -1.490 0.451 -1.195    1.398
+    \end{verbatim}
+\end{frame}
+
+
+\begin{frame}[fragile]{Influence Measures in R (cont.)}
+    \mode<presentation>{\footnotesize}
+    \mode<article>{\small}
+    \begin{verbatim}
+round(dfbetas(fit)[c(1, 9, 22), ], 3)
+##    (Intercept)  cases distance
+## 1       -0.187  0.411   -0.435
+## 9       -2.576  0.929    1.508
+## 22       0.399 -1.025    0.573
+
+qt(1 - 0.05 / (2 * 25), df = 21)
+## [1] 3.527154
+    \end{verbatim}
+    \texttt{influence.measures(fit)} prints all the measures at once, but the points it marks with a star come from cutoffs that differ from the main ones in this lecture. \mbox{\texttt{plot(fit, which = 5)}} plots the residuals against leverage.
 \end{frame}
 
 
@@ -852,7 +921,7 @@
 \begin{frame}{Key Takeaways}
     \begin{itemize}
         \item Outlier (unusual $y$), high leverage (unusual $\bx$) and influence (changes the fit) are different things. Influence needs both a push and a lever arm.
-        \item Leverage $h_{ii}$ is the distance of $\bx_i$ from the centre of the data, measured along the data cloud; its fair share is $p/n$.
+        \item Leverage $h_{ii}$ is the distance of $\bx_i$ from the center of the data, measured along the data cloud; its fair share is $p/n$.
         \item R-student measures $e_i$ against an error sd estimated without point $i$, so an outlier cannot inflate its own yardstick; it has an exact $t_{n-p-1}$ distribution; test the largest with a Bonferroni cutoff.
         \item Cook's $D$, DFBETAS, DFFITS and COVRATIO measure what deleting a point does to $\hat{\bbeta}$, to one $\hat\beta_j$, to $\hat y_i$ and to precision.
         \item Flagged points call for investigation. Delete only with a reason from outside the data, and report both fits when in doubt.
@@ -1014,4 +1083,69 @@
         \item Two observations have the same $\bx_i$. Use $h_{ii}=h_{ii}^2+\sum_{j\ne i}h_{ij}^2$ to show that neither can have a leverage above $1/2$.
         \item Add a copy of observation 9 to the delivery data and refit the model. Compare its $h_{ii}$, $t_i$ and $D_i$ with the values in this lecture. With the cutoffs $2p/n$, the Bonferroni cutoff and 1, which of them still flags both copies?
     \end{itemize}
+\end{frame}
+
+
+\appendix
+\section*{Appendix}
+
+
+\section{Proofs}
+
+
+\begin{frame}{The Change in the Coefficients}
+    \mode<presentation>{\small\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}}
+    \linktarget{app-coef}\proofnote{How do the coefficients change when observation $i$ is left out? The answer gives the formula in ``From Unusual to Influential'', and the one for DFFITS follows from it.}
+    \svspace{0.35em}
+
+    As in the proof for the PRESS residual in Lecture~6, replace $y_i$ by $\hat y_{(i)}$ and keep the other responses. Call the changed response vector $\by^*$. Least squares on the changed data gives $\hat{\bbeta}_{(i)}$, because that fit already minimizes the sum of squares over the other $n-1$ observations and has residual zero at observation $i$. Since $\by$ and $\by^*$ differ only in entry $i$,
+    \[
+        \hat{\bbeta}-\hat{\bbeta}_{(i)}=(\bX'\bX)^{-1}\bX'(\by-\by^*)=(\bX'\bX)^{-1}\bx_i\,\bigl(y_i-\hat y_{(i)}\bigr)=\frac{(\bX'\bX)^{-1}\bx_i\,e_i}{1-h_{ii}} .
+    \]
+    The last step uses $y_i-\hat y_{(i)}=e_i/(1-h_{ii})$.
+\end{frame}
+
+
+\begin{frame}{The Change in the Coefficients (cont.)}
+    \mode<presentation>{\small\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}}
+    Multiplying by $\bx_i'$ gives $\hat y_i-\hat y_{(i)}=h_{ii}e_i/(1-h_{ii})$, and so
+    \[
+        \DFFITS_i=\frac{h_{ii}\,e_i}{(1-h_{ii})\sqrt{S_{(i)}^2h_{ii}}}=\frac{e_i}{\sqrt{S_{(i)}^2(1-h_{ii})}}\sqrt{\frac{h_{ii}}{1-h_{ii}}}=t_i\sqrt{\frac{h_{ii}}{1-h_{ii}}} .
+    \]
+\end{frame}
+
+
+\begin{frame}{Leverage in Centered Form}
+    \mode<presentation>{\small\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}}
+    \linktarget{app-center}\proofnote{The formula in ``Leverage Is Distance from the Center'' splits $h_{ii}$ into $1/n$ and a distance. Centering the regressors shows why.}
+    \svspace{0.35em}
+
+    Subtracting its mean from each regressor changes the intercept but not the fitted values, so $\bH$ stays the same. Use the centered matrix $[\bone\;\;\tilde{\bX}_c]$ in place of $\bX$. Each column of $\tilde{\bX}_c$ sums to zero, so $\bone'\tilde{\bX}_c=\bzero'$ and
+    \[
+        \begin{pmatrix} n & \bzero' \\ \bzero & \tilde{\bX}_c'\tilde{\bX}_c \end{pmatrix}^{-1}
+        = \begin{pmatrix} 1/n & \bzero' \\ \bzero & (\tilde{\bX}_c'\tilde{\bX}_c)^{-1} \end{pmatrix}.
+    \]
+    Row $i$ of the centered matrix is $\bigl(1,\,(\tilde{\bx}_i-\bar{\tilde{\bx}})'\bigr)$. Multiplying the inverse by this row on both sides gives
+    \[
+        h_{ii}=\frac1n+(\tilde{\bx}_i-\bar{\tilde{\bx}})'(\tilde{\bX}_c'\tilde{\bX}_c)^{-1}(\tilde{\bx}_i-\bar{\tilde{\bx}}) .
+    \]
+\end{frame}
+
+
+\begin{frame}{The Mean-Shift Test Is R-Student}
+    \mode<presentation>{\small\setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{2pt}}
+    \linktarget{app-shift}\proofnote{``The Mean-Shift Outlier Model'' says that the $t$ statistic for $\gamma=0$ equals $t_i$. We find $\hat\gamma$ first and then its standard error.}
+
+    The sum of squares to minimize is
+    \[
+        \sum_{j\ne i}(y_j-\bx_j'\bbeta)^2+(y_i-\bx_i'\bbeta-\gamma)^2 .
+    \]
+    For any $\bbeta$, choosing $\gamma=y_i-\bx_i'\bbeta$ makes the last term zero. So $\bbeta$ is estimated by $\hat{\bbeta}_{(i)}$, and
+    \[
+        \hat\gamma=y_i-\hat y_{(i)}=\frac{e_i}{1-h_{ii}}, \qquad \Var(\hat\gamma)=\frac{\sigma^2}{1-h_{ii}} .
+    \]
+    The residual sum of squares is that of the fit without observation $i$, with $n-(p+1)$ degrees of freedom, so $\sigma^2$ is estimated by $S_{(i)}^2$. Therefore
+    \[
+        \frac{\hat\gamma}{\se(\hat\gamma)}=\frac{e_i/(1-h_{ii})}{\sqrt{S_{(i)}^2/(1-h_{ii})}}=\frac{e_i}{\sqrt{S_{(i)}^2(1-h_{ii})}}=t_i .
+    \]
 \end{frame}
