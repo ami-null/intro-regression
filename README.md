@@ -13,10 +13,10 @@ A course on regression modeling, covering simple and multiple linear regression,
 | 3 | Introduction to multiple linear regression (MLR). MLR equation and OLS estimation using matrix algebra. Properties of the MLR estimators, estimating the variance parameter, $\sigma^2$. Adjusted $R^2$. |
 | 4 | MLR hypothesis tests (individual t-tests and confidence intervals), overall F test. Prediction intervals. |
 | 5 | Residual analysis. Raw, standardized, studentized residuals. Residual plots for checking violation of model assumptions. Tests for checking normality, heteroscedasticity, autocorrelation. |
-| 6 | Variance-stabilizing transformations (log, sqrt, arcsin); Box-Cox procedure. Dummy variables. Interaction terms. |
-| 7 | Reduced vs. full model framework; extra sum of squares principle; F-test for general linear hypothesis. Partial F-tests; sequential vs. partial sums of squares; added-variable (partial regression) plots. |
-| 8 | Multicollinearity and its detection (correlation matrix, VIF, eigenvalue). Remedies for multicollinearity. |
-| 9 | Influence measures and outliers. Leverage (hat matrix), Cook's D, DFFITS, DFBETAS, CovRatio. Outlier detection via studentized deleted residuals. |
+| 6 | Influence measures and outliers. Leverage (hat matrix), Cook's D, DFFITS, DFBETAS, CovRatio. Outlier detection via studentized deleted residuals. |
+| 7 | Variance-stabilizing transformations (log, sqrt, arcsin); Box-Cox procedure. Dummy variables. Interaction terms. |
+| 8 | Reduced vs. full model framework; extra sum of squares principle; F-test for general linear hypothesis. Partial F-tests; sequential vs. partial sums of squares; added-variable (partial regression) plots. |
+| 9 | Multicollinearity and its detection (correlation matrix, VIF, eigenvalue). Remedies for multicollinearity. |
 | 10 | Model Selection. Forward selection, backward elimination, stepwise algorithm. Selection criteria: Mallow's Cp, AIC, BIC, HQIC, DIC. |
 | 11 | Weighted Least Squares (WLS). Polynomial regression. Non-linear regression. Robust regression. |
 | 12 | Course review and problem solving |
