@@ -858,3 +858,160 @@
         \item Flagged points call for investigation. Delete only with a reason from outside the data, and report both fits when in doubt.
     \end{itemize}
 \end{frame}
+
+
+\section{More Examples}
+
+
+\begin{frame}{Example 1: Influence by Hand}
+    In Lecture~6 we found the residuals and leverages of these five observations, with $\hat y = 7 + 3x_1 + 1.5x_2$.
+    \begin{center}
+        \mode<presentation>{\small}
+        \begin{tabular}{crrrrr}
+            \toprule
+            $i$ & $1$ & $2$ & $3$ & $4$ & $5$ \\
+            \midrule
+            $x_1$ & $-1$ & $-1$ & $1$ & $1$ & $0$ \\
+            $x_2$ & $-1$ & $1$ & $-1$ & $1$ & $0$ \\
+            $y$ & $3$ & $5$ & $8$ & $12$ & $7$ \\
+            $e_i$ & $0.5$ & $-0.5$ & $-0.5$ & $0.5$ & $0$ \\
+            $h_{ii}$ & $0.7$ & $0.7$ & $0.7$ & $0.7$ & $0.2$ \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    Here $\MSRes=0.5$, $t_1\approx2.24$, and $(\bX'\bX)^{-1}$ is diagonal with entries $1/5$, $1/4$ and $1/4$.
+\end{frame}
+
+
+\begin{frame}{Example 1: Influence by Hand (cont.)}
+    \begin{enumerate}
+        \item Can the rule $h_{ii}>2p/n$ flag any of these observations?
+        \item Find $r_1^2$, $D_1$ and $\DFFITS_1$.
+        \item Find the coefficients without observation 1, without refitting the model.
+        \item Lecture~6 showed that observation 1 is not an outlier. Is it influential?
+    \end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Example 1: Solution}
+    \begin{enumerate}
+        \item No. The cutoff is $2p/n=6/5=1.2$, and $h_{ii}$ is never larger than 1.
+        \pause
+        \item From the formulas for $r_i$, $D_i$ and $\DFFITS_i$,
+        \[
+            \begin{gathered}
+                r_1^2=\frac{0.5^2}{0.5\times0.3}=\frac53, \qquad
+                D_1=\frac{5/3}{3}\times\frac{0.7}{0.3}\approx1.30, \\
+                \DFFITS_1\approx2.24\sqrt{\frac{0.7}{0.3}}\approx3.42 .
+            \end{gathered}
+        \]
+    \end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Example 1: Solution (cont.)}
+    \begin{enumerate}
+        \setcounter{enumi}{2}
+        \item With $\bx_1=(1,-1,-1)'$,
+        \[
+            \hat{\bbeta}_{(1)}=\hat{\bbeta}-\frac{(\bX'\bX)^{-1}\bx_1e_1}{1-h_{11}}
+            =\begin{pmatrix}7\\3\\1.5\end{pmatrix}-\frac{0.5}{0.3}\begin{pmatrix}0.20\\-0.25\\-0.25\end{pmatrix}
+            \approx\begin{pmatrix}6.67\\3.42\\1.92\end{pmatrix}.
+        \]
+        \pause
+        \item Yes, since $D_1>1$. The other three corner points have the same $|e_i|$ and $h_{ii}$, so their $D_i$ is 1.30 as well. With only five observations for three parameters, each corner point moves the fit, even though none of them is an outlier.
+    \end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Example 2: Hill Races}
+    The data are the record times of 35 Scottish hill races (\texttt{hills} in the R package \texttt{MASS}). Regressing time (min) on distance $x_1$ (miles) and climb $x_2$ (ft) gives $\hat y=-8.99+6.22\,x_1+0.0110\,x_2$.
+    \begin{center}
+        \mode<presentation>{\small}
+        \begin{tabular}{lrrrrrr}
+            \toprule
+            Race & $x_1$ & $x_2$ & $y$ & $h_{ii}$ & $t_i$ & $D_i$ \\
+            \midrule
+            Cutoff & & & & 0.171 & 3.50 & 1 \\
+            \midrule
+            Knock Hill & 3 & 350 & 78.65 & 0.055 & 7.61 & 0.407 \\
+            Lairig Ghru & 28 & 2100 & 192.7 & 0.690 & 0.53 & 0.211 \\
+            Bens of Jura & 16 & 7500 & 204.6 & 0.420 & 3.17 & 1.893 \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+\end{frame}
+
+
+\begin{frame}{Example 2: Hill Races (cont.)}
+    \begin{enumerate}
+        \item Which of these races are outliers, which have high leverage, and which are influential?
+        \item The model fitted without Knock Hill predicts 9.7 minutes for it. What would you check?
+        \item When 78.65 is replaced by 18.65, the R-student of Bens of Jura rises from 3.17 to 6.06 and its Cook's $D$ from 1.89 to 4.19. Why does a change in one race affect another?
+    \end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Example 2: Solution}
+    \begin{enumerate}
+        \item Knock Hill is an outlier. Its leverage is low, so its $D_i$ stays below 1. Lairig Ghru has the highest leverage, but it agrees with the other races and is not influential. Bens of Jura has high leverage and $D_i>1$, so it is influential. Its $t_i$ is large but below the Bonferroni cutoff.
+        \pause
+        \item Check the record first. The recorded time is about eight times the prediction, for a race of only 3 miles. Atkinson (1988) used 18.65 minutes instead, which suggests a typing error, but the R help page says it is unclear whether this is based on the original records. If the time cannot be confirmed, report both fits.
+    \end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Example 2: Solution (cont.)}
+    \begin{enumerate}
+        \setcounter{enumi}{2}
+        \item The large residual of Knock Hill inflated $\MSRes$, which falls from 215.4 to 77.4 after the change. Every other race was measured against an error standard deviation that was too large. With the smaller one, Bens of Jura crosses the Bonferroni cutoff of 3.50 as well. One outlier was hiding another, which is masking. So after a correction, compute the diagnostics again.
+    \end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Example 3: An Influential Tree}
+    In Example~2 of Lecture~6 we regressed the volume of 31 cherry trees on diameter $x_1$ and height $x_2$. Tree 31 is the largest. It has $h_{ii}=0.227$, $t_i=2.77$, $D_i=0.61$ and $\DFFITS_i=1.50$.
+    \svspace{0.5em}
+    \begin{enumerate}
+        \item Which cutoffs does it cross? The Bonferroni cutoff is 3.50.
+        \item Its DFBETAS value for the diameter slope is 0.97. What happens to this slope, 4.71, when the tree is left out?
+        \item After $x_1^2$ is added to the model, tree 31 has $t_i=-0.22$ and $D_i=0.02$. What was the real problem?
+    \end{enumerate}
+\end{frame}
+
+
+\begin{frame}{Example 3: Solution}
+    \begin{enumerate}
+        \item It crosses $2p/n=6/31\approx0.194$ and $2\sqrt{p/n}\approx0.62$, and the screening value $4/n\approx0.13$. It is not an outlier, and $D_i$ is below 1.
+        \pause
+        \item The value is positive, so the slope falls when the tree is removed. It falls by about one standard error, from 4.71 to 4.48.
+        \pause
+        \item The mean function was wrong. Volume grows faster than linearly with diameter, and the largest tree shows this most clearly. Once the model has the curvature, tree 31 fits well. Deleting it would have removed evidence that the model was wrong. So check the mean function before treating a point as a problem.
+    \end{enumerate}
+\end{frame}
+
+
+\section{Exercises}
+
+
+\begin{frame}{Exercises: Influence Analysis (MPV Chapter 6)}
+    \small
+    Problems from Montgomery, Peck \& Vining, Chapter 6. The first two continue the fits from the exercises in Lectures~4 to 6. The Appendix~B tables are also available in R as \texttt{table.b1}, \texttt{table.b5}, \dots\ in the \texttt{MPV} package.
+    \svspace{0.5em}
+    \begin{itemize}
+        \item \textbf{6.5:} NFL data with $x_2$, $x_7$ and $x_8$ (fit from 3.1). Which observations have high leverage? Is any of them influential?
+        \item \textbf{6.3:} Chemical process (Table~B.5) with $x_6$ and $x_7$ only (fit from 3.8). Find $h_{ii}$, $t_i$ and $D_i$. Test for outliers with the Bonferroni cutoff, and compare the points above $4/n$ with those above 1.
+        \item \textbf{6.14:} Jet engine thrust (Table~B.13) with all regressors. Find the observation with $D_i>1$. Refit the model without it and say which conclusions change.
+    \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Exercises: Theory and Masking}
+    \small
+    \begin{itemize}
+        \item \textbf{6.10:} Show that $D_i=\dfrac{r_i^2}{p}\,\dfrac{h_{ii}}{1-h_{ii}}$. Start from the formula for $\hat{\bbeta}-\hat{\bbeta}_{(i)}$ on the slide ``From Unusual to Influential''.
+        \item Use the formula for $S_{(i)}^2$ to show that $r_i^2\le n-p$. Then show that a point with average leverage, $h_{ii}=p/n$, cannot have $D_i>1$.
+        \item Two observations have the same $\bx_i$. Use $h_{ii}=h_{ii}^2+\sum_{j\ne i}h_{ij}^2$ to show that neither can have a leverage above $1/2$.
+        \item Add a copy of observation 9 to the delivery data and refit the model. Compare its $h_{ii}$, $t_i$ and $D_i$ with the values in this lecture. With the cutoffs $2p/n$, the Bonferroni cutoff and 1, which of them still flags both copies?
+    \end{itemize}
+\end{frame}
